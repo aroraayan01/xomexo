@@ -43,7 +43,7 @@
     var s = Math.max(0, Math.floor((end - now) / 1000));
     return { h: pad(Math.floor(s / 3600)), m: pad(Math.floor(s % 3600 / 60)), s: pad(s % 60), total: s };
   }
-  function repaint() { if (window.XOMEXO) window.XOMEXO.repaint(); paintFab(); }
+  function repaint() { if (window.XOMEXO) window.XOMEXO.repaint(); }
   function toast(m) { if (window.XOMEXO) window.XOMEXO.toast(m); }
 
   /* -------------------------------------------------------------- rewards */
@@ -74,7 +74,7 @@
     var c = document.createElement('canvas'), ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
     c.className = 'confetti'; document.body.appendChild(c);
     c.width = innerWidth * dpr; c.height = innerHeight * dpr; ctx.scale(dpr, dpr);
-    var colors = ['#2340ff', '#ffd84d', '#ff2e88', '#12a150'];
+    var colors = ['#2340ff', '#ffd814', '#1a2a8f', '#067d62'];
     var bits = Array.from({ length: 140 }, function () {
       return { x: innerWidth / 2, y: innerHeight * 0.42, vx: (Math.random() - 0.5) * 15, vy: -Math.random() * 14 - 4,
         s: 6 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: colors[Math.floor(Math.random() * colors.length)] };
@@ -137,31 +137,30 @@
   var WHEEL = [
     { l1: 'Free', l2: 'delivery',     text: 'Free delivery',               w: 22, win: true,  fill: '#2340ff', ink: '#ffffff' },
     { l1: 'Free gift', l2: 'wrap',    text: 'Free gift wrap',              w: 20, win: true,  fill: '#ffd84d', ink: '#1b1d29' },
-    { l1: 'Mystery', l2: 'gift',      text: 'A free mystery gift',         w: 9,  win: true,  fill: '#ff2e88', ink: '#ffffff' },
+    { l1: 'Mystery', l2: 'gift',      text: 'A free mystery gift',         w: 9,  win: true,  fill: '#e7ebff', ink: '#1b1d29' },
     { l1: 'Priority', l2: 'dispatch', text: 'Priority dispatch',           w: 15, win: true,  fill: '#ffffff', ink: '#1b1d29' },
     { l1: 'Buy 2', l2: 'get 1 free',  text: 'Buy 2, get 1 free',           w: 7,  win: true,  fill: '#2340ff', ink: '#ffffff' },
     { l1: 'Thank-you', l2: 'card',    text: 'A handwritten thank-you card', w: 9, win: true,  fill: '#ffd84d', ink: '#1b1d29' },
-    { l1: 'Try', l2: 'tomorrow',      text: 'So close',                    w: 12, win: false, fill: '#ff2e88', ink: '#ffffff' },
+    { l1: 'Try', l2: 'tomorrow',      text: 'So close',                    w: 12, win: false, fill: '#e7ebff', ink: '#1b1d29' },
     { l1: 'Surprise', l2: 'add-on',   text: 'A free surprise add-on',      w: 6,  win: true,  fill: '#ffffff', ink: '#1b1d29' }
   ];
   var SEG = 360 / WHEEL.length;
 
   function pt(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; }
   function wheelSVG(withText) {
-    var cx = 160, cy = 160, r = 150, out = '<svg viewBox="0 0 320 320" aria-hidden="true">';
+    var cx = 160, cy = 160, r = 148, out = '<svg viewBox="0 0 320 320" aria-hidden="true">';
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 10) + '" fill="#1a2a8f"/>';
     WHEEL.forEach(function (s, i) {
       var a0 = i * SEG, p0 = pt(cx, cy, r, a0), p1 = pt(cx, cy, r, a0 + SEG);
-      out += '<path d="M' + cx + ',' + cy + ' L' + p0[0].toFixed(2) + ',' + p0[1].toFixed(2) + ' A' + r + ',' + r + ' 0 0,1 ' + p1[0].toFixed(2) + ',' + p1[1].toFixed(2) + ' Z" fill="' + s.fill + '" stroke="#1b1d29" stroke-width="2"/>';
+      out += '<path d="M' + cx + ',' + cy + ' L' + p0[0].toFixed(2) + ',' + p0[1].toFixed(2) + ' A' + r + ',' + r + ' 0 0,1 ' + p1[0].toFixed(2) + ',' + p1[1].toFixed(2) + ' Z" fill="' + s.fill + '" stroke="#d5dbf5" stroke-width="1"/>';
       if (withText) {
-        out += '<g transform="rotate(' + (a0 + SEG / 2) + ' ' + cx + ' ' + cy + ')" fill="' + s.ink + '" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700">' +
+        out += '<g transform="rotate(' + (a0 + SEG / 2) + ' ' + cx + ' ' + cy + ')" fill="' + s.ink + '" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-weight="500">' +
           '<text x="' + cx + '" y="' + (cy - 104) + '" font-size="12">' + s.l1 + '</text>' +
           '<text x="' + cx + '" y="' + (cy - 89) + '" font-size="12">' + s.l2 + '</text></g>';
       }
     });
-    out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#1b1d29" stroke-width="5"/>';
-    for (var k = 0; k < WHEEL.length; k++) { var d = pt(cx, cy, r, k * SEG); out += '<circle cx="' + d[0].toFixed(2) + '" cy="' + d[1].toFixed(2) + '" r="4.5" fill="#ffd84d" stroke="#1b1d29" stroke-width="1.5"/>'; }
-    out += '<circle cx="' + cx + '" cy="' + cy + '" r="28" fill="#1b1d29"/><circle cx="' + cx + '" cy="' + cy + '" r="19" fill="#ffd84d"/>' +
-      '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-family="Poppins, sans-serif" font-size="16" font-weight="800" fill="#1b1d29">x</text></svg>';
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="24" fill="#ffffff" stroke="#1a2a8f" stroke-width="4"/>' +
+      '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="17" font-weight="700" fill="#2340ff">x</text></svg>';
     return out;
   }
 
@@ -169,11 +168,10 @@
 
   function buildSpin() {
     spinDlg = dialog('spin-title',
-      '<span class="sticker">Daily free spin</span>' +
-      '<h2 id="spin-title">Spin &amp; Win</h2>' +
+            '<h2 id="spin-title">Spin &amp; Win</h2>' +
       '<p class="spin-sub">Free delivery, gift wrap, a mystery gift and more. One spin a day.</p>' +
       '<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel" data-wheel>' + wheelSVG(true) + '</div></div>' +
-      '<button class="btn btn--pink btn--block spin-go" type="button" data-spin-go>Spin the wheel</button>' +
+      '<button class="btn btn--blue btn--block spin-go" type="button" data-spin-go>Spin the wheel</button>' +
       '<div class="spin-result" data-spin-result aria-live="polite"></div>' +
       '<p class="spin-terms">Prizes are saved in My List with a code and applied when we confirm your order. Valid ' + SPIN_DAYS + ' days, one reward per order.</p>');
     wheelEl = $('[data-wheel]', spinDlg.el);
@@ -210,7 +208,6 @@
       var prize = WHEEL[idx], rec = prize.win ? addReward(prize.text, 'Spin & Win', SPIN_DAYS) : null;
       var saved = { date: today(), idx: idx, code: rec ? rec.code : null };
       save(SPIN_KEY, saved);
-      paintFab(); // after the save, so it reads the spin as used
       showSpun(saved, true);
       if (rec) confetti();
     }
@@ -230,24 +227,6 @@
         '<p class="spin-next">Next spin in ' + t.h + 'h ' + t.m + 'm</p>'
       : '<div class="prize prize--miss"><div><strong>So close</strong><span>No prize this time. Come back tomorrow for another spin.</span></div></div>' +
         '<p class="spin-next">Next spin in ' + t.h + 'h ' + t.m + 'm</p>';
-  }
-
-  /* ------------------------------------------------- floating spin button */
-
-  var fab;
-  function buildFab() {
-    fab = document.createElement('button');
-    fab.type = 'button'; fab.className = 'fab'; fab.setAttribute('data-open-spin', '');
-    fab.innerHTML = '<span class="fab-wheel">' + wheelSVG(false) + '</span><span class="fab-text" data-fab-text>Spin &amp; Win</span>';
-    document.body.appendChild(fab);
-    paintFab();
-  }
-  function paintFab() {
-    if (!fab) return;
-    var spun = (load(SPIN_KEY, null) || {}).date === today(), n = rewards().length;
-    fab.classList.toggle('is-spun', spun);
-    $('[data-fab-text]', fab).textContent = spun ? (n ? n + (n === 1 ? ' reward' : ' rewards') : 'Spin tomorrow') : 'Spin & Win';
-    fab.setAttribute('aria-label', spun ? 'Your daily spin and rewards' : 'Spin the wheel to win a free gift');
   }
 
   /* ---------------------------------------------- post-order scratch card */
@@ -314,7 +293,7 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = 'rgba(27,29,41,.07)';
     for (var y = 0; y < h; y += 20) for (var x = (y / 20 % 2) * 20; x < w; x += 40) ctx.fillRect(x, y, 20, 20);
-    ctx.fillStyle = '#1b1d29'; ctx.font = '700 ' + Math.max(15, Math.min(22, w / 14)) + 'px Poppins, sans-serif';
+    ctx.fillStyle = '#1b1d29'; ctx.font = '700 ' + Math.max(15, Math.min(22, w / 14)) + 'px Roboto, Arial, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SCRATCH HERE', w / 2, h / 2);
 
     var down = false, last = null, moves = 0;
@@ -348,24 +327,15 @@
     var perk = 'Free gift wrap on this, today only';
     window.XOMEXO_DEAL = { id: p.id, perk: perk, date: today() };
 
-    var clockHost = $('[data-deal-clock]');
-    var clock = '<span class="deal-label">Ends in</span>' +
-      '<span class="tick"><b data-h>00</b><i>hrs</i></span><span class="tick"><b data-m>00</b><i>min</i></span><span class="tick"><b data-s>00</b><i>sec</i></span>';
     el.innerHTML =
-      '<a class="deal-media" href="product.html?id=' + p.id + '"><img src="' + p.img + '" alt="' + p.name + '" style="object-position:' + p.imgPos + '"><span class="deal-stamp">Deal of the day</span></a>' +
-      '<div class="deal-body">' +
-        '<h2>' + p.name + '</h2>' +
-        '<p class="lede">' + p.blurb + '</p>' +
-        '<p class="deal-perk">' + perk + '</p>' +
-        (clockHost ? '' : '<div class="deal-clock" aria-label="Time left today">' + clock + '</div>') +
-        '<div class="deal-actions"><button class="btn btn--blue" type="button" data-add="' + p.id + '" data-add-quiet>Add to list</button>' +
-        '<a class="btn btn--line" href="product.html?id=' + p.id + '">See details</a></div>' +
-      '</div>';
-    if (clockHost) { clockHost.innerHTML = clock; clockHost.setAttribute('aria-label', 'Time left today'); }
-    var scope = clockHost || el;
-    var hh = $('[data-h]', scope), mm = $('[data-m]', scope), ss = $('[data-s]', scope);
+      '<h2>Deal of the Day</h2>' +
+      '<a class="deal-media" href="product.html?id=' + p.id + '"><img src="' + p.img + '" alt="' + p.name + '" style="object-position:' + p.imgPos + '"></a>' +
+      '<p class="deal-meta"><span class="deal-perk">Free gift wrap</span><span class="deal-clock" aria-label="Time left today">Ends in <b data-left>00:00:00</b></span></p>' +
+      '<a class="deal-name" href="product.html?id=' + p.id + '">' + p.name + '</a>' +
+      '<button class="quad-more" type="button" data-add="' + p.id + '" data-add-quiet>Add to list</button>';
+    var left = $('[data-left]', el);
     (function tick() {
-      var t = untilMidnight(); hh.textContent = t.h; mm.textContent = t.m; ss.textContent = t.s;
+      var t = untilMidnight(); left.textContent = t.h + ':' + t.m + ':' + t.s;
       if (t.total === 0) { setTimeout(initDeal, 1200); return; }
       setTimeout(tick, 1000);
     })();
@@ -376,7 +346,6 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     try { localStorage.removeItem('xomexo.scratch.v1'); } catch (e) {} // the old on-page card
-    buildFab();
     $$('[data-mini-wheel]').forEach(function (el) { el.innerHTML = wheelSVG(false); });
     initDeal();
     document.addEventListener('click', function (e) {

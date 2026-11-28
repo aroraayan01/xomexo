@@ -22,11 +22,6 @@
   }
   // prizes from the spin wheel and scratch card, kept by fun.js
   function rewards() { return window.XOMEXO_REWARDS ? window.XOMEXO_REWARDS() : []; }
-  var TAGS = {
-    'New':       { text: 'NEW',         cls: 'chip--new' },
-    'Trending':  { text: 'TRENDING', cls: 'chip--trending' },
-    'Gift pick': { text: 'GIFT PICK', cls: 'chip--gift' }
-  };
   // "Xomexo Checked": what is inspected before dispatch, per category. Each
   // line is a promise to the customer; the business has to actually do it.
   var QC = {
@@ -37,12 +32,6 @@
     fashion: ['Stitching and zips checked', 'Material checked', 'Size measured', 'Packed safely'],
     kids:    ['Child-safe materials', 'No loose or sharp parts', 'Stitching checked', 'Packed safely']
   };
-  function tagChip(tag) {
-    if (!tag) return '';
-    var t = TAGS[tag] || { text: tag, cls: '' };
-    return '<span class="chip ' + t.cls + '">' + esc(t.text) + '</span>';
-  }
-
   /* ----------------------------------------------------------------- list */
 
   function readList() {
@@ -79,7 +68,7 @@
       var inList = lines.some(function (l) { return l.id === b.getAttribute('data-add'); });
       if (b.hasAttribute('data-add-quiet')) return;
       b.classList.toggle('is-added', inList);
-      b.textContent = inList ? 'Added to list ✓' : 'Add to list';
+      b.textContent = inList ? 'In your list' : 'Add to list';
     });
 
     var body = $('[data-list-body]'), form = $('[data-list-form]');
@@ -158,31 +147,29 @@
 
   /* ---------------------------------------------------------------- cards */
 
-  function cardHTML(p) {
+  // Plain marketplace card: photo, name, one spec, the quiet quality line.
+  // The Add button only appears where people compare and pick (the listing).
+  function cardHTML(p, withBtn) {
     var href = 'product.html?id=' + p.id;
-    return '<article class="card reveal">' +
+    return '<article class="card">' +
       '<a class="card-media" href="' + href + '">' +
-        tagChip(p.tag) +
         '<img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" style="object-position:' + p.imgPos + '">' +
       '</a>' +
       '<div class="card-body">' +
-        '<span class="card-cat">' + esc(cat(p.cat).name) + '</span>' +
         '<h3 class="card-name"><a href="' + href + '">' + esc(p.name) + '</a></h3>' +
         '<span class="card-spec">' + esc(p.details[0][1]) + '</span>' +
-        '<span class="qc" title="Inspected before dispatch"><svg class="tick-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Xomexo Checked</span>' +
-        '<p class="card-blurb">' + esc(p.blurb) + '</p>' +
-        '<button class="btn btn--sm btn--block add-btn" type="button" data-add="' + p.id + '">Add to list</button>' +
+        '<span class="qc" title="Inspected before dispatch"><svg class="tick-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Quality checked</span>' +
+        (withBtn ? '<button class="add-btn" type="button" data-add="' + p.id + '">Add to list</button>' : '') +
       '</div></article>';
   }
 
-  function render(el, list) {
-    el.innerHTML = list.map(cardHTML).join('');
-    reveal(el);
+  function render(el, list, withBtn) {
+    el.innerHTML = list.map(function (p) { return cardHTML(p, withBtn); }).join('');
   }
 
-  /* product rows: data-products="id,id" | data-products-cat="kitchen" | data-products-tag="New" */
+  /* product rows: data-products="id,id" | data-products-cat="kitchen" | data-products-tag="New" | data-products-all */
   function initRows() {
-    $$('[data-products], [data-products-cat], [data-products-tag]').forEach(function (el) {
+    $$('[data-products], [data-products-cat], [data-products-tag], [data-products-all]').forEach(function (el) {
       var list = PRODUCTS;
       if (el.hasAttribute('data-products')) list = el.getAttribute('data-products').split(',').map(byId).filter(Boolean);
       if (el.hasAttribute('data-products-cat')) list = PRODUCTS.filter(function (p) { return p.cat === el.getAttribute('data-products-cat'); });
@@ -198,53 +185,32 @@
       el.innerHTML = CATS.map(function (c) {
         var items = PRODUCTS.filter(function (p) { return p.cat === c.id; });
         var lead = items[0];
-        return '<a class="cat reveal" href="products.html?c=' + c.id + '" style="background:' + c.tint + '">' +
+        return '<a class="cat" href="products.html?c=' + c.id + '" style="background:' + c.tint + '">' +
           '<div class="cat-img"><img src="' + lead.img + '" alt="" loading="lazy" style="object-position:' + lead.imgPos + '"></div>' +
           '<h3>' + esc(c.name) + '</h3><span>' + items.length + (items.length === 1 ? ' product' : ' products') + '</span></a>';
       }).join('');
-      reveal(el);
     });
   }
 
-  /* round category icons across the top of the homepage */
+  /* category tiles across the top of the homepage: arch-topped photos */
+  var ARCH_PHOTO = { desk: 'hardbound-notebook', fashion: 'everyday-backpack' }; // clearer than the first product
   function initCatStrip() {
     $$('[data-cat-strip]').forEach(function (el) {
-      el.innerHTML =
-        '<button type="button" data-open-spin><span class="cat-dot cat-dot--ico" style="background:#ffe3ef;color:#e0126f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/></svg></span>Spin &amp; Win</button>' +
-        '<a href="#deal"><span class="cat-dot cat-dot--ico" style="background:#ffe9e9;color:#e8323c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l9-11h-6z"/></svg></span>Today&rsquo;s Deal</a>' +
-        CATS.map(function (c) {
-          var lead = PRODUCTS.filter(function (p) { return p.cat === c.id; })[0];
-          return '<a href="products.html?c=' + c.id + '"><span class="cat-dot" style="background:' + c.tint + '"><img src="' + lead.img + '" alt="" loading="lazy" style="object-position:' + lead.imgPos + '"></span>' + esc(c.name) + '</a>';
-        }).join('') +
-        '<a href="products.html"><span class="cat-dot cat-dot--ico" style="background:#e3eaff;color:#2340ff"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></span>All Products</a>';
+      el.innerHTML = CATS.map(function (c) {
+        var lead = byId(ARCH_PHOTO[c.id]) || PRODUCTS.filter(function (p) { return p.cat === c.id; })[0];
+        return '<a href="products.html?c=' + c.id + '"><span class="arch" style="background:' + c.tint + '"><img src="' + lead.img + '" alt="" loading="lazy" style="object-position:' + lead.imgPos + '"></span>' + esc(c.name) + '</a>';
+      }).join('');
     });
   }
 
-  /* banner carousel: scroll-snap track, dots, arrows, auto-advance */
-  function initCarousel() {
-    $$('[data-carousel]').forEach(function (root) {
-      var track = $('.slides', root), slides = $$('.slide', root), dots = $('.car-dots', root);
-      if (!track || slides.length < 2) return;
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, i = 0, timer = null;
-      dots.innerHTML = slides.map(function (_, n) { return '<button type="button" aria-label="Show banner ' + (n + 1) + '"></button>'; }).join('');
-      var dotEls = $$('button', dots);
-      function show(n) { i = (n + slides.length) % slides.length; track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); }
-      function mark() {
-        var n = Math.round(track.scrollLeft / track.clientWidth);
-        i = Math.max(0, Math.min(slides.length - 1, n));
-        dotEls.forEach(function (d, k) { d.setAttribute('aria-current', k === i); });
-      }
-      function play() { if (!reduce) { stop(); timer = setInterval(function () { show(i + 1); }, 5000); } }
-      function stop() { clearInterval(timer); timer = null; }
-      track.addEventListener('scroll', function () { window.requestAnimationFrame(mark); }, { passive: true });
-      dotEls.forEach(function (d, k) { d.addEventListener('click', function () { show(k); play(); }); });
-      var prev = $('.car-arrow--prev', root), next = $('.car-arrow--next', root);
-      if (prev) prev.addEventListener('click', function () { show(i - 1); play(); });
-      if (next) next.addEventListener('click', function () { show(i + 1); play(); });
-      root.addEventListener('mouseenter', stop); root.addEventListener('mouseleave', play);
-      root.addEventListener('focusin', stop); root.addEventListener('focusout', play);
-      document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
-      mark(); play();
+  /* Amazon-style cards: a title, four photos in a 2x2 grid, a "See more" link */
+  function initQuads() {
+    $$('[data-quad]').forEach(function (el) {
+      var items = el.getAttribute('data-quad').split(',').map(byId).filter(Boolean);
+      el.innerHTML = '<h2>' + esc(el.getAttribute('data-quad-title')) + '</h2><div class="quad-grid">' +
+        items.map(function (p) {
+          return '<a href="product.html?id=' + p.id + '"><span class="quad-img"><img src="' + p.img + '" alt="" loading="lazy" style="object-position:' + p.imgPos + '"></span>' + esc(p.name) + '</a>';
+        }).join('') + '</div><a class="quad-more" href="' + el.getAttribute('data-quad-href') + '">See more</a>';
     });
   }
 
@@ -282,7 +248,7 @@
       if (state.q) $('[data-search-term]').textContent = state.q;
       $('[data-listing-title]').textContent = state.q ? 'Search results' : (state.c === 'all' ? 'All products' : cat(state.c).name);
 
-      if (list.length) render(grid, list);
+      if (list.length) render(grid, list, true);
       else grid.innerHTML = '<div class="empty"><h3>Nothing matched “' + esc(state.q) + '”</h3>' +
         '<p>Try a simpler word, or tell us what you are looking for and we will try to find it.</p>' +
         '<a class="btn btn--blue btn--sm" href="contact-us.html">Ask us to find it</a></div>';
@@ -329,7 +295,7 @@
       'Hello Xomexo,\n\nI have a question about the ' + p.name + ':\n' + location.href + '\n\n\n\nMy pincode: ');
 
     root.innerHTML =
-      '<div class="pdp-media">' + tagChip(p.tag) +
+      '<div class="pdp-media">' +
         '<img src="' + p.img + '" alt="' + esc(p.name) + '" style="object-position:' + p.imgPos + '"></div>' +
       '<div class="pdp-info">' +
         '<a class="kicker" href="products.html?c=' + c.id + '">' + esc(c.name) + '</a>' +
@@ -384,20 +350,6 @@
     });
   }
 
-  /* --------------------------------------------------------------- reveal */
-
-  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -5% 0px' }) : null;
-
-  function reveal(root) {
-    $$('.reveal', root || document).forEach(function (n, i) {
-      if (!io) { n.classList.add('is-in'); return; }
-      n.style.transitionDelay = (i % 4) * 60 + 'ms';
-      io.observe(n);
-    });
-  }
-
   // the fun layer (fun.js) repaints the list and raises toasts through this
   window.XOMEXO = { repaint: function () { paintList(); }, toast: toast, openList: openList, clearList: function () { writeList([]); } };
 
@@ -408,14 +360,13 @@
     try { ['xomexo.cart.v1', 'xomexo.bag.v1', 'manteau.bag.v1'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
 
     initCatStrip();
-    initCarousel();
+    initQuads();
     initCats();
     initRows();
     initListing();
     var pdpQty = initProduct();
     initForms();
     paintList();
-    reveal();
     $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
     document.addEventListener('click', function (e) {

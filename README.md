@@ -38,11 +38,11 @@ work the same way.
 
 ## Play and win
 
-A spin wheel (floating button on every page, plus the homepage), a scratch card
+A spin wheel (a "Spin & Win" link in the category bar, one homepage tile and the footer), a scratch card
 that appears **only after the customer sends or copies their list**, and a deal
 of the day, all in `assets/js/fun.js` and `assets/css/fun.css`.
-The look is a plain Indian marketplace layout (Flipkart / Meesho): grey page,
-white panels, round category icons, a banner carousel, dense product rails.
+The look is copied from how Amazon.in and Meesho build a shop page (see the
+design rule below).
 
 Rules that file follows, and that must survive edits:
 
@@ -73,7 +73,7 @@ Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
 
 | File | What it is |
 |---|---|
-| `index.html` | Category icons, banner carousel, offer tiles, deal of the day, Trending rail, Spin & Win panel, banners, category grid, New Arrivals and Gift Corner rails, how-to-order strip, bulk orders, sign-up |
+| `index.html` | Row of six tall photo tiles (one is Spin & Win), one-line trust strip, arch category photos, four 2x2 cards (Deal of the Day, kitchen, gifts, desk), Trending rail, Products for you grid, one bulk-order line |
 | `products.html` | All products, with category filter and search (`?c=kitchen`, `?q=bottle`, or both) |
 | `product.html` | Product detail by `?id=`, with quantity, Add to list, Ask about this product, related items |
 | `about-us.html` | About the store |
@@ -84,26 +84,29 @@ Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
 
 - **Products and categories** — `assets/js/products.js`. `imgPos` is the CSS
   `object-position` used when a photo is cropped square.
-- **Colours and type** — the `:root` block in `assets/css/style.css`. Cobalt
-  `#2340ff`, yellow `#ffd84d`, pink `#ff2e88`, sale red `#e8323c` on a grey
-  page. Poppins for headings, Roboto for text.
-- **Design rule:** keep it looking like an ordinary Indian shopping site. The
-  owner rejected two earlier versions as "Claude-like": first a calm, airy
-  landing page, then a chunky outlined "designer" skin. What fixed it was the
-  marketplace structure and plain sales copy (a little Hinglish), not colour.
+- **Colours and type** — the `:root` block in `assets/css/style.css`. Brand
+  blue `#2340ff` for the wordmark and links, Amazon-style yellow `#ffd814` for
+  Add to list, deal red `#cc0c39`, on a light grey page. Roboto only.
+- **Design rule:** copy real patterns from Amazon.in and Meesho, and check
+  against them before adding anything. The owner rejected, in turn, a calm
+  airy landing page, a chunky outlined "designer" skin, emoji, a loud quality
+  seal, and then a Flipkart-style build with gradient banners, a ticker, a
+  pulsing floating button and boxed promise tiles ("looks weird"). What reads
+  as real: a plain wordmark, photo-led tiles, one thin trust line, plain cards
+  with no badges, short sales copy (a little Hinglish).
   Avoid small labels above every heading, clever taglines, pastel bento tiles
   and essay-style copy. **No emoji anywhere**, in copy or as icons: the owner
   reads them as an AI tell. Icons are small inline SVG line drawings.
 - **Header, footer and the list drawer** are identical on all six pages. They
-  were generated from `index.html` once; after that, a change to any of them
-  must be made on every page.
+  are copied from `index.html` into the other pages, so a change to any of
+  them must be made on every page.
 - **Photos** — `assets/img/p/`.
 
 ## Caching: bump the version when you change CSS or JS
 
 `.htaccess` caches CSS and JS for 7 days. Every page links them as
-`?v=x5` (style.css, fun.css, main.js, fun.js, products.js, favicon). When you
-change one of those files, bump it to `x6` in all six pages, or returning visitors keep
+`?v=x6` (style.css, fun.css, main.js, fun.js, products.js, favicon). When you
+change one of those files, bump it to `x7` in all six pages, or returning visitors keep
 the old file.
 
 This matters more than usual here: Xavier Manteau used the same paths, so the

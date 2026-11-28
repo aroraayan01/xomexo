@@ -12,12 +12,12 @@
 <meta property="og:url" content="https://xomexo.com/">
 <meta property="og:image" content="https://xomexo.com/assets/img/p/containers.jpg">
 <meta name="theme-color" content="#2340ff">
-<link rel="icon" href="assets/img/favicon.svg?v=x5" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon.svg?v=x6" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=x5">
-<link rel="stylesheet" href="assets/css/fun.css?v=x5">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css?v=x6">
+<link rel="stylesheet" href="assets/css/fun.css?v=x6">
 <script>document.documentElement.className += ' js';</script>
 <script type="application/ld+json">
 {
@@ -32,21 +32,16 @@
 </head>
 <body>
 
-<div class="topbar"><div class="ticker-track">
-  <span>Sasta bhi, Badhiya bhi: budget prices, quality checked</span><span>Roz spin karo, free gift jeeto!</span><span>Cash on Delivery available</span><span>Delivery all over India</span><span>New Deal of the Day every midnight</span><span>7-day easy returns</span>
-  <span aria-hidden="true">Sasta bhi, Badhiya bhi: budget prices, quality checked</span><span aria-hidden="true">Roz spin karo, free gift jeeto!</span><span aria-hidden="true">Cash on Delivery available</span><span aria-hidden="true">Delivery all over India</span><span aria-hidden="true">New Deal of the Day every midnight</span><span aria-hidden="true">7-day easy returns</span>
-</div></div>
-
 <header class="header">
   <div class="wrap header-row">
-    <a class="logo" href="index.html" aria-label="Xomexo home"><span class="logo-mark" aria-hidden="true">x</span><span class="logo-text">xomexo<span class="tagline">Sasta bhi, Badhiya bhi</span></span></a>
+    <a class="logo" href="index.html" aria-label="Xomexo home">xomexo</a>
     <form class="search" action="products.html" role="search">
-      <input type="search" name="q" placeholder="Search for products, brands and more" aria-label="Search products">
-      <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" name="q" placeholder="Search for bottles, cushions, soft toys and more" aria-label="Search products">
     </form>
     <div class="header-actions">
-      <a class="icon" href="contact-us.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><span class="label">Help</span></a>
-      <button class="icon" type="button" data-open-list><svg viewBox="0 0 24 24"><path d="M9 4h6"/><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 10h6M9 14h6M9 18h3"/></svg><span class="label">My List</span><span class="list-count" data-list-count hidden>0</span></button>
+      <a class="icon" href="contact-us.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><span class="label">Help</span></a>
+      <button class="icon" type="button" data-open-list><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6"/><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 10h6M9 14h6M9 18h3"/></svg><span class="label">My List</span><span class="list-count" data-list-count hidden>0</span></button>
     </div>
   </div>
   <nav class="catnav" aria-label="Categories"><div class="wrap catnav-row">
@@ -57,177 +52,84 @@
     <a href="products.html?c=desk">Desk &amp; Study</a>
     <a href="products.html?c=fashion">Bags &amp; Accessories</a>
     <a href="products.html?c=kids">Kids &amp; Gifts</a>
+    <a href="contact-us.html#bulk">Bulk Orders</a>
+    <a href="#spin" data-open-spin>Spin &amp; Win</a>
   </div></nav>
 </header>
 
-<main><div class="wrap">
+<main>
+  <div class="wrap">
 
-  <section class="panel" style="padding-block:10px">
+  <section class="hero" aria-label="Featured">
+      <a class="hero-tile" href="products.html" style="--bg:#2340ff;--ink:#ffffff">
+        <h2>Sasta bhi,<br>Badhiya bhi</h2><p>Budget prices, every item quality checked</p>
+        <span class="hero-img"><img src="assets/img/p/containers.jpg" alt="" style="object-position:50% 50%"></span>
+        <span class="hero-cta">Shop all &rsaquo;</span>
+      </a>
+      <a class="hero-tile" href="products.html?c=kitchen" style="--bg:#ffe9a8;--ink:#1b1d29">
+        <h2>Kitchen under one roof</h2><p>Bottles, mugs, lunch boxes</p>
+        <span class="hero-img"><img src="assets/img/p/bottle.jpg" alt="" style="object-position:50% 50%"></span>
+        <span class="hero-cta">Shop kitchen &rsaquo;</span>
+      </a>
+      <a class="hero-tile" href="products.html?c=home" style="--bg:#e6ece2;--ink:#1b1d29">
+        <h2>Refresh your home</h2><p>Cushion covers, throws, vases</p>
+        <span class="hero-img"><img src="assets/img/p/cushion.jpg" alt="" style="object-position:50% 50%"></span>
+        <span class="hero-cta">Shop home decor &rsaquo;</span>
+      </a>
+      <a class="hero-tile hero-tile--spin" href="#spin" data-open-spin style="--bg:#fff3c4;--ink:#1b1d29">
+        <h2>Spin &amp; Win</h2><p>One free spin every day</p>
+        <span class="hero-img hero-img--wheel"><span class="hero-wheel" data-mini-wheel></span></span>
+        <span class="hero-cta">Spin now &rsaquo;</span>
+      </a>
+      <a class="hero-tile" href="products.html?c=kids" style="--bg:#dcefff;--ink:#1b1d29">
+        <h2>Return gifts and toys</h2><p>Soft toys, party packs</p>
+        <span class="hero-img"><img src="assets/img/p/plush.jpg" alt="" style="object-position:60% 50%"></span>
+        <span class="hero-cta">Shop gifts &rsaquo;</span>
+      </a>
+      <a class="hero-tile" href="products.html?c=desk" style="--bg:#f1e6ff;--ink:#1b1d29">
+        <h2>Back to school</h2><p>Notebooks, pencils, stands</p>
+        <span class="hero-img"><img src="assets/img/p/journal.jpg" alt="" style="object-position:50% 50%"></span>
+        <span class="hero-cta">Shop stationery &rsaquo;</span>
+      </a>
+  </section>
+
+  <div class="trust">
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4h4"/></svg>7 Days Easy Return</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Cash on Delivery</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Quality checked before dispatch</span>
+  </div>
+
+  <section class="band">
     <nav class="cat-strip" data-cat-strip aria-label="Shop by category"></nav>
   </section>
 
-  <section class="carousel" data-carousel aria-roledescription="carousel" aria-label="Offers">
-    <div class="slides">
-      <div class="slide slide--brand" role="group" aria-roledescription="slide" aria-label="1 of 4">
-        <div>
-          <span class="slide-tag">THE XOMEXO PROMISE</span>
-          <h2>Sasta bhi.<br>Badhiya bhi.</h2>
-          <p>Budget prices, good quality. Har cheez check karke bhejte hain.</p>
-          <a class="btn btn--sun" href="products.html">Shop Now</a>
-        </div>
-        <div class="slide-art">
-          <img src="assets/img/p/backpack.jpg" alt="Everyday backpack" style="object-position:50% 50%">
-          <img src="assets/img/p/containers.jpg" alt="Glass meal prep containers" loading="lazy">
-        </div>
-      </div>
-      <div class="slide slide--pink" role="group" aria-roledescription="slide" aria-label="2 of 4">
-        <div>
-          <span class="slide-tag">ROZ KA KHEL</span>
-          <h2>Spin &amp; Win</h2>
-          <p>Roz spin karo, free gift jeeto!</p>
-          <button class="btn btn--white" type="button" data-open-spin>Spin Now</button>
-        </div>
-        <div class="slide-art"><div class="slide-wheel" data-mini-wheel aria-hidden="true"></div></div>
-      </div>
-      <div class="slide slide--blue" role="group" aria-roledescription="slide" aria-label="3 of 4">
-        <div>
-          <span class="slide-tag">KITCHEN</span>
-          <h2>Kitchen Carnival</h2>
-          <p>Mugs, lunch boxes, bottles and utensils</p>
-          <a class="btn btn--sun" href="products.html?c=kitchen">Shop Now</a>
-        </div>
-        <div class="slide-art">
-          <img src="assets/img/p/mug.jpg" alt="White ceramic mug" style="object-position:40% 60%">
-          <img src="assets/img/p/containers.jpg" alt="Glass meal prep containers" loading="lazy">
-        </div>
-      </div>
-      <div class="slide slide--sun" role="group" aria-roledescription="slide" aria-label="4 of 4">
-        <div>
-          <span class="slide-tag">GIFTS</span>
-          <h2>Gift Store</h2>
-          <p>Return gifts, soft toys and festive decor</p>
-          <a class="btn btn--blue" href="products.html?c=kids">Explore Gifts</a>
-        </div>
-        <div class="slide-art">
-          <img src="assets/img/p/plush.jpg" alt="Dinosaur soft toy" loading="lazy" style="object-position:60% 50%">
-          <img src="assets/img/p/shades.jpg" alt="Party sunglasses" loading="lazy">
-        </div>
-      </div>
-    </div>
-    <button class="car-arrow car-arrow--prev" type="button" aria-label="Previous banner">&lsaquo;</button>
-    <button class="car-arrow car-arrow--next" type="button" aria-label="Next banner">&rsaquo;</button>
-    <div class="car-dots"></div>
+  <section class="quads">
+    <div class="quad" id="deal" data-deal></div>
+    <div class="quad" data-quad="copper-bottle,meal-prep,white-mug,utensil-set" data-quad-title="For your kitchen" data-quad-href="products.html?c=kitchen"></div>
+    <div class="quad" data-quad="wooden-elephants,brass-diya,makeup-brushes,dino-soft-toy" data-quad-title="Gift picks" data-quad-href="products.html?c=kids"></div>
+    <div class="quad" data-quad="hardbound-notebook,pastel-pencils,tablet-stand,everyday-backpack" data-quad-title="Desk &amp; study" data-quad-href="products.html?c=desk"></div>
   </section>
 
-  <section class="panel">
-    <div class="offers">
-      <div class="offer"><span class="offer-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>Cash on Delivery</strong><small>Pay when it arrives</small></div></div>
-      <a class="offer" href="contact-us.html#faq"><span class="offer-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><strong>Quality Checked</strong><small>Inspected before dispatch</small></div></a>
-      <div class="offer"><span class="offer-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4h4"/></svg></span><div><strong>7-Day Returns</strong><small>Easy and quick</small></div></div>
-      <button class="offer" type="button" data-open-spin><span class="offer-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/></svg></span><div><strong>Daily Spin &amp; Win</strong><small>Free gift every day</small></div></button>
-    </div>
+  <section class="band">
+    <div class="band-head"><h2>Trending now</h2><a href="products.html">See all</a></div>
+    <div class="row" data-products="copper-bottle,storage-basket,cushion-covers,bath-towel,everyday-backpack,hardbound-notebook,meal-prep,party-sunglasses,patchwork-throw"></div>
   </section>
 
-  <section class="panel" id="deal">
-    <div class="deal-bar"><h2>Deal of the Day</h2><div class="deal-clock" data-deal-clock></div></div>
-    <div class="deal" data-deal></div>
+  <section class="band">
+    <div class="band-head"><h2>Products for you</h2></div>
+    <div class="grid" data-products-all></div>
   </section>
 
-  <section class="panel">
-    <div class="panel-head"><h2>Trending Now</h2><a class="view-all" href="products.html">VIEW ALL</a></div>
-    <div class="row" data-products="copper-bottle,storage-basket,cushion-covers,bath-towel,everyday-backpack,hardbound-notebook,meal-prep,party-sunglasses"></div>
-  </section>
+  <p class="bulk-line">Buying for a shop, office or wedding? <a href="contact-us.html#bulk">Get a bulk quote &rsaquo;</a></p>
 
-  <section class="panel">
-    <div class="play-card play-card--spin">
-      <div class="mini-wheel" data-mini-wheel aria-hidden="true"></div>
-      <div>
-        <span class="badge">DAILY</span>
-        <h3>Spin &amp; Win</h3>
-        <p>Roz spin karo, free gift jeeto. Free delivery, gift wrap, a mystery gift and more.</p>
-        <button class="btn btn--sun" type="button" data-open-spin>Spin Now</button>
-      </div>
-      <p class="play-note">Order from us and get a scratch card for your next order.</p>
-    </div>
-  </section>
-
-  <section class="banners">
-    <a class="banner banner--blue" href="products.html?c=kitchen">
-      <div class="banner-copy">
-        <h3>Kitchen Essentials</h3>
-        <p>Utensils, containers, bottles and trays</p>
-        <span class="btn btn--white btn--sm">Shop Now</span>
-      </div>
-      <div class="banner-media"><img src="assets/img/p/utensils.jpg" alt="Wooden and silicone cooking utensils" loading="lazy" style="object-position:50% 40%"></div>
-    </a>
-    <a class="banner banner--sun" href="products.html?c=desk">
-      <div class="banner-copy">
-        <h3>Back to School</h3>
-        <p>Notebooks, pencils and stands</p>
-        <span class="btn btn--blue btn--sm">Shop Now</span>
-      </div>
-      <div class="banner-media"><img src="assets/img/p/pens.jpg" alt="Pastel pencils and a notebook" loading="lazy" style="object-position:30% 50%"></div>
-    </a>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head"><h2>Shop by Category</h2><a class="view-all" href="products.html">VIEW ALL</a></div>
-    <div class="cats" data-cats></div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head"><h2>New Arrivals</h2><a class="view-all" href="products.html">VIEW ALL</a></div>
-    <div class="row" data-products-tag="New"></div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head"><h2>Gift Corner</h2><a class="view-all" href="products.html?c=kids">VIEW ALL</a></div>
-    <div class="row" data-products="dino-soft-toy,party-sunglasses,wooden-elephants,makeup-brushes,brass-diya,white-mug,cushion-covers"></div>
-  </section>
-
-  <section class="panel">
-    <div class="how">
-      <span><i class="n">1</i><b>Add to list</b></span>
-      <span><i class="n">2</i><b>Send your list</b></span>
-      <span><i class="n">3</i><b>We reply with a quote</b></span>
-      <span><i class="n">4</i><b>Delivered to your door</b></span>
-      <a class="link" href="contact-us.html#faq">How it works</a>
-    </div>
-  </section>
-
-  <section class="bulk">
-    <div>
-      <h2>Buying in Bulk?</h2>
-      <p>Shops, offices, weddings and events. Tell us what you need and how many, and we send a bulk quote.</p>
-      <a class="btn btn--sun" href="contact-us.html#bulk">Get Bulk Quote</a>
-    </div>
-    <ul class="bulk-list">
-      <li>Return gifts and party packs</li>
-      <li>Office and corporate gifting</li>
-      <li>Stock for your shop</li>
-      <li>Weddings and festivals</li>
-    </ul>
-  </section>
-
-  <section class="signup">
-    <div>
-      <h2>Get New Arrivals on Email</h2>
-      <p>One short email a week with what has just come in.</p>
-    </div>
-    <form data-mail-subject="Please add me to the new products email">
-      <label class="visually-hidden" for="nl-email">Email</label>
-      <input id="nl-email" name="email" type="email" placeholder="Enter your email" required>
-      <button class="btn btn--blue" type="submit">Subscribe</button>
-    </form>
-  </section>
-
-</div></main>
+  </div>
+</main>
 
 <footer class="footer">
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-about">
-        <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">x</span><span class="logo-text">xomexo<span class="tagline">Sasta bhi, Badhiya bhi</span></span></a>
+        <a class="logo" href="index.html">xomexo</a>
         <p>Good quality products at budget prices, for every Indian home. Every item is checked before it ships. Based in New Delhi, delivering all over India.</p>
         <p><a class="link" href="mailto:hello@xomexo.com">hello@xomexo.com</a></p>
       </div>
@@ -293,8 +195,8 @@
 
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-<script src="assets/js/products.js?v=x5"></script>
-<script src="assets/js/main.js?v=x5"></script>
-<script src="assets/js/fun.js?v=x5"></script>
+<script src="assets/js/products.js?v=x6"></script>
+<script src="assets/js/main.js?v=x6"></script>
+<script src="assets/js/fun.js?v=x6"></script>
 </body>
 </html>
