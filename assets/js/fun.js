@@ -240,7 +240,7 @@
   var orderDlg;
 
   // main.js calls this after the customer sends or copies their list.
-  window.XOMEXO_AFTER_ORDER = function () {
+  window.XOMEXO_AFTER_ORDER = function (ref) {
     var state = load(SCRATCH_KEY, null);
     var fresh = !state || state.date !== today();
     if (fresh) { state = { date: today(), idx: pick(SCRATCH), revealed: false, code: null }; save(SCRATCH_KEY, state); }
@@ -248,8 +248,8 @@
 
     if (orderDlg) orderDlg.el.remove();
     orderDlg = dialog('order-title',
-      '<h2 id="order-title">Thank you, your list is on its way</h2>' +
-      '<p class="spin-sub">We reply within one working day with a quote and delivery date.</p>' +
+      '<h2 id="order-title">Thank you, we have your order</h2>' +
+      '<p class="spin-sub">' + (ref ? 'Order no. <b>' + ref + '</b>. ' : '') + 'We will call or WhatsApp you within one working day with the price and delivery date. You can follow it in My Orders.</p>' +
       (fresh || !state.revealed
         ? '<p class="scratch-head">Here is a scratch card for your next order</p>' +
           '<div class="scratch" data-scratch><div class="scratch-prize" data-scratch-prize></div>' +
@@ -257,8 +257,8 @@
           '<button class="link-btn" type="button" data-scratch-reveal>Reveal without scratching</button>'
         : '<div class="prize"><div><strong>Your scratch card today: ' + prize.text + '</strong><span>Code <b class="code">' + state.code + '</b> is saved in My List. One scratch card a day.</span></div></div>') +
       '<div class="prize-actions"><button class="btn btn--blue btn--sm" type="button" data-modal-close>Continue shopping</button>' +
-      '<button class="btn btn--line btn--sm" type="button" data-clear-list data-modal-close>Clear my list</button></div>' +
-      '<p class="spin-terms">Did your email app not open? Close this and use &ldquo;Copy list for WhatsApp&rdquo; in My List instead. Scratch card prizes are for your next order, valid ' + SCRATCH_DAYS + ' days, one reward per order.</p>');
+      '<a class="btn btn--line btn--sm" href="/account.html#orders">My Orders</a></div>' +
+      '<p class="spin-terms">Scratch card prizes are for your next order, valid ' + SCRATCH_DAYS + ' days, one reward per order.</p>');
     orderDlg.open();
     var box = $('[data-scratch]', orderDlg.el);
     if (box) setTimeout(function () { initScratch(box, state, prize); }, 60); // after layout, so the canvas has a size

@@ -1,7 +1,12 @@
-# Xomexo — static site (Apache / cPanel)
+# Xomexo — storefront (static) + seller and admin portals (PHP 8.2, SQLite)
 
 Options -Indexes
-DirectoryIndex index.html
+DirectoryIndex index.html index.php
+
+# code, seed data and docs are not for the web
+<FilesMatch "\.(sqlite|sqlite-wal|sqlite-shm|sql|md|sample\.php)$">
+  Require all denied
+</FilesMatch>
 ErrorDocument 404 /404.html
 
 <IfModule mod_deflate.c>
@@ -24,6 +29,9 @@ ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # the back end lives in app/ and bin/; neither is reachable from the web
+  RewriteRule ^(app|bin)(/|$) - [F,L]
 
   # URLs from the two sites that lived on this domain before (the handicrafts
   # shop, then Xavier Manteau). Browsers cache 301s permanently, and Xavier

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "kitchen",
+  "name": "Kitchen & Dining",
+  "tint": "#fff1c2"
+ },
+ {
+  "id": "home",
+  "name": "Home Decor",
+  "tint": "#e3eaff"
+ },
+ {
+  "id": "beauty",
+  "name": "Bath & Beauty",
+  "tint": "#ffe2ee"
+ },
+ {
+  "id": "desk",
+  "name": "Desk & Study",
+  "tint": "#ddf5e7"
+ },
+ {
+  "id": "fashion",
+  "name": "Bags & Accessories",
+  "tint": "#efe4ff"
+ },
+ {
+  "id": "kids",
+  "name": "Kids & Gifts",
+  "tint": "#dcf3ff"
+ }
+]

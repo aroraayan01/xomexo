@@ -380,3 +380,17 @@ textarea.field { height: auto; min-height: 120px; padding: .7rem .8rem; resize: 
   .co-new .form-grid { grid-template-columns: 1fr 1fr; }
   .co-new .field-wrap--full { grid-column: 1 / -1; }
 }
+
+/* ---------- back-end additions ---------- */
+.sell-link { font-size: .85rem; color: var(--text); margin-right: .6rem; }
+.sell-link:hover { color: var(--blue); text-decoration: underline; }
+.order-status { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; padding: .7rem 1rem 0; font-size: .88rem; }
+.order-status:empty { display: none; }
+.order-status small { color: var(--muted); }
+.status { font-weight: 500; padding: .1rem .55rem; border-radius: 10px; background: #eef1ff; color: var(--blue); font-size: .8rem; }
+.status--quoted { background: #fff6dd; color: #9a6700; }
+.status--confirmed, .status--delivered { background: #e8f6f1; color: var(--green); }
+.status--shipped { background: #eaf4ff; color: #0b5cad; }
+.status--cancelled { background: #fdecef; color: var(--red); }
+.status-note { color: var(--text); }
+@media (max-width: 860px) { .sell-link { display: none; } }

@@ -1,0 +1,32 @@
+<?php
+/* Local preview with PHP's built-in server (it ignores .htaccess):
+     php -S 127.0.0.1:8140 bin/dev-router.php
+   Mirrors what .htaccess does on the server: blocks app/ and bin/, maps
+   /admin/ and /seller/ to index.php, and /products to products.html. */
+$root = realpath(__DIR__ . '/..');
+$path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
+
+if (preg_match('#^/(app|bin)(/|$)#', $path) || preg_match('#\.(sqlite|sql|md|json)$#', $path)) { http_response_code(403); exit('Forbidden'); }
+if (preg_match('#^/uploads/.*\.php#i', $path)) { http_response_code(403); exit('Forbidden'); }
+
+$file = $root . $path;
+$mapped = false;
+if (is_dir($file)) {
+    foreach (['index.html', 'index.php'] as $idx) if (is_file(rtrim($file, '/') . '/' . $idx)) { $file = rtrim($file, '/') . '/' . $idx; $mapped = true; break; }
+}
+if (!is_file($file) && is_file($file . '.html')) { $file .= '.html'; $mapped = true; }
+if (!is_file($file)) { http_response_code(404); readfile($root . '/404.html'); exit; }
+
+if (str_ends_with($file, '.php')) {
+    $_SERVER['SCRIPT_FILENAME'] = $file;
+    $_SERVER['SCRIPT_NAME'] = substr($file, strlen($root));
+    chdir(dirname($file));
+    require $file;
+    return true;
+}
+if ($mapped && str_ends_with($file, '.html')) { // mapped (directory index or .html): send it ourselves
+    header('Content-Type: text/html; charset=utf-8');
+    readfile($file);
+    return true;
+}
+return false; // let the built-in server send the static file

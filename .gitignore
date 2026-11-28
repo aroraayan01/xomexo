@@ -10,3 +10,8 @@ node_modules/
 # cPanel drops these into the docroot; they belong to the server, not the repo
 .user.ini
 php.ini
+
+# back end: per-machine settings and uploaded photos stay out of git
+app/config.php
+uploads/p/*
+!uploads/p/.gitkeep

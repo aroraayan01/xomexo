@@ -159,6 +159,7 @@
         if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
       });
       body.innerHTML = RENDER[sec]();
+      if (sec === 'orders') loadStatuses(body);
       var hello = $('[data-acct-hello]'), name = acct().profile.name;
       if (hello) hello.textContent = name ? 'Hello, ' + name.split(' ')[0] : 'My Account';
     }
@@ -167,8 +168,8 @@
     var RENDER = {
       orders: function () {
         var list = orders();
-        if (!list.length) return '<h2>My Orders</h2><div class="acct-empty"><p><strong>No orders yet.</strong></p><p>When you send us your list, it shows up here so you can see it again or order the same things.</p><a class="btn btn--blue btn--sm" href="products.html">Start shopping</a></div>';
-        return '<h2>My Orders</h2><p class="acct-note">Orders you have sent from this browser. We reply by email or WhatsApp with your quote, delivery date and updates.</p>' +
+        if (!list.length) return '<h2>My Orders</h2><div class="acct-empty"><p><strong>No orders yet.</strong></p><p>When you place an order, it shows up here so you can see it again or order the same things.</p><a class="btn btn--blue btn--sm" href="products.html">Start shopping</a></div>';
+        return '<h2>My Orders</h2><p class="acct-note">Orders placed from this browser, with the latest update from us.</p>' +
           list.map(function (o) {
             var items = o.items.map(function (l) { var p = product(l.id); return p ? { p: p, qty: l.qty } : null; }).filter(Boolean);
             return '<article class="order">' +
@@ -176,6 +177,7 @@
                 '<div><span>Payment</span><b>' + esc(paymentLabel(o.payment)) + '</b></div>' +
                 (o.address ? '<div><span>Deliver to</span><b>' + esc(o.address.name) + ', ' + esc(o.address.pincode) + '</b></div>' : '') +
                 '<div class="order-ref"><span>Order no.</span><b>' + esc(o.ref) + '</b></div></header>' +
+              '<div class="order-status" data-status-ref="' + esc(o.ref) + '" data-status-phone="' + esc(o.address ? o.address.phone : '') + '"></div>' +
               '<div class="order-items">' + items.map(function (x) {
                 return '<a href="product.html?id=' + x.p.id + '"><img src="' + x.p.img + '" alt="" style="object-position:' + x.p.imgPos + '"><span>' + esc(x.p.name) + '<small>Qty ' + x.qty + '</small></span></a>';
               }).join('') + '</div>' +
@@ -202,7 +204,7 @@
 
       payments: function () {
         var a = acct();
-        return '<h2>Payment Methods</h2><p class="acct-note">Choose how you would like to pay. We add it to every order you send, and you pay only after you accept our quote.</p>' +
+        return '<h2>Payment Methods</h2><p class="acct-note">Choose how you would like to pay. We add it to every order you place, and you pay only after you accept our quote.</p>' +
           '<form class="pay-list" data-pay-form>' + PAYMENTS.map(function (p) {
             return '<label class="pay-opt"><input type="radio" name="payment" value="' + p.id + '"' + (a.payment === p.id ? ' checked' : '') + '>' +
               '<span><b>' + p.label + '</b><small>' + p.note + '</small></span></label>';
@@ -221,8 +223,8 @@
 
       rewards: function () {
         var rw = window.XOMEXO_REWARDS ? window.XOMEXO_REWARDS() : [];
-        if (!rw.length) return '<h2>My Rewards</h2><div class="acct-empty"><p><strong>No rewards right now.</strong></p><p>Spin the wheel once a day, and get a scratch card every time you send an order.</p><button class="btn btn--blue btn--sm" type="button" data-open-spin>Spin &amp; Win</button></div>';
-        return '<h2>My Rewards</h2><p class="acct-note">Your codes go into the next order you send. We apply one reward per order.</p><div class="reward-list">' +
+        if (!rw.length) return '<h2>My Rewards</h2><div class="acct-empty"><p><strong>No rewards right now.</strong></p><p>Spin the wheel once a day, and get a scratch card every time you place an order.</p><button class="btn btn--blue btn--sm" type="button" data-open-spin>Spin &amp; Win</button></div>';
+        return '<h2>My Rewards</h2><p class="acct-note">Your codes are added to the next order you place. We apply one reward per order.</p><div class="reward-list">' +
           rw.map(function (r) {
             var until = new Date(new Date(r.date + 'T00:00:00').getTime() + (r.days || 7) * 864e5 - 1);
             return '<div class="reward-row"><div><b>' + esc(r.label) + '</b><small>' + esc(r.source || 'Reward') + ' &middot; valid till ' + niceDate(until.toISOString()) + '</small></div><span class="code">' + esc(r.code) + '</span></div>';
@@ -231,11 +233,27 @@
 
       settings: function () {
         return '<h2>Settings</h2>' +
-          '<div class="setting"><div><b>Where your details are kept</b><p>Your profile, addresses, orders and rewards are saved in this browser on this device only. They reach us only inside an order you send.</p></div></div>' +
+          '<div class="setting"><div><b>Where your details are kept</b><p>Your profile, addresses, orders and rewards are saved in this browser on this device only. They reach us only inside an order you place.</p></div></div>' +
           '<div class="setting"><div><b>Clear my data</b><p>Removes your profile, addresses, order history, list and rewards from this browser. This cannot be undone.</p></div>' +
           '<button class="btn btn--line btn--sm" type="button" data-clear-all>Clear my data</button></div>';
       }
     };
+
+    // ask the server where each order is; orders it does not know stay quiet
+    function loadStatuses(scope) {
+      $$('[data-status-ref]', scope).forEach(function (el) {
+        var ref = el.getAttribute('data-status-ref'), phone = el.getAttribute('data-status-phone');
+        if (!phone) return;
+        fetch('/api/order-status.php?ref=' + encodeURIComponent(ref) + '&phone=' + encodeURIComponent(phone))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d) return;
+            var last = d.events[d.events.length - 1] || {};
+            el.innerHTML = '<span class="status status--' + esc(d.status) + '">' + esc(d.label) + '</span>' +
+              (last.note ? '<span class="status-note">' + esc(last.note) + '</span>' : '') + '<small>' + esc(last.at || '') + '</small>';
+          }).catch(function () {});
+      });
+    }
 
     // address editor replaces the grid while open
     function editAddress(id) {

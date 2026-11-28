@@ -1,9 +1,9 @@
 /* Xomexo — front-end behaviour. No framework, no build step.
 
-   There are deliberately no prices. Customers build a list, send it to
-   hello@xomexo.com from their own email app (a mailto link, so there is no
-   backend to run), and we reply with a quote and delivery time for their
-   pincode. The contact and newsletter forms work the same way. */
+   There are deliberately no prices. Customers build a list and place an
+   order (POST /api/order.php); we call or WhatsApp them with the price and
+   delivery date. If the server cannot be reached, the order opens in their
+   email app instead. The contact and bulk forms are still mailto links. */
 (function () {
   'use strict';
 
@@ -82,7 +82,7 @@
       }).join('') + '</div>' : '';
     if (!lines.length) {
       body.innerHTML = rewardsHTML + '<div class="list-empty"><p><strong>Your list is empty.</strong></p>' +
-        '<p>' + (rw.length ? 'Add some products and your reward is applied when we confirm your order.' : 'Add anything you like and send us the whole list in one go.') + '</p>' +
+        '<p>' + (rw.length ? 'Add some products and your reward is applied when we confirm your order.' : 'Add anything you like and order everything in one go.') + '</p>' +
         '<a class="btn btn--blue btn--sm" href="products.html">Browse products</a></div>';
       if (form) form.hidden = true;
       return;
@@ -164,7 +164,7 @@
     }
     var payment = form.elements.payment ? form.elements.payment.value : 'cod';
     var acct = A.acct(); acct.payment = payment; A.setAcct(acct); // remember the choice
-    return { ref: A.newRef(), date: new Date().toISOString(), address: address, payment: payment };
+    return { ref: null, date: new Date().toISOString(), address: address, payment: payment };
   }
   function recordOrder(order, via) {
     var A = window.XOMEXO_ACCOUNT; if (!A || !order) return;
@@ -356,7 +356,7 @@
           '<button class="btn btn--blue" type="button" data-add="' + p.id + '" data-add-quiet data-add-pdp>Add to list</button>' +
         '</div>' +
         '<p><a class="btn btn--line btn--block" href="' + ask + '">Ask about this product</a></p>' +
-        '<div class="pdp-note"><strong>How ordering works:</strong> add what you need to your list and send it to us. We reply within one working day with a quote and delivery time for your pincode. Cash on delivery is available.</div>' +
+        '<div class="pdp-note"><strong>How ordering works:</strong> add what you need to your list and place your order. We call or WhatsApp you within one working day with the price and delivery date for your pincode. Cash on delivery is available.</div>' +
       '</div>';
 
     root.addEventListener('click', function (e) {
@@ -426,12 +426,10 @@
       var rm = e.target.closest('[data-remove]'); if (rm) { removeLine(rm.getAttribute('data-remove')); return; }
       var rr = e.target.closest('[data-remove-reward]'); if (rr) { if (window.XOMEXO_REMOVE_REWARD) window.XOMEXO_REMOVE_REWARD(rr.getAttribute('data-remove-reward')); return; }
       if (e.target.closest('[data-copy-list]')) {
-        var order = checkoutOrder(false), text = listAsText(readList(), order);
+        var text = listAsText(readList(), null);
         if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () {
-          recordOrder(order, 'whatsapp');
-          toast('List copied. Paste it into WhatsApp or email.');
-          if (window.XOMEXO_AFTER_ORDER) setTimeout(window.XOMEXO_AFTER_ORDER, 400);
-        }, function () { toast('Could not copy. Please use Send instead.'); });
+          toast('List copied. Paste it into WhatsApp to ask us about it.');
+        }, function () { toast('Could not copy. Please use Place order instead.'); });
         return;
       }
     });
@@ -441,11 +439,30 @@
     if (listForm) listForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var order = checkoutOrder(true); if (order === false) return;
-      var lines = readList();
-      location.href = mailto('Order request ' + (order ? order.ref + ' ' : '') + '(' + lines.length + (lines.length === 1 ? ' item)' : ' items)'), listAsText(lines, order));
-      recordOrder(order, 'email');
-      toast('Opening your email app with your list…');
-      if (window.XOMEXO_AFTER_ORDER) setTimeout(function () { closeList(); window.XOMEXO_AFTER_ORDER(); }, 700);
+      if (!order || !order.address) { toast('Please add a delivery address.'); return; }
+      var lines = readList(), btn = $('[type="submit"]', listForm);
+      btn.disabled = true; btn.textContent = 'Placing order…';
+      fetch('/api/order.php', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: lines, address: order.address, payment: order.payment,
+          rewards: rewards().map(function (r) { return { label: r.label, code: r.code }; }) })
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
+      }).then(function (r) {
+        if (!r.ok || !r.data.ref) throw new Error(r.data.error || 'Something went wrong. Please try again.');
+        order.ref = r.data.ref;
+        recordOrder(order, 'web');
+        writeList([]);
+        closeList();
+        if (window.XOMEXO_AFTER_ORDER) window.XOMEXO_AFTER_ORDER(order.ref);
+      }).catch(function (err) {
+        // the server could not take it: fall back to email so the order is not lost
+        if (err instanceof TypeError) {
+          order.ref = (window.XOMEXO_ACCOUNT ? window.XOMEXO_ACCOUNT.newRef() : '');
+          location.href = mailto('Order request ' + order.ref, listAsText(lines, order));
+          toast('Could not reach our server, so your email app is opening with the order instead.');
+        } else toast(err.message);
+      }).then(function () { btn.disabled = false; btn.textContent = 'Place order'; });
     });
 
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeList(); });

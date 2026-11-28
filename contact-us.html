@@ -7,12 +7,12 @@
 <meta name="description" content="Contact Xomexo for orders, product questions, returns and bulk orders. We reply within one working day.">
 <link rel="canonical" href="https://xomexo.com/contact-us.html">
 <meta name="theme-color" content="#2340ff">
-<link rel="icon" href="assets/img/favicon.svg?v=x8" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon.svg?v=x9" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=x8">
-<link rel="stylesheet" href="assets/css/fun.css?v=x8">
+<link rel="stylesheet" href="assets/css/style.css?v=x9">
+<link rel="stylesheet" href="assets/css/fun.css?v=x9">
 <script>document.documentElement.className += ' js';</script>
 </head>
 <body>
@@ -25,6 +25,7 @@
       <input type="search" name="q" placeholder="Search for bottles, cushions, soft toys and more" aria-label="Search products">
     </form>
     <div class="header-actions">
+      <a class="sell-link" href="seller/register.php">Sell on Xomexo</a>
       <a class="icon" href="contact-us.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><span class="label">Help</span></a>
       <a class="icon" href="account.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg><span class="label" data-acct-label>Account</span></a>
       <button class="icon" type="button" data-open-list><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6"/><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 10h6M9 14h6M9 18h3"/></svg><span class="label">My List</span><span class="list-count" data-list-count hidden>0</span></button>
@@ -100,11 +101,11 @@
     <div class="faq">
       <details open><summary>Are Xomexo products good quality?</summary><div class="answer">Yes, that is the whole idea: budget prices without the gamble. Every item is checked before dispatch for material, finish, size and safe packing. Each product page lists exactly what we check. If anything is not right, return it within 7 days.</div></details>
       <details><summary>What does &ldquo;Xomexo Checked&rdquo; mean?</summary><div class="answer">It means a person has inspected that item before it was packed, using the checklist shown on the product page for its category. For example, kitchen items are checked for food-safe material, chips, cracks and leaks.</div></details>
-      <details><summary>How do I place an order?</summary><div class="answer">Tap &ldquo;Add to list&rdquo; on the products you want, open My List, enter your name, mobile number and pincode, and tap Send My List. We reply within one working day to confirm.</div></details>
-      <details><summary>How do I get a quote?</summary><div class="answer">Send us your list. We reply with a quote and delivery date for your pincode before anything is confirmed.</div></details>
+      <details><summary>How do I place an order?</summary><div class="answer">Tap &ldquo;Add to list&rdquo; on the products you want, open My List, add your delivery address and tap Place order. We call or WhatsApp you within one working day with the price and delivery date. Nothing is charged until you say yes.</div></details>
+      <details><summary>How do I get a quote?</summary><div class="answer">Place your order from My List. We send the price and delivery date for your pincode before anything is confirmed. You can follow every order in My Account, under My Orders.</div></details>
       <details><summary>Is cash on delivery available?</summary><div class="answer">Yes. You can also pay online by UPI, card or net banking.</div></details>
       <details><summary>Do you deliver all over India?</summary><div class="answer">We deliver to most pincodes in India. If yours is hard to reach, we tell you when we reply.</div></details>
-      <details><summary>How do Spin &amp; Win and scratch card prizes work?</summary><div class="answer">You can spin the wheel once a day. After you send us an order, you also get a scratch card, and its prize is for your next order. Every prize is saved in My List with a code, and the code goes in the list you send us. We apply one reward per order. Spin prizes are valid for 7 days, scratch card prizes for 30.</div></details>
+      <details><summary>How do Spin &amp; Win and scratch card prizes work?</summary><div class="answer">You can spin the wheel once a day. After you place an order, you also get a scratch card, and its prize is for your next order. Every prize is saved in My List with a code, and it is added to your next order automatically. We apply one reward per order. Spin prizes are valid for 7 days, scratch card prizes for 30.</div></details>
       <details><summary>What if something is wrong with my order?</summary><div class="answer">Write to us within 7 days of delivery with a photo and we will replace it or take it back. Products should be unused and in their original packing.</div></details>
       <details><summary>Do you take bulk orders?</summary><div class="answer">Yes, and you can mix products in one order. Use the bulk order form above.</div></details>
     </div>
@@ -143,6 +144,7 @@
         <h4>Xomexo</h4>
         <ul>
           <li><a href="account.html">My Account</a></li>
+          <li><a href="seller/register.php">Sell on Xomexo</a></li>
           <li><a href="account.html#orders">My Orders</a></li>
           <li><a href="about-us.html">About Us</a></li>
           <li><a href="#" data-open-spin>Spin &amp; Win</a></li>
@@ -171,17 +173,17 @@
   <div class="drawer-body" data-list-body></div>
   <form class="drawer-form" data-list-form hidden>
     <div data-checkout></div>
-    <button class="btn btn--blue btn--block" type="submit">Send My List</button>
+    <button class="btn btn--blue btn--block" type="submit">Place order</button>
     <button class="btn btn--line btn--block btn--sm" type="button" data-copy-list>Copy list for WhatsApp</button>
-    <p class="form-note">Opens your email app with your list addressed to hello@xomexo.com. We reply within one working day with a quote and delivery date.</p>
+    <p class="form-note">We call or WhatsApp you within one working day with the price and delivery date. Nothing is charged until you say yes.</p>
   </form>
 </aside>
 
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-<script src="assets/js/products.js?v=x8"></script>
-<script src="assets/js/account.js?v=x8"></script>
-<script src="assets/js/main.js?v=x8"></script>
-<script src="assets/js/fun.js?v=x8"></script>
+<script src="api/catalog.php"></script>
+<script src="assets/js/account.js?v=x9"></script>
+<script src="assets/js/main.js?v=x9"></script>
+<script src="assets/js/fun.js?v=x9"></script>
 </body>
 </html>
