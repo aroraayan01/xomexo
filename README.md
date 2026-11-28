@@ -36,6 +36,29 @@ It is a working order flow with nothing to host: the mailbox already exists,
 with SPF, DKIM and DMARC published. The contact, bulk-order and sign-up forms
 work the same way.
 
+## My Account
+
+`account.html` (with `assets/js/account.js`) has My Orders, Addresses,
+Payment Methods, Profile, My Rewards and Settings, laid out like a normal
+store account. There is still **no server and no login**: everything is saved
+in the customer's own browser, the page says so, and nothing reaches us until
+they send an order. Settings has "Clear my data".
+
+- **Checkout** (in the My List drawer) offers the saved addresses, or a new
+  address (saved to the account unless unticked), plus the payment method. The
+  order email carries an order number like `XO-261128-K7QP`, the full
+  delivery address and the payment method.
+- **My Orders** lists what was sent from this browser, with Order again and
+  Ask about this order. It has no status: replies and updates come from us by
+  email or WhatsApp.
+- **Payment Methods is a preference, never a stored card.** The site never asks
+  for card numbers, UPI PINs or bank details. The three options are promises
+  the business must keep: Cash on Delivery; a UPI request sent with the quote;
+  a card / net banking payment link sent with the quote (needs a payment-link
+  provider such as Razorpay or Cashfree before launch).
+- Real logins (an account that follows the customer across devices) would need
+  a backend; this version is device-only on purpose.
+
 ## Play and win
 
 A spin wheel (a "Spin & Win" link in the category bar, a slim strip on the
@@ -76,6 +99,7 @@ Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
 | `product.html` | Product detail by `?id=`, with quantity, Add to list, Ask about this product, related items |
 | `about-us.html` | About the store |
 | `contact-us.html` | Contact form, bulk-order form, FAQ |
+| `account.html` | My Account (noindex). Links are root-absolute like the 404 |
 | `404.html` | Not found, with search. Links are root-absolute because it is served for nested paths too |
 
 ## Where to edit things
@@ -95,7 +119,7 @@ Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
   Avoid small labels above every heading, clever taglines, pastel bento tiles
   and essay-style copy. **No emoji anywhere**, in copy or as icons: the owner
   reads them as an AI tell. Icons are small inline SVG line drawings.
-- **Header, footer and the list drawer** are identical on all six pages. They
+- **Header, footer and the list drawer** are identical on all seven pages. They
   are copied from `index.html` into the other pages, so a change to any of
   them must be made on every page.
 - **Photos** — `assets/img/p/`.
@@ -103,8 +127,8 @@ Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
 ## Caching: bump the version when you change CSS or JS
 
 `.htaccess` caches CSS and JS for 7 days. Every page links them as
-`?v=x7` (style.css, fun.css, main.js, fun.js, products.js, favicon). When you
-change one of those files, bump it to `x8` in all six pages, or returning visitors keep
+`?v=x8` (style.css, fun.css, main.js, fun.js, account.js, products.js, favicon). When you
+change one of those files, bump it to `x9` in all seven pages, or returning visitors keep
 the old file.
 
 This matters more than usual here: Xavier Manteau used the same paths, so the

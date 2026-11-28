@@ -42,12 +42,12 @@
     try { localStorage.setItem(LIST_KEY, JSON.stringify(lines)); } catch (e) { /* private mode */ }
     paintList(lines);
   }
-  function addToList(id, qty) {
+  function addToList(id, qty, quiet) {
     var p = byId(id); if (!p) return;
     var lines = readList(), hit = lines.filter(function (l) { return l.id === id; })[0];
     if (hit) hit.qty += qty || 1; else lines.push({ id: id, qty: qty || 1 });
     writeList(lines);
-    toast(p.name + ' added to your list');
+    if (!quiet) toast(p.name + ' added to your list');
     var c = $('[data-list-count]');
     if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
   }
@@ -101,8 +101,10 @@
     }).join('');
   }
 
-  function listAsText(lines, who) {
-    var text = 'Hello Xomexo,\n\nPlease send me a quote and delivery time for:\n\n' +
+  function listAsText(lines, order) {
+    var A = window.XOMEXO_ACCOUNT;
+    var text = 'Hello Xomexo,\n\n' + (order ? 'Order request ' + order.ref + '\n\n' : '') +
+      'Please send me a quote and delivery time for:\n\n' +
       lines.map(function (l, i) {
         var p = byId(l.id);
         return (i + 1) + '. ' + p.name + '  x ' + l.qty + '\n   ' + location.origin + '/product.html?id=' + p.id;
@@ -110,8 +112,65 @@
     var rw = rewards();
     if (rw.length) text += '\nRewards to apply (one per order):\n' +
       rw.map(function (r) { return '- ' + r.label + ' (code ' + r.code + ')'; }).join('\n') + '\n';
-    if (who) text += '\nName: ' + who.name + '\nPhone: ' + who.phone + '\nPincode: ' + who.pincode + '\n';
+    if (order && order.address) {
+      var a = order.address;
+      text += '\nDeliver to:\n' + a.name + '\n' + a.line + (a.landmark ? ', near ' + a.landmark : '') + '\n' +
+        a.city + ', ' + a.state + ' - ' + a.pincode + '\nMobile: ' + a.phone + '\n';
+    }
+    if (order && A) text += '\nPayment: ' + A.paymentLabel(order.payment) + '\n';
     return text + '\nThank you';
+  }
+
+  /* ------------------------------------------------------------- checkout */
+
+  // Delivery address and payment, inside the list drawer. Saved addresses come
+  // from My Account (account.js); a new address can be saved there as it is used.
+  function paintCheckout() {
+    var host = $('[data-checkout]'), A = window.XOMEXO_ACCOUNT; if (!host || !A) return;
+    var acct = A.acct(), def = A.defaultAddress();
+    var addrs = acct.addresses.map(function (x) {
+      return '<label class="co-addr"><input type="radio" name="addr" value="' + x.id + '"' + (def && def.id === x.id ? ' checked' : '') + '>' +
+        '<span><b>' + esc(x.name) + '</b> ' + esc(A.addrLine(x)) + '<small>Mobile: ' + esc(x.phone) + '</small></span></label>';
+    }).join('');
+    host.innerHTML = '<p class="co-title">Delivery address</p>' +
+      (addrs ? addrs + '<label class="co-addr"><input type="radio" name="addr" value="new"><span><b>Deliver to a new address</b></span></label>' : '') +
+      '<div class="co-new" data-co-new' + (addrs ? ' hidden' : '') + '>' + A.addressFields({ name: acct.profile.name, phone: acct.profile.phone }, 'co') +
+        '<label class="check"><input type="checkbox" name="saveAddr" checked> Save this address to My Account</label></div>' +
+      '<p class="co-title">Payment method</p><select class="field" name="payment" aria-label="Payment method">' +
+        A.PAYMENTS.map(function (p) { return '<option value="' + p.id + '"' + (acct.payment === p.id ? ' selected' : '') + '>' + p.label + '</option>'; }).join('') +
+      '</select><p class="form-note co-pay-note">You pay only after you accept our quote.</p>';
+    syncNewAddress();
+  }
+  // the new-address fields are only required (and enabled) when they are in use
+  function syncNewAddress() {
+    var box = $('[data-co-new]'); if (!box) return;
+    var pick = $('[name="addr"]:checked'), useNew = !pick || pick.value === 'new' || !$('[name="addr"]');
+    box.hidden = !useNew;
+    $$('input, select', box).forEach(function (el) { el.disabled = !useNew; });
+  }
+  // what the customer picked; validate=false for "Copy" (best effort)
+  function checkoutOrder(validate) {
+    var A = window.XOMEXO_ACCOUNT, form = $('[data-list-form]');
+    if (!A || !form) return null;
+    if (validate && !form.reportValidity()) return false;
+    var pick = $('[name="addr"]:checked', form), address = null;
+    if (pick && pick.value !== 'new') address = A.acct().addresses.filter(function (x) { return x.id === pick.value; })[0] || null;
+    else {
+      var box = $('[data-co-new]', form), filled = box && $$('[required]', box).every(function (el) { return el.value.trim() && el.checkValidity(); });
+      if (filled) {
+        address = A.readAddress(box);
+        if (form.elements.saveAddr && form.elements.saveAddr.checked) address = A.saveAddress(address);
+      }
+    }
+    var payment = form.elements.payment ? form.elements.payment.value : 'cod';
+    var acct = A.acct(); acct.payment = payment; A.setAcct(acct); // remember the choice
+    return { ref: A.newRef(), date: new Date().toISOString(), address: address, payment: payment };
+  }
+  function recordOrder(order, via) {
+    var A = window.XOMEXO_ACCOUNT; if (!A || !order) return;
+    order.items = readList().map(function (l) { return { id: l.id, qty: l.qty }; });
+    order.via = via;
+    A.recordOrder(order);
   }
 
   /* --------------------------------------------------------------- drawer */
@@ -119,6 +178,7 @@
   function openList() {
     var d = $('[data-drawer]'); if (!d) return;
     paintList();
+    paintCheckout();
     d.classList.add('is-open'); d.setAttribute('aria-hidden', 'false');
     $('[data-scrim]').classList.add('is-open');
     document.body.style.overflow = 'hidden';
@@ -336,7 +396,10 @@
   }
 
   // the fun layer (fun.js) repaints the list and raises toasts through this
-  window.XOMEXO = { repaint: function () { paintList(); }, toast: toast, openList: openList, clearList: function () { writeList([]); } };
+  window.XOMEXO = {
+    repaint: function () { paintList(); }, toast: toast, openList: openList, clearList: function () { writeList([]); },
+    add: addToList
+  };
 
   /* ----------------------------------------------------------------- init */
 
@@ -363,18 +426,24 @@
       var rm = e.target.closest('[data-remove]'); if (rm) { removeLine(rm.getAttribute('data-remove')); return; }
       var rr = e.target.closest('[data-remove-reward]'); if (rr) { if (window.XOMEXO_REMOVE_REWARD) window.XOMEXO_REMOVE_REWARD(rr.getAttribute('data-remove-reward')); return; }
       if (e.target.closest('[data-copy-list]')) {
-        var text = listAsText(readList());
-        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('List copied. Paste it into WhatsApp or email.'); if (window.XOMEXO_AFTER_ORDER) setTimeout(window.XOMEXO_AFTER_ORDER, 400); }, function () { toast('Could not copy. Please use Send instead.'); });
+        var order = checkoutOrder(false), text = listAsText(readList(), order);
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () {
+          recordOrder(order, 'whatsapp');
+          toast('List copied. Paste it into WhatsApp or email.');
+          if (window.XOMEXO_AFTER_ORDER) setTimeout(window.XOMEXO_AFTER_ORDER, 400);
+        }, function () { toast('Could not copy. Please use Send instead.'); });
         return;
       }
     });
+    document.addEventListener('change', function (e) { if (e.target.name === 'addr') syncNewAddress(); });
 
     var listForm = $('[data-list-form]');
     if (listForm) listForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!listForm.reportValidity()) return;
-      var who = { name: listForm.elements.name.value.trim(), phone: listForm.elements.phone.value.trim(), pincode: listForm.elements.pincode.value.trim() };
-      location.href = mailto('Quote request (' + readList().length + ' items)', listAsText(readList(), who));
+      var order = checkoutOrder(true); if (order === false) return;
+      var lines = readList();
+      location.href = mailto('Order request ' + (order ? order.ref + ' ' : '') + '(' + lines.length + (lines.length === 1 ? ' item)' : ' items)'), listAsText(lines, order));
+      recordOrder(order, 'email');
       toast('Opening your email app with your list…');
       if (window.XOMEXO_AFTER_ORDER) setTimeout(function () { closeList(); window.XOMEXO_AFTER_ORDER(); }, 700);
     });
