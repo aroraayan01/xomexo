@@ -53,17 +53,29 @@ function db(): PDO
         exit('The database folder is inside the website. Set db_path in app/config.php to a folder outside it.');
     }
 
-    $fresh = !is_file($path);
     $pdo = new PDO('sqlite:' . $path, null, null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
     $pdo->exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL;');
-    if ($fresh || !$pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='products'")->fetchColumn()) {
-        $pdo->exec((string) file_get_contents(__DIR__ . '/schema.sql'));
-        seed_db($pdo);
-    }
+    migrate($pdo);
     return $pdo;
+}
+
+// Bump SCHEMA_VERSION when schema.sql gains tables; put column changes to
+// existing tables in $migrations under the version that introduces them.
+const SCHEMA_VERSION = 2;
+function migrate(PDO $pdo): void
+{
+    $v = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
+    if ($v >= SCHEMA_VERSION) return;
+    $migrations = [
+        // 2 => ['ALTER TABLE products ADD COLUMN ...'],   (example: none needed yet)
+    ];
+    $pdo->exec((string) file_get_contents(__DIR__ . '/schema.sql'));
+    for ($n = $v + 1; $n <= SCHEMA_VERSION; $n++) foreach ($migrations[$n] ?? [] as $sql) $pdo->exec($sql);
+    seed_db($pdo);
+    $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
 }
 
 // First run: the categories and products the storefront started with.
@@ -81,6 +93,47 @@ function seed_db(PDO $pdo): void
         $p->execute([$x['id'], $x['cat'], $x['name'], $x['blurb'], json_encode($x['details']), $x['img'], $x['imgPos'], $x['tag'] ?: null, $i]);
     }
     $pdo->commit();
+}
+
+/* ---------------------------------------------------------------- settings */
+
+// Store details the admin edits under Settings. Defaults until they are saved.
+const SETTING_DEFAULTS = [
+    'store_name'        => 'Xomexo',
+    'support_email'     => 'hello@xomexo.com',
+    'support_phone'     => '',
+    'support_hours'     => 'Monday to Saturday, 10am to 7pm',
+    'business_name'     => '',
+    'business_address'  => '',
+    'gstin'             => '',
+    'grievance_name'    => '',
+    'grievance_email'   => 'hello@xomexo.com',
+    'grievance_phone'   => '',
+    'warehouse_address' => '',
+    'delivery_days'     => '4 to 7 working days',
+    'return_days'       => '7',
+    'blocked_pincodes'  => '',            // comma separated; a prefix like "744" blocks 744xxx
+    'spin_enabled'      => '1',
+];
+function setting(string $key): string
+{
+    static $all = null;
+    if ($all === null) $all = q('SELECT key, value FROM settings')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $v = $all[$key] ?? null;
+    if ($v === null && $key === 'warehouse_address') $v = (string) cfg('warehouse_address');
+    return (string) ($v ?? SETTING_DEFAULTS[$key] ?? '');
+}
+function set_setting(string $key, string $value): void
+{
+    q('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [$key, $value]);
+}
+// true when we do not deliver to this pincode
+function pincode_blocked(string $pin): bool
+{
+    foreach (array_filter(array_map('trim', explode(',', setting('blocked_pincodes')))) as $prefix) {
+        if ($prefix !== '' && str_starts_with($pin, $prefix)) return true;
+    }
+    return false;
 }
 
 function q(string $sql, array $args = []): PDOStatement
@@ -156,7 +209,7 @@ function session_start_safe(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     $https = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-    session_name('xo_portal');
+    session_name('xo_sess');
     session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
     session_start();
 }
@@ -244,6 +297,104 @@ function logout(): void
     session_destroy();
 }
 
+/* --------------------------------------------- customers and the JSON API */
+
+// Customers sign in with a one-time code sent to their email; no passwords.
+function current_customer(): ?array
+{
+    static $c = false;
+    if ($c !== false) return $c;
+    session_start_safe();
+    $c = !empty($_SESSION['cid']) ? q1('SELECT * FROM customers WHERE id = ?', [$_SESSION['cid']]) : null;
+    if (!$c) unset($_SESSION['cid']);
+    return $c;
+}
+
+// Every state-changing API call must be a JSON POST carrying X-Xomexo: 1.
+// A cross-site form cannot set either, so this doubles as CSRF protection.
+function api_in(): array
+{
+    if (!is_post()) json_out(['error' => 'POST only'], 405);
+    if (stripos((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0 || ($_SERVER['HTTP_X_XOMEXO'] ?? '') !== '1') {
+        json_out(['error' => 'Bad request'], 400);
+    }
+    $in = json_decode((string) file_get_contents('php://input'), true);
+    if (!is_array($in)) json_out(['error' => 'Bad request'], 400);
+    return $in;
+}
+function api_customer(): array
+{
+    $c = current_customer();
+    if (!$c) json_out(['error' => 'Please sign in again.', 'signedOut' => true], 401);
+    return $c;
+}
+function device_id($v): string
+{
+    $v = (string) $v;
+    return preg_match('/^[a-f0-9]{32}$/', $v) ? $v : '';
+}
+
+/* ----------------------------------------------------------------- rewards */
+
+// The wheel, server side. The browser draws the same eight segments in the
+// same order (fun.js WHEEL); the server picks the segment, so prizes are real.
+const WHEEL = [
+    ['Free delivery', 22, true],
+    ['Free gift wrap', 20, true],
+    ['A free mystery gift', 9, true],
+    ['Priority dispatch', 15, true],
+    ['Buy 2, get 1 free', 7, true],
+    ['A handwritten thank-you card', 9, true],
+    ['So close', 12, false],
+    ['A free surprise add-on', 6, true],
+];
+const SCRATCH = [
+    ['A mystery gift in your next parcel', 20],
+    ['Free delivery on your next order', 30],
+    ['Free gift wrapping on your next order', 25],
+    ['Buy 2, get 1 free on your next order', 10],
+    ['A sweet surprise in your next parcel', 15],
+];
+const SPIN_DAYS = 7;
+const SCRATCH_DAYS = 30;
+
+function weighted_pick(array $list, int $weightAt): int
+{
+    $total = array_sum(array_column($list, $weightAt));
+    $r = random_int(1, $total);
+    foreach ($list as $i => $x) { $r -= $x[$weightAt]; if ($r <= 0) return $i; }
+    return count($list) - 1;
+}
+function reward_code(): string
+{
+    $alpha = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    do {
+        $s = 'XO-';
+        for ($i = 0; $i < 4; $i++) $s .= $alpha[random_int(0, strlen($alpha) - 1)];
+    } while (qv('SELECT 1 FROM rewards WHERE code = ?', [$s]));
+    return $s;
+}
+function issue_reward(string $label, string $source, string $device, ?int $customer, ?int $fromOrder, int $days): array
+{
+    $code = reward_code();
+    q("INSERT INTO rewards (code, label, source, device, customer_id, from_order, ip, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now', ?))",
+      [$code, $label, $source, $device, $customer, $fromOrder, client_ip(), '+' . $days . ' days']);
+    return q1('SELECT * FROM rewards WHERE code = ?', [$code]);
+}
+// rewards this browser or this signed-in customer can still use
+function open_rewards(string $device, ?int $customer): array
+{
+    if ($device === '' && !$customer) return [];
+    return q("SELECT code, label, source, expires_at FROM rewards
+              WHERE used_order IS NULL AND expires_at > datetime('now') AND ((device <> '' AND device = ?) OR (customer_id IS NOT NULL AND customer_id = ?))
+              ORDER BY id", [$device, $customer ?? -1])->fetchAll();
+}
+function reward_out(array $r): array
+{
+    return ['code' => $r['code'], 'label' => $r['label'], 'source' => $r['source'] === 'spin' ? 'Spin & Win' : 'Scratch card',
+            'until' => date('j M Y', strtotime($r['expires_at'] . ' UTC') - 1)];
+}
+
 function password_problem(string $p): ?string
 {
     if (strlen($p) < 10) return 'Use at least 10 characters for the password.';
@@ -285,8 +436,10 @@ function save_upload(array $file): string
 function portal_head(string $area, string $title, string $active = '', ?array $user = null): void
 {
     $nav = $area === 'admin'
-        ? ['index' => 'Dashboard', 'orders' => 'Orders', 'products' => 'Products', 'sellers' => 'Sellers', 'customers' => 'Customers', 'categories' => 'Categories', 'account' => 'My Account']
-        : ['index' => 'Dashboard', 'products' => 'My Products', 'orders' => 'Orders', 'account' => 'Business Profile'];
+        ? ['index' => 'Dashboard', 'orders' => 'Orders', 'requests' => 'Returns & cancellations', 'products' => 'Products', 'reviews' => 'Reviews',
+           'sellers' => 'Sellers', 'payouts' => 'Seller payouts', 'customers' => 'Customers', 'rewards' => 'Rewards', 'reports' => 'Reports',
+           'categories' => 'Categories', 'settings' => 'Store settings', 'account' => 'Admins & password']
+        : ['index' => 'Dashboard', 'products' => 'My Products', 'upload' => 'Bulk upload', 'orders' => 'Orders', 'sales' => 'Sales & payouts', 'account' => 'Business Profile'];
     $label = $area === 'admin' ? 'Admin' : 'Seller Hub';
     header('X-Frame-Options: DENY');
     header('Cache-Control: no-store');

@@ -1,70 +1,43 @@
-/* Xomexo — spin wheel, post-order scratch card, confetti.
+/* Xomexo — Spin & Win, the post-order scratch card, rewards, confetti.
 
    Honesty rules this file follows, and that should survive any edit:
-   - The wheel lands on the segment it reports. The result is drawn by weight,
-     then the rotation is calculated to stop on it.
-   - Every prize is a real perk the business must honour. Prizes are kept in
-     the customer's list with a code, and the code travels in their email.
-   - No prices or money amounts anywhere.
-
-   The scratch card is a thank-you for ordering: it appears after the customer
-   sends their list (or copies it for WhatsApp), and its prize is for their next
-   order. One spin and one scratch card a day, held in the browser only; codes
-   are checked by a person, one reward per order. */
+   - The server decides the spin (api/spin.php) and issues every reward code,
+     so codes cannot be made up and the wheel shows exactly what was won. The
+     browser only animates the wheel to the segment the server returned.
+   - Every prize is a real perk the business must honour, one per order.
+   - The scratch card is a thank-you for a placed order: api/order.php issues
+     it and returns it; scratching only reveals it. Its prize is for the next
+     order. No prices or money amounts anywhere. */
 (function () {
   'use strict';
 
-  var REWARDS_KEY = 'xomexo.rewards.v1';
-  var SPIN_KEY = 'xomexo.spin.v1';
-  var SCRATCH_KEY = 'xomexo.scratch.v2';
-  var SPIN_DAYS = 7, SCRATCH_DAYS = 30;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var PRODUCTS = window.XOMEXO_PRODUCTS || [];
+  var STORE = window.XOMEXO_STORE || {};
+  var SPIN_DAYS = 7, SCRATCH_DAYS = 30;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad(n) { return String(n).padStart(2, '0'); }
-  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function load(k, f) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; } catch (e) { return f; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
-  function pick(list) {
-    var total = list.reduce(function (n, x) { return n + x.w; }, 0), r = Math.random() * total;
-    for (var i = 0; i < list.length; i++) { r -= list[i].w; if (r < 0) return i; }
-    return list.length - 1;
-  }
-  function makeCode() {
-    var a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = 'XO-';
-    for (var i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)];
-    return s;
-  }
   function untilMidnight() {
     var now = new Date(), end = new Date(now); end.setHours(24, 0, 0, 0);
     var s = Math.max(0, Math.floor((end - now) / 1000));
-    return { h: pad(Math.floor(s / 3600)), m: pad(Math.floor(s % 3600 / 60)), s: pad(s % 60), total: s };
+    return { h: pad(Math.floor(s / 3600)), m: pad(Math.floor(s % 3600 / 60)) };
   }
-  function repaint() { if (window.XOMEXO) window.XOMEXO.repaint(); }
   function toast(m) { if (window.XOMEXO) window.XOMEXO.toast(m); }
+  function acc() { return window.XOMEXO_ACCOUNT; }
 
   /* -------------------------------------------------------------- rewards */
 
-  function rewards() {
-    var now = Date.now();
-    return load(REWARDS_KEY, []).filter(function (r) {
-      return new Date(r.date + 'T00:00:00').getTime() + (r.days || SPIN_DAYS) * 864e5 > now;
-    });
+  var myRewards = [];
+  function loadRewards() {
+    if (!acc()) return;
+    acc().api('rewards.php?device=' + acc().device()).then(function (d) {
+      myRewards = d.rewards || [];
+      document.dispatchEvent(new CustomEvent('xo:rewards'));
+    }).catch(function () {});
   }
-  function addReward(label, source, days, note) {
-    var rec = { label: label, code: makeCode(), source: source, date: today(), days: days, note: note || '' };
-    var list = rewards(); list.push(rec); save(REWARDS_KEY, list);
-    repaint();
-    return rec;
-  }
-  function removeReward(code) {
-    save(REWARDS_KEY, rewards().filter(function (r) { return r.code !== code; }));
-    repaint();
-  }
-  window.XOMEXO_REWARDS = rewards;           // main.js shows these and puts them in the email
-  window.XOMEXO_REMOVE_REWARD = removeReward;
+  window.XOMEXO_REWARDS = function () { return myRewards; };
 
   /* ------------------------------------------------------------ confetti */
 
@@ -92,7 +65,6 @@
 
   /* --------------------------------------------------------------- modals */
 
-  // One shared dialog shell for the wheel and the post-order scratch card.
   function dialog(id, inner) {
     var m = document.createElement('div');
     m.className = 'spin-modal';
@@ -132,16 +104,16 @@
 
   /* ----------------------------------------------------------------- wheel */
 
-  // Two short lines per segment: a 45-degree slice is ~80px wide where they sit.
+  // Same eight segments, same order, as WHEEL in app/bootstrap.php.
   var WHEEL = [
-    { l1: 'Free', l2: 'delivery',     text: 'Free delivery',               w: 22, win: true,  fill: '#2340ff', ink: '#ffffff' },
-    { l1: 'Free gift', l2: 'wrap',    text: 'Free gift wrap',              w: 20, win: true,  fill: '#ffd84d', ink: '#1b1d29' },
-    { l1: 'Mystery', l2: 'gift',      text: 'A free mystery gift',         w: 9,  win: true,  fill: '#e7ebff', ink: '#1b1d29' },
-    { l1: 'Priority', l2: 'dispatch', text: 'Priority dispatch',           w: 15, win: true,  fill: '#ffffff', ink: '#1b1d29' },
-    { l1: 'Buy 2', l2: 'get 1 free',  text: 'Buy 2, get 1 free',           w: 7,  win: true,  fill: '#2340ff', ink: '#ffffff' },
-    { l1: 'Thank-you', l2: 'card',    text: 'A handwritten thank-you card', w: 9, win: true,  fill: '#ffd84d', ink: '#1b1d29' },
-    { l1: 'Try', l2: 'tomorrow',      text: 'So close',                    w: 12, win: false, fill: '#e7ebff', ink: '#1b1d29' },
-    { l1: 'Surprise', l2: 'add-on',   text: 'A free surprise add-on',      w: 6,  win: true,  fill: '#ffffff', ink: '#1b1d29' }
+    { l1: 'Free', l2: 'delivery',     fill: '#2340ff', ink: '#ffffff' },
+    { l1: 'Free gift', l2: 'wrap',    fill: '#ffd84d', ink: '#1b1d29' },
+    { l1: 'Mystery', l2: 'gift',      fill: '#e7ebff', ink: '#1b1d29' },
+    { l1: 'Priority', l2: 'dispatch', fill: '#ffffff', ink: '#1b1d29' },
+    { l1: 'Buy 2', l2: 'get 1 free',  fill: '#2340ff', ink: '#ffffff' },
+    { l1: 'Thank-you', l2: 'card',    fill: '#ffd84d', ink: '#1b1d29' },
+    { l1: 'Try', l2: 'tomorrow',      fill: '#e7ebff', ink: '#1b1d29' },
+    { l1: 'Surprise', l2: 'add-on',   fill: '#ffffff', ink: '#1b1d29' }
   ];
   var SEG = 360 / WHEEL.length;
 
@@ -167,12 +139,12 @@
 
   function buildSpin() {
     spinDlg = dialog('spin-title',
-            '<h2 id="spin-title">Spin &amp; Win</h2>' +
+      '<h2 id="spin-title">Spin &amp; Win</h2>' +
       '<p class="spin-sub">Free delivery, gift wrap, a mystery gift and more. One spin a day.</p>' +
       '<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel" data-wheel>' + wheelSVG(true) + '</div></div>' +
       '<button class="btn btn--blue btn--block spin-go" type="button" data-spin-go>Spin the wheel</button>' +
       '<div class="spin-result" data-spin-result aria-live="polite"></div>' +
-      '<p class="spin-terms">Prizes are saved in My List with a code and applied when we confirm your order. Valid ' + SPIN_DAYS + ' days, one reward per order.</p>');
+      '<p class="spin-terms">Prizes are saved to your rewards with a code and added to your next order. Valid ' + SPIN_DAYS + ' days, one reward per order. <a class="link" href="/terms.html#rewards">Terms</a></p>');
     wheelEl = $('[data-wheel]', spinDlg.el);
     spinBtn = $('[data-spin-go]', spinDlg.el);
     spinResult = $('[data-spin-result]', spinDlg.el);
@@ -180,49 +152,50 @@
   }
 
   function openSpin() {
+    if (STORE.spin_enabled !== '1') { toast('Spin & Win is paused right now.'); return; }
     if (!spinDlg) buildSpin();
     spinDlg.open();
-    var state = load(SPIN_KEY, null);
-    if (state && state.date === today()) showSpun(state);
-    else { spinResult.innerHTML = ''; spinBtn.hidden = false; spinBtn.disabled = false; spinBtn.textContent = 'Spin the wheel'; }
-    (spinBtn.hidden ? $('.spin-x', spinDlg.el) : spinBtn).focus();
+    spinResult.innerHTML = ''; spinBtn.hidden = false; spinBtn.disabled = true; spinBtn.textContent = 'Loading…';
+    acc().api('spin.php?device=' + acc().device()).then(function (d) {
+      if (d.spun) showSpun(d, false);
+      else { spinBtn.disabled = false; spinBtn.textContent = 'Spin the wheel'; spinBtn.focus(); }
+    }).catch(function (e) { spinBtn.textContent = 'Spin the wheel'; spinBtn.disabled = false; toast(e.message); });
   }
 
   function spin() {
     if (spinning) return;
-    var state = load(SPIN_KEY, null);
-    if (state && state.date === today()) { showSpun(state); return; }
     spinning = true; spinDlg.el.setAttribute('data-busy', '1');
     spinBtn.disabled = true; spinBtn.textContent = 'Spinning…'; spinResult.innerHTML = '';
-
-    var idx = pick(WHEEL);
-    var landAt = idx * SEG + SEG / 2 + (Math.random() - 0.5) * (SEG - 14); // inside the segment, never on a line
-    rotation = rotation - (rotation % 360) + 360 * (reduce ? 1 : 6) + (360 - landAt);
-    wheelEl.style.transition = reduce ? 'transform .6s ease-out' : 'transform 5.4s cubic-bezier(.12,.67,.1,1)';
-    wheelEl.style.transform = 'rotate(' + rotation + 'deg)';
-
-    var done = false;
-    function finish() {
-      if (done) return; done = true; spinning = false; spinDlg.el.removeAttribute('data-busy');
-      var prize = WHEEL[idx], rec = prize.win ? addReward(prize.text, 'Spin & Win', SPIN_DAYS) : null;
-      var saved = { date: today(), idx: idx, code: rec ? rec.code : null };
-      save(SPIN_KEY, saved);
-      showSpun(saved, true);
-      if (rec) confetti();
-    }
-    wheelEl.addEventListener('transitionend', finish, { once: true });
-    setTimeout(finish, reduce ? 900 : 5800);
+    // start turning at once; land when the server has answered
+    wheelEl.style.transition = 'none';
+    acc().api('spin.php', { device: acc().device() }).then(function (d) {
+      var landAt = d.segment * SEG + SEG / 2 + (Math.random() - 0.5) * (SEG - 14); // inside the segment, never on a line
+      rotation = rotation - (rotation % 360) + 360 * (reduce ? 1 : 6) + (360 - landAt);
+      void wheelEl.offsetWidth;
+      wheelEl.style.transition = reduce ? 'transform .6s ease-out' : 'transform 5.4s cubic-bezier(.12,.67,.1,1)';
+      wheelEl.style.transform = 'rotate(' + rotation + 'deg)';
+      var done = false;
+      function finish() {
+        if (done) return; done = true; spinning = false; spinDlg.el.removeAttribute('data-busy');
+        showSpun(d, true);
+        if (d.reward) { confetti(); loadRewards(); }
+      }
+      wheelEl.addEventListener('transitionend', finish, { once: true });
+      setTimeout(finish, reduce ? 900 : 5800);
+    }).catch(function (e) {
+      spinning = false; spinDlg.el.removeAttribute('data-busy');
+      spinBtn.disabled = false; spinBtn.textContent = 'Spin the wheel'; toast(e.message);
+    });
   }
 
-  function showSpun(state, fresh) {
-    var prize = WHEEL[state.idx];
+  function showSpun(d, fresh) {
     spinBtn.hidden = true;
-    if (!fresh) { rotation = 360 - (state.idx * SEG + SEG / 2); wheelEl.style.transition = 'none'; wheelEl.style.transform = 'rotate(' + rotation + 'deg)'; }
+    if (!fresh) { rotation = 360 - (d.segment * SEG + SEG / 2); wheelEl.style.transition = 'none'; wheelEl.style.transform = 'rotate(' + rotation + 'deg)'; }
     var t = untilMidnight();
-    spinResult.innerHTML = prize.win
-      ? '<div class="prize"><div><strong>' + (fresh ? 'You won: ' : 'Today you won: ') + prize.text + '</strong>' +
-        '<span>Code <b class="code">' + state.code + '</b> is saved in My List.</span></div></div>' +
-        '<div class="prize-actions"><a class="btn btn--blue btn--sm" href="products.html">Shop now</a><button class="btn btn--line btn--sm" type="button" data-open-list data-modal-close>View My List</button></div>' +
+    spinResult.innerHTML = d.reward
+      ? '<div class="prize"><div><strong>' + (fresh ? 'You won: ' : 'Today you won: ') + esc(d.reward.label) + '</strong>' +
+        '<span>Code <b class="code">' + esc(d.reward.code) + '</b> is saved to your rewards and added to your next order.</span></div></div>' +
+        '<div class="prize-actions"><a class="btn btn--blue btn--sm" href="/products.html">Shop now</a><button class="btn btn--line btn--sm" type="button" data-open-list data-modal-close>View My List</button></div>' +
         '<p class="spin-next">Next spin in ' + t.h + 'h ' + t.m + 'm</p>'
       : '<div class="prize prize--miss"><div><strong>So close</strong><span>No prize this time. Come back tomorrow for another spin.</span></div></div>' +
         '<p class="spin-next">Next spin in ' + t.h + 'h ' + t.m + 'm</p>';
@@ -230,62 +203,44 @@
 
   /* ---------------------------------------------- post-order scratch card */
 
-  var SCRATCH = [
-    { text: 'A mystery gift in your next parcel', w: 20 },
-    { text: 'Free delivery on your next order',   w: 30 },
-    { text: 'Free gift wrapping on your next order', w: 25 },
-    { text: 'Buy 2, get 1 free on your next order',  w: 10 },
-    { text: 'A sweet surprise in your next parcel',  w: 15 }
-  ];
   var orderDlg;
-
-  // main.js calls this after the customer sends or copies their list.
-  window.XOMEXO_AFTER_ORDER = function (ref) {
-    var state = load(SCRATCH_KEY, null);
-    var fresh = !state || state.date !== today();
-    if (fresh) { state = { date: today(), idx: pick(SCRATCH), revealed: false, code: null }; save(SCRATCH_KEY, state); }
-    var prize = SCRATCH[state.idx];
-
+  // main.js calls this with the order response: { ref, applied, scratch }
+  window.XOMEXO_AFTER_ORDER = function (r) {
+    r = r || {};
     if (orderDlg) orderDlg.el.remove();
     orderDlg = dialog('order-title',
       '<h2 id="order-title">Thank you, we have your order</h2>' +
-      '<p class="spin-sub">' + (ref ? 'Order no. <b>' + ref + '</b>. ' : '') + 'We will call or WhatsApp you within one working day with the price and delivery date. You can follow it in My Orders.</p>' +
-      (fresh || !state.revealed
+      '<p class="spin-sub">' + (r.ref ? 'Order no. <b>' + esc(r.ref) + '</b>. ' : '') + 'We will call or WhatsApp you within one working day with the price and delivery date.' +
+        (r.applied ? ' Your reward is on this order: ' + esc(r.applied) + '.' : '') + '</p>' +
+      (r.scratch
         ? '<p class="scratch-head">Here is a scratch card for your next order</p>' +
           '<div class="scratch" data-scratch><div class="scratch-prize" data-scratch-prize></div>' +
           '<canvas class="scratch-foil" data-scratch-foil role="img" aria-label="Scratch card. Drag across it to reveal your prize, or use the button below."></canvas></div>' +
           '<button class="link-btn" type="button" data-scratch-reveal>Reveal without scratching</button>'
-        : '<div class="prize"><div><strong>Your scratch card today: ' + prize.text + '</strong><span>Code <b class="code">' + state.code + '</b> is saved in My List. One scratch card a day.</span></div></div>') +
+        : '') +
       '<div class="prize-actions"><button class="btn btn--blue btn--sm" type="button" data-modal-close>Continue shopping</button>' +
-      '<a class="btn btn--line btn--sm" href="/account.html#orders">My Orders</a></div>' +
-      '<p class="spin-terms">Scratch card prizes are for your next order, valid ' + SCRATCH_DAYS + ' days, one reward per order.</p>');
+      '<a class="btn btn--line btn--sm" href="/account.html#orders">' + (acc() && acc().state.customer ? 'My Orders' : 'Track this order') + '</a></div>' +
+      (r.scratch ? '<p class="spin-terms">Scratch card prizes are for your next order, valid ' + SCRATCH_DAYS + ' days, one reward per order. One scratch card a day.</p>' : ''));
     orderDlg.open();
     var box = $('[data-scratch]', orderDlg.el);
-    if (box) setTimeout(function () { initScratch(box, state, prize); }, 60); // after layout, so the canvas has a size
+    if (box) setTimeout(function () { initScratch(box, r.scratch); }, 60); // after layout, so the canvas has a size
     $('.spin-x', orderDlg.el).focus();
+    loadRewards();
   };
 
-  function initScratch(box, state, prize) {
+  function initScratch(box, prize) {
     var canvas = $('[data-scratch-foil]', box), prizeEl = $('[data-scratch-prize]', box);
-    var revealBtn = $('[data-scratch-reveal]', box.parentNode);
-
-    function paintPrize() {
-      prizeEl.innerHTML = '<strong>' + prize.text + '</strong>' +
-        (state.revealed ? '<span>Code <b class="code">' + state.code + '</b> is saved in My List</span>' : '<span>Keep scratching…</span>');
-    }
+    var revealBtn = $('[data-scratch-reveal]', box.parentNode), revealed = false;
+    prizeEl.innerHTML = '<strong>' + esc(prize.label) + '</strong><span>Code <b class="code">' + esc(prize.code) + '</b> is saved to your rewards</span>';
     function reveal(celebrate) {
-      if (state.revealed) return;
-      var rec = addReward(prize.text, 'Scratch card', SCRATCH_DAYS, 'next order');
-      state.revealed = true; state.code = rec.code; save(SCRATCH_KEY, state);
+      if (revealed) return; revealed = true;
       canvas.classList.add('is-gone'); box.classList.add('is-revealed');
       if (revealBtn) revealBtn.hidden = true;
-      paintPrize();
       if (celebrate) confetti();
     }
-    paintPrize();
 
-    var ctx = canvas.getContext('2d'), dpr = window.devicePixelRatio || 1, w, h;
-    var rect = box.getBoundingClientRect(); w = rect.width; h = rect.height;
+    var ctx = canvas.getContext('2d'), dpr = window.devicePixelRatio || 1;
+    var rect = box.getBoundingClientRect(), w = rect.width, h = rect.height;
     canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var g = ctx.createLinearGradient(0, 0, w, h);
     g.addColorStop(0, '#b9bccb'); g.addColorStop(.35, '#eceef5'); g.addColorStop(.55, '#a9adbe'); g.addColorStop(1, '#dfe1ea');
@@ -319,12 +274,13 @@
   /* ----------------------------------------------------------------- init */
 
   document.addEventListener('DOMContentLoaded', function () {
-    try { localStorage.removeItem('xomexo.scratch.v1'); } catch (e) {} // the old on-page card
+    try { ['xomexo.scratch.v1', 'xomexo.scratch.v2', 'xomexo.spin.v1', 'xomexo.rewards.v1'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} // browser-made rewards
+    if (STORE.spin_enabled !== '1') $$('[data-open-spin]').forEach(function (el) { (el.closest('.spin-strip') || el).hidden = true; });
     $$('[data-mini-wheel]').forEach(function (el) { el.innerHTML = wheelSVG(false); });
     document.addEventListener('click', function (e) {
       if (e.target.closest('[data-open-spin]')) { e.preventDefault(); openSpin(); }
-      if (e.target.closest('[data-clear-list]') && window.XOMEXO) window.XOMEXO.clearList();
     });
+    document.addEventListener('xo:account', function (e) { if (acc() && acc().state.ready) loadRewards(); });
     if (location.hash === '#spin') openSpin();
   });
 })();

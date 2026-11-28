@@ -7,12 +7,12 @@
 <meta name="description" content="Contact Xomexo for orders, product questions, returns and bulk orders. We reply within one working day.">
 <link rel="canonical" href="https://xomexo.com/contact-us.html">
 <meta name="theme-color" content="#2340ff">
-<link rel="icon" href="assets/img/favicon.svg?v=x9" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon.svg?v=x10" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=x9">
-<link rel="stylesheet" href="assets/css/fun.css?v=x9">
+<link rel="stylesheet" href="assets/css/style.css?v=x10">
+<link rel="stylesheet" href="assets/css/fun.css?v=x10">
 <script>document.documentElement.className += ' js';</script>
 </head>
 <body>
@@ -27,7 +27,7 @@
     <div class="header-actions">
       <a class="sell-link" href="seller/register.php">Sell on Xomexo</a>
       <a class="icon" href="contact-us.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><span class="label">Help</span></a>
-      <a class="icon" href="account.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg><span class="label" data-acct-label>Account</span></a>
+      <a class="icon" href="account.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg><span class="label" data-acct-label>Sign in</span></a>
       <button class="icon" type="button" data-open-list><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6"/><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 10h6M9 14h6M9 18h3"/></svg><span class="label">My List</span><span class="list-count" data-list-count hidden>0</span></button>
     </div>
   </div>
@@ -71,9 +71,10 @@
       </div>
     </form>
     <div>
-      <div class="info-card"><h3>Email</h3><p><a href="mailto:hello@xomexo.com">hello@xomexo.com</a></p></div>
-      <div class="info-card"><h3>Location</h3><p>New Delhi, India. Delivering all over India.</p></div>
-      <div class="info-card"><h3>Hours</h3><p>Monday to Saturday, 10am to 7pm</p></div>
+      <div class="info-card"><h3>Track an order</h3><p><a href="account.html">Sign in or track with your order number</a></p></div>
+      <div class="info-card"><h3>Email</h3><p><a href="mailto:hello@xomexo.com" data-store="support_email">hello@xomexo.com</a></p></div>
+      <div class="info-card" data-store-row><h3>Phone</h3><p data-store="support_phone" data-store-hide></p></div>
+      <div class="info-card"><h3>Hours</h3><p data-store="support_hours">Monday to Saturday, 10am to 7pm</p></div>
     </div>
   </div></section>
 
@@ -96,6 +97,19 @@
     </form>
   </div></section>
 
+  <section class="panel" id="grievance">
+    <div class="panel-head"><h2>Grievance officer</h2></div>
+    <p class="lede">If something has gone wrong and our support team has not sorted it out, write to our grievance officer. We acknowledge every complaint within 48 hours and aim to resolve it within one month.</p>
+    <dl class="kv">
+      <div data-store-row><dt>Name</dt><dd data-store="grievance_name" data-store-hide></dd></div>
+      <div><dt>Email</dt><dd data-store="grievance_email">hello@xomexo.com</dd></div>
+      <div data-store-row><dt>Phone</dt><dd data-store="grievance_phone" data-store-hide></dd></div>
+      <div data-store-row><dt>Business</dt><dd data-store="business_name" data-store-hide></dd></div>
+      <div data-store-row><dt>Address</dt><dd data-store="business_address" data-store-hide></dd></div>
+      <div data-store-row><dt>GSTIN</dt><dd data-store="gstin" data-store-hide></dd></div>
+    </dl>
+  </section>
+
   <section class="panel" id="faq">
     <div class="panel-head"><h2>FAQs</h2></div>
     <div class="faq">
@@ -108,6 +122,9 @@
       <details><summary>How do Spin &amp; Win and scratch card prizes work?</summary><div class="answer">You can spin the wheel once a day. After you place an order, you also get a scratch card, and its prize is for your next order. Every prize is saved in My List with a code, and it is added to your next order automatically. We apply one reward per order. Spin prizes are valid for 7 days, scratch card prizes for 30.</div></details>
       <details><summary>What if something is wrong with my order?</summary><div class="answer">Write to us within 7 days of delivery with a photo and we will replace it or take it back. Products should be unused and in their original packing.</div></details>
       <details><summary>Do you take bulk orders?</summary><div class="answer">Yes, and you can mix products in one order. Use the bulk order form above.</div></details>
+      <details><summary>Do I need an account?</summary><div class="answer">No. You can order as a guest and track the order with its number and your mobile number. With an account (sign in with a code sent to your email) your orders, addresses and wishlist are saved and you can see them on any device.</div></details>
+      <details><summary>How do I cancel or return?</summary><div class="answer">Open the order in My Account (or track it with your order number) and tap Cancel order or Return items. See our <a class="link" href="returns.html">returns policy</a>.</div></details>
+      <details><summary>Who sells the products?</summary><div class="answer">Some products are our own and some come from sellers across India; each product page says who it is sold by. Either way, every item comes to us first, is checked, and is shipped by us.</div></details>
     </div>
   </section>
 </div></main>
@@ -134,8 +151,10 @@
       <div>
         <h4>Help</h4>
         <ul>
-          <li><a href="contact-us.html#faq">How to Order</a></li>
-          <li><a href="contact-us.html#faq">Delivery &amp; Returns</a></li>
+          <li><a href="account.html">Track your order</a></li>
+          <li><a href="returns.html">Returns &amp; refunds</a></li>
+          <li><a href="shipping.html">Shipping &amp; delivery</a></li>
+          <li><a href="contact-us.html#faq">FAQs</a></li>
           <li><a href="contact-us.html#bulk">Bulk Orders</a></li>
           <li><a href="contact-us.html">Contact Us</a></li>
         </ul>
@@ -148,8 +167,9 @@
           <li><a href="account.html#orders">My Orders</a></li>
           <li><a href="about-us.html">About Us</a></li>
           <li><a href="#" data-open-spin>Spin &amp; Win</a></li>
-          <li><a href="#">Privacy Policy</a></li>
-          <li><a href="#">Terms of Use</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+          <li><a href="contact-us.html#grievance">Grievance officer</a></li>
         </ul>
       </div>
     </div>
@@ -182,8 +202,8 @@
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 
 <script src="api/catalog.php"></script>
-<script src="assets/js/account.js?v=x9"></script>
-<script src="assets/js/main.js?v=x9"></script>
-<script src="assets/js/fun.js?v=x9"></script>
+<script src="assets/js/account.js?v=x10"></script>
+<script src="assets/js/main.js?v=x10"></script>
+<script src="assets/js/fun.js?v=x10"></script>
 </body>
 </html>

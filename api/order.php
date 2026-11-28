@@ -1,46 +1,50 @@
 <?php
-/* POST /api/order.php  — a customer places an order request from the list
-   drawer. Body (JSON): { items: [{id, qty}], address: {...}, payment, rewards: [{label, code}] }
-   Returns { ref }. There are no prices: we reply with a quote. */
+/* POST /api/order.php — place an order from the list drawer.
+   Body: { items: [{id, qty, option}], address: {...} | addressId, payment, device, rewards: [code] }
+   Returns { ref, applied: label|null, scratch: {code, label}|null }.
+   There are no prices: we reply with the price and delivery date. */
 require __DIR__ . '/../app/bootstrap.php';
+require __DIR__ . '/../app/customer.php';
 
-if (!is_post()) json_out(['error' => 'POST only'], 405);
-$in = json_decode((string) file_get_contents('php://input'), true);
-if (!is_array($in)) json_out(['error' => 'Bad request'], 400);
+$in = api_in();
+$c = current_customer();
+$device = device_id($in['device'] ?? '');
 
 // light abuse limit: 10 orders an hour per IP
 if ((int) qv("SELECT COUNT(*) FROM orders WHERE ip = ? AND created_at > datetime('now', '-1 hour')", [client_ip()]) >= 10) {
-    json_out(['error' => 'Too many orders from this connection. Please try again later or write to ' . cfg('notify_email') . '.'], 429);
+    json_out(['error' => 'Too many orders from this connection. Please try again later or write to ' . setting('support_email') . '.'], 429);
 }
 
-$a = is_array($in['address'] ?? null) ? $in['address'] : [];
-$s = fn($k, $max = 120) => mb_substr(trim((string) ($a[$k] ?? '')), 0, $max);
-$addr = ['name' => $s('name', 80), 'phone' => $s('phone', 10), 'line' => $s('line', 200), 'landmark' => $s('landmark', 120),
-         'city' => $s('city', 80), 'state' => $s('state', 60), 'pincode' => $s('pincode', 6)];
-$errors = [];
-if ($addr['name'] === '') $errors[] = 'name';
-if (!preg_match('/^[6-9]\d{9}$/', $addr['phone'])) $errors[] = 'mobile number';
-if ($addr['line'] === '') $errors[] = 'address';
-if ($addr['city'] === '') $errors[] = 'city';
-if (!in_array($addr['state'], STATES, true)) $errors[] = 'state';
-if (!preg_match('/^[1-9]\d{5}$/', $addr['pincode'])) $errors[] = 'pincode';
-if ($errors) json_out(['error' => 'Please check your ' . implode(', ', $errors) . '.'], 422);
-
+// delivery address: a saved one (signed in) or typed in
+if ($c && !empty($in['addressId'])) {
+    $addr = q1('SELECT name, phone, line, landmark, city, state, pincode, kind FROM addresses WHERE id = ? AND customer_id = ?', [(int) $in['addressId'], $c['id']]);
+    if (!$addr) json_out(['error' => 'Please choose a delivery address.'], 422);
+} else {
+    [$addr, $err] = clean_address(is_array($in['address'] ?? null) ? $in['address'] : []);
+    if ($err) json_out(['error' => $err], 422);
+}
+if (pincode_blocked($addr['pincode'])) json_out(['error' => 'Sorry, we do not deliver to ' . $addr['pincode'] . ' yet.'], 422);
 $payment = array_key_exists((string) ($in['payment'] ?? ''), PAYMENTS) ? $in['payment'] : 'cod';
 
-$items = [];
+// items: must be live and in stock; options must be ones the product offers
+$items = []; $problems = [];
 foreach (array_slice(is_array($in['items'] ?? null) ? $in['items'] : [], 0, 50) as $it) {
     $qty = max(1, min(999, (int) ($it['qty'] ?? 1)));
-    $p = q1("SELECT id, seller_id, name FROM products WHERE slug = ? AND status = 'approved' AND active = 1", [(string) ($it['id'] ?? '')]);
-    if ($p) $items[] = ['product_id' => $p['id'], 'seller_id' => $p['seller_id'], 'name' => $p['name'], 'qty' => $qty];
+    $p = q1("SELECT id, seller_id, name, options, in_stock, stock_qty, seller_price FROM products WHERE slug = ? AND status = 'approved' AND active = 1", [(string) ($it['id'] ?? '')]);
+    if (!$p) continue;
+    if (!$p['in_stock'] || ($p['stock_qty'] !== null && (int) $p['stock_qty'] < 1)) { $problems[] = $p['name'] . ' is out of stock'; continue; }
+    if ($p['stock_qty'] !== null && $qty > (int) $p['stock_qty']) { $problems[] = 'only ' . $p['stock_qty'] . ' of ' . $p['name'] . ' left'; continue; }
+    $chosen = is_array($it['option'] ?? null) ? $it['option'] : [];
+    $parts = [];
+    foreach (json_decode($p['options'], true) ?: [] as $opt) {
+        $v = (string) ($chosen[$opt['name']] ?? '');
+        if (!in_array($v, $opt['values'], true)) { $problems[] = 'choose a ' . strtolower($opt['name']) . ' for ' . $p['name']; continue 2; }
+        $parts[] = $opt['name'] . ': ' . $v;
+    }
+    $items[] = ['product_id' => $p['id'], 'seller_id' => $p['seller_id'], 'name' => $p['name'], 'option' => implode(', ', $parts), 'qty' => $qty, 'seller_price' => $p['seller_price']];
 }
+if ($problems) json_out(['error' => 'Please check your list: ' . implode('; ', $problems) . '.'], 422);
 if (!$items) json_out(['error' => 'Your list is empty, or those products are no longer available.'], 422);
-
-$rewards = [];
-foreach (array_slice(is_array($in['rewards'] ?? null) ? $in['rewards'] : [], 0, 5) as $r) {
-    $code = strtoupper(preg_replace('/[^A-Za-z0-9-]/', '', (string) ($r['code'] ?? '')));
-    if (preg_match('/^XO-[A-Z0-9]{4}$/', $code)) $rewards[] = ['label' => mb_substr((string) ($r['label'] ?? ''), 0, 80), 'code' => $code];
-}
 
 function new_ref(): string
 {
@@ -56,19 +60,44 @@ function new_ref(): string
 $pdo = db();
 $pdo->beginTransaction();
 $ref = new_ref();
-q('INSERT INTO orders (ref, name, phone, line, landmark, city, state, pincode, payment, rewards, ip) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-  [$ref, $addr['name'], $addr['phone'], $addr['line'], $addr['landmark'], $addr['city'], $addr['state'], $addr['pincode'], $payment, json_encode($rewards), client_ip()]);
+$cid = $c ? (int) $c['id'] : null;
+
+// one reward per order, and only a real, unused one that belongs to this browser or account
+$applied = null;
+$wanted = array_map(fn($x) => strtoupper((string) $x), is_array($in['rewards'] ?? null) ? $in['rewards'] : []);
+foreach (open_rewards($device, $cid) as $r) {
+    if (!$wanted || in_array($r['code'], $wanted, true)) { $applied = $r; break; }
+}
+
+q('INSERT INTO orders (ref, customer_id, email, name, phone, line, landmark, city, state, pincode, payment, rewards, ip) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+  [$ref, $cid, $c['email'] ?? '', $addr['name'], $addr['phone'], $addr['line'], $addr['landmark'], $addr['city'], $addr['state'], $addr['pincode'], $payment,
+   json_encode($applied ? [['label' => $applied['label'], 'code' => $applied['code']]] : []), client_ip()]);
 $oid = (int) $pdo->lastInsertId();
-foreach ($items as $it) q('INSERT INTO order_items (order_id, product_id, seller_id, name, qty) VALUES (?,?,?,?,?)', [$oid, $it['product_id'], $it['seller_id'], $it['name'], $it['qty']]);
-q("INSERT INTO order_events (order_id, status, note) VALUES (?, 'new', 'We have your order request and will send a quote within one working day.')", [$oid]);
+foreach ($items as $it) {
+    q('INSERT INTO order_items (order_id, product_id, seller_id, name, option_text, qty, seller_price) VALUES (?,?,?,?,?,?,?)',
+      [$oid, $it['product_id'], $it['seller_id'], $it['name'], $it['option'], $it['qty'], $it['seller_price']]);
+}
+if ($applied) q('UPDATE rewards SET used_order = ? WHERE code = ?', [$oid, $applied['code']]);
+q("INSERT INTO order_events (order_id, status, note) VALUES (?, 'new', 'We have your order and will call or WhatsApp you with the price and delivery date within one working day.')", [$oid]);
+
+// a scratch card for the next order: one a day per browser or account
+$scratch = null;
+$already = (int) qv("SELECT COUNT(*) FROM rewards WHERE source = 'scratch' AND created_at > datetime('now', '-1 day') AND ((device <> '' AND device = ?) OR (customer_id IS NOT NULL AND customer_id = ?))", [$device, $cid ?? -1]);
+if (!$already && ($device !== '' || $cid)) {
+    $pick = SCRATCH[weighted_pick(SCRATCH, 1)];
+    $scratch = issue_reward($pick[0], 'scratch', $device, $cid, $oid, SCRATCH_DAYS);
+}
 $pdo->commit();
 
-$body = "New order request $ref\n\n" .
-    implode("\n", array_map(fn($i) => "- {$i['name']} x {$i['qty']}", $items)) . "\n\n" .
-    "Deliver to:\n{$addr['name']}\n{$addr['line']}" . ($addr['landmark'] ? ", near {$addr['landmark']}" : '') . "\n{$addr['city']}, {$addr['state']} - {$addr['pincode']}\nMobile: {$addr['phone']}\n\n" .
-    'Payment: ' . PAYMENTS[$payment] . "\n" .
-    ($rewards ? 'Rewards: ' . implode(', ', array_map(fn($r) => "{$r['label']} ({$r['code']})", $rewards)) . "\n" : '') .
-    "\nOpen it: " . cfg('site_url') . '/admin/order.php?ref=' . $ref . "\n";
-notify_mail("New order $ref (" . count($items) . ' items)', $body);
+// remember a signed-in customer's payment choice
+if ($c && $c['payment'] !== $payment) q('UPDATE customers SET payment = ? WHERE id = ?', [$payment, $cid]);
 
-json_out(['ref' => $ref]);
+$lines = implode("\n", array_map(fn($i) => "- {$i['name']}" . ($i['option'] ? " ({$i['option']})" : '') . " x {$i['qty']}", $items));
+$addrText = "{$addr['name']}\n{$addr['line']}" . ($addr['landmark'] ? ", near {$addr['landmark']}" : '') . "\n{$addr['city']}, {$addr['state']} - {$addr['pincode']}\nMobile: {$addr['phone']}";
+notify_mail("New order $ref (" . count($items) . ' items)', "New order $ref\n\n$lines\n\nDeliver to:\n$addrText\n\nPayment: " . PAYMENTS[$payment] . "\n" .
+    ($applied ? "Reward: {$applied['label']} ({$applied['code']})\n" : '') . "\nOpen it: " . cfg('site_url') . '/admin/order.php?ref=' . $ref . "\n");
+if ($c && $c['email_updates']) {
+    notify_mail("We have your order $ref", "Hello " . ($c['name'] ?: '') . ",\n\nThank you for your order $ref:\n\n$lines\n\nWe will call or WhatsApp you on {$addr['phone']} within one working day with the price and delivery date. Nothing is charged until you say yes.\n\nFollow it in My Orders: " . cfg('site_url') . "/account.html#orders\n\n" . setting('store_name') . "\n", $c['email']);
+}
+
+json_out(['ref' => $ref, 'applied' => $applied ? $applied['label'] : null, 'scratch' => $scratch ? reward_out($scratch) : null]);
