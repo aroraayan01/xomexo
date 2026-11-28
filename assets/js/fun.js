@@ -329,19 +329,23 @@
     var perk = 'Free gift wrap on this, today only';
     window.XOMEXO_DEAL = { id: p.id, perk: perk, date: today() };
 
+    // the timer lives in the panel's red header bar when the page provides one
+    var clockHost = $('[data-deal-clock]');
+    var clock = '<span class="deal-label">Ends in</span>' +
+      '<span class="tick"><b data-h>00</b><i>hrs</i></span><span class="tick"><b data-m>00</b><i>min</i></span><span class="tick"><b data-s>00</b><i>sec</i></span>';
     el.innerHTML =
-      '<a class="deal-media" href="product.html?id=' + p.id + '"><img src="' + p.img + '" alt="' + p.name + '" style="object-position:' + p.imgPos + '"><span class="sticker sticker--pink deal-stamp">Deal of<br>the day</span></a>' +
+      '<a class="deal-media" href="product.html?id=' + p.id + '"><img src="' + p.img + '" alt="' + p.name + '" style="object-position:' + p.imgPos + '"><span class="deal-stamp">Deal of the day</span></a>' +
       '<div class="deal-body">' +
-        '<span class="kicker">⚡ Today&rsquo;s deal</span>' +
         '<h2>' + p.name + '</h2>' +
         '<p class="lede">' + p.blurb + '</p>' +
         '<p class="deal-perk">\u{1F380} ' + perk + '</p>' +
-        '<div class="deal-clock" aria-label="Time left today"><span class="deal-label">Ends in</span>' +
-          '<span class="tick"><b data-h>00</b><i>hrs</i></span><span class="tick"><b data-m>00</b><i>min</i></span><span class="tick"><b data-s>00</b><i>sec</i></span></div>' +
-        '<div class="deal-actions"><button class="btn btn--blue add-btn" type="button" data-add="' + p.id + '">Add to list</button>' +
+        (clockHost ? '' : '<div class="deal-clock" aria-label="Time left today">' + clock + '</div>') +
+        '<div class="deal-actions"><button class="btn btn--blue" type="button" data-add="' + p.id + '" data-add-quiet>Add to list</button>' +
         '<a class="btn btn--line" href="product.html?id=' + p.id + '">See details</a></div>' +
       '</div>';
-    var hh = $('[data-h]', el), mm = $('[data-m]', el), ss = $('[data-s]', el);
+    if (clockHost) { clockHost.innerHTML = clock; clockHost.setAttribute('aria-label', 'Time left today'); }
+    var scope = clockHost || el;
+    var hh = $('[data-h]', scope), mm = $('[data-m]', scope), ss = $('[data-s]', scope);
     (function tick() {
       var t = untilMidnight(); hh.textContent = t.h; mm.textContent = t.m; ss.textContent = t.s;
       if (t.total === 0) { setTimeout(initDeal, 1200); return; } // a new day: draw the new deal

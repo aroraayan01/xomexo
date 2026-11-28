@@ -22,8 +22,16 @@
   }
   // prizes from the spin wheel and scratch card, kept by fun.js
   function rewards() { return window.XOMEXO_REWARDS ? window.XOMEXO_REWARDS() : []; }
-  var TAGS = { 'New': '✨ New', 'Trending': '\u{1F525} Trending', 'Gift pick': '\u{1F381} Gift pick' };
-  function tagChip(tag) { return tag ? '<span class="chip chip--sun">' + esc(TAGS[tag] || tag) + '</span>' : ''; }
+  var TAGS = {
+    'New':       { text: 'NEW',         cls: 'chip--new' },
+    'Trending':  { text: '\u{1F525} TRENDING', cls: 'chip--trending' },
+    'Gift pick': { text: '\u{1F381} GIFT PICK', cls: 'chip--gift' }
+  };
+  function tagChip(tag) {
+    if (!tag) return '';
+    var t = TAGS[tag] || { text: tag, cls: '' };
+    return '<span class="chip ' + t.cls + '">' + esc(t.text) + '</span>';
+  }
 
   /* ----------------------------------------------------------------- list */
 
@@ -186,6 +194,48 @@
     });
   }
 
+  /* round category icons across the top of the homepage */
+  function initCatStrip() {
+    $$('[data-cat-strip]').forEach(function (el) {
+      el.innerHTML =
+        '<button type="button" data-open-spin><span class="cat-dot" style="background:#ffe3ef">\u{1F3A1}</span>Spin &amp; Win</button>' +
+        '<a href="#deal"><span class="cat-dot" style="background:#ffe9e9">⚡</span>Today&rsquo;s Deal</a>' +
+        CATS.map(function (c) {
+          var lead = PRODUCTS.filter(function (p) { return p.cat === c.id; })[0];
+          return '<a href="products.html?c=' + c.id + '"><span class="cat-dot" style="background:' + c.tint + '"><img src="' + lead.img + '" alt="" loading="lazy" style="object-position:' + lead.imgPos + '"></span>' + esc(c.name) + '</a>';
+        }).join('') +
+        '<a href="products.html"><span class="cat-dot" style="background:#e3eaff">\u{1F6CD}️</span>All Products</a>';
+    });
+  }
+
+  /* banner carousel: scroll-snap track, dots, arrows, auto-advance */
+  function initCarousel() {
+    $$('[data-carousel]').forEach(function (root) {
+      var track = $('.slides', root), slides = $$('.slide', root), dots = $('.car-dots', root);
+      if (!track || slides.length < 2) return;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, i = 0, timer = null;
+      dots.innerHTML = slides.map(function (_, n) { return '<button type="button" aria-label="Show banner ' + (n + 1) + '"></button>'; }).join('');
+      var dotEls = $$('button', dots);
+      function show(n) { i = (n + slides.length) % slides.length; track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); }
+      function mark() {
+        var n = Math.round(track.scrollLeft / track.clientWidth);
+        i = Math.max(0, Math.min(slides.length - 1, n));
+        dotEls.forEach(function (d, k) { d.setAttribute('aria-current', k === i); });
+      }
+      function play() { if (!reduce) { stop(); timer = setInterval(function () { show(i + 1); }, 5000); } }
+      function stop() { clearInterval(timer); timer = null; }
+      track.addEventListener('scroll', function () { window.requestAnimationFrame(mark); }, { passive: true });
+      dotEls.forEach(function (d, k) { d.addEventListener('click', function () { show(k); play(); }); });
+      var prev = $('.car-arrow--prev', root), next = $('.car-arrow--next', root);
+      if (prev) prev.addEventListener('click', function () { show(i - 1); play(); });
+      if (next) next.addEventListener('click', function () { show(i + 1); play(); });
+      root.addEventListener('mouseenter', stop); root.addEventListener('mouseleave', play);
+      root.addEventListener('focusin', stop); root.addEventListener('focusout', play);
+      document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
+      mark(); play();
+    });
+  }
+
   /* -------------------------------------------------------- listing page */
 
   function initListing() {
@@ -343,6 +393,8 @@
     // retired keys from the sites that lived on this domain before
     try { ['xomexo.cart.v1', 'xomexo.bag.v1', 'manteau.bag.v1'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
 
+    initCatStrip();
+    initCarousel();
     initCats();
     initRows();
     initListing();
