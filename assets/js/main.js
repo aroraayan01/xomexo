@@ -27,6 +27,16 @@
     'Trending':  { text: '\u{1F525} TRENDING', cls: 'chip--trending' },
     'Gift pick': { text: '\u{1F381} GIFT PICK', cls: 'chip--gift' }
   };
+  // "Xomexo Checked": what is inspected before dispatch, per category. Each
+  // line is a promise to the customer; the business has to actually do it.
+  var QC = {
+    kitchen: ['Food-safe material', 'No chips, cracks or leaks', 'Lids and seals tested', 'Packed to survive the journey'],
+    home:    ['Stitching and finish inspected', 'Colour matches the photo', 'Size measured', 'Packed to survive the journey'],
+    beauty:  ['Material and bristles checked', 'Sealed and hygienic', 'Size checked', 'Packed safely'],
+    desk:    ['Paper and binding checked', 'Writes smoothly', 'Size measured', 'Packed flat'],
+    fashion: ['Stitching and zips checked', 'Material checked', 'Size measured', 'Packed safely'],
+    kids:    ['Child-safe materials', 'No loose or sharp parts', 'Stitching checked', 'Packed safely']
+  };
   function tagChip(tag) {
     if (!tag) return '';
     var t = TAGS[tag] || { text: tag, cls: '' };
@@ -158,6 +168,8 @@
       '<div class="card-body">' +
         '<span class="card-cat">' + esc(cat(p.cat).name) + '</span>' +
         '<h3 class="card-name"><a href="' + href + '">' + esc(p.name) + '</a></h3>' +
+        '<span class="card-spec">' + esc(p.details[0][1]) + '</span>' +
+        '<span class="qc" title="Inspected before dispatch">✔ Xomexo Checked</span>' +
         '<p class="card-blurb">' + esc(p.blurb) + '</p>' +
         '<button class="btn btn--sm btn--block add-btn" type="button" data-add="' + p.id + '">Add to list</button>' +
       '</div></article>';
@@ -323,6 +335,8 @@
         '<a class="kicker" href="products.html?c=' + c.id + '">' + esc(c.name) + '</a>' +
         '<h1>' + esc(p.name) + '</h1>' +
         '<p class="lede">' + esc(p.blurb) + '</p>' +
+        '<div class="qc-box"><p class="qc-seal">✔ Xomexo Checked</p><p class="qc-sub">Budget price, checked for quality before it ships. We check:</p>' +
+          '<ul class="qc-list">' + (QC[p.cat] || []).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></div>' +
         '<ul class="specs">' + p.details.map(function (d) {
           return '<li><span>' + esc(d[0]) + '</span><span>' + esc(d[1]) + '</span></li>';
         }).join('') + '</ul>' +

@@ -347,3 +347,21 @@ textarea.field { height: auto; min-height: 120px; padding: .7rem .8rem; resize: 
 }
 
 .bulk-list--light li::before { color: var(--green); } /* the tick on a white panel */
+
+/* ---------- the quality promise: Xomexo Checked ---------- */
+.logo-text { display: grid; line-height: 1; }
+.tagline { font-family: var(--body); font-size: .62rem; font-weight: 700; letter-spacing: .02em; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+.footer .tagline { color: #8e96ad; }
+.card-spec { font-size: .78rem; color: var(--muted); margin-top: -.35rem; margin-bottom: .3rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qc { display: inline-flex; align-items: center; gap: .25rem; align-self: flex-start; font-size: .72rem; font-weight: 700; color: var(--green); background: #e9f8ef; border-radius: 4px; padding: 2px 7px; margin-bottom: .6rem; }
+.qc-box { border: 1px solid #b8eccd; background: #f2fbf6; border-radius: var(--r); padding: .8rem 1rem; margin-bottom: 1.1rem; }
+.qc-seal { font-family: var(--head); font-weight: 700; color: var(--green); margin: 0 0 .15rem; }
+.qc-sub { font-size: .86rem; color: var(--muted); margin: 0 0 .5rem; }
+.qc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem 1rem; font-size: .86rem; }
+.qc-list li::before { content: "\2714"; color: var(--green); font-weight: 700; margin-right: .4rem; }
+.slide--brand { background: linear-gradient(110deg, #0f1b6e, #2340ff); }
+.slide--brand h2 { text-transform: none; }
+.seal { position: absolute; transform: rotate(-10deg); background: var(--green); color: #fff; font-family: var(--head); font-weight: 800; font-size: .85rem; padding: .5rem .9rem; border-radius: 999px; border: 3px solid #fff; box-shadow: 0 8px 20px rgba(0,0,0,.2); white-space: nowrap; }
+.slide-art { position: relative; }
+.slide-art .seal { bottom: -6px; left: 50%; translate: -50% 0; }
+@media (max-width: 620px) { .tagline { display: none; } .qc-list { grid-template-columns: 1fr; } }

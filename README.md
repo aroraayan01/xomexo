@@ -6,6 +6,21 @@ step, no dependencies, no server-side code.
 Xomexo is the value brand. The luxury leather house that used to live on this
 domain is **Xavier Manteau**, now in its own repo, `aroraayan01/xavier-manteau`.
 
+## The brand idea
+
+**Xomexo = good quality at budget prices.** Like Meesho, but without the
+gamble on what arrives. The site repeats one tagline so the name picks up that
+meaning: **Sasta bhi, Badhiya bhi** ("cheap, and excellent too"). It sits under
+the logo, in the page titles, at the front of the ticker and on the first
+banner.
+
+The proof is **Xomexo Checked**: a green mark on every product card, and on
+each product page a short checklist of what is inspected for that category
+(`QC` in `assets/js/main.js`). Cards also show each product's material,
+which budget sites usually leave out.
+
+Brand colours stay Xomexo's own blue, deliberately not Meesho's purple.
+
 ## No prices, by design
 
 The site never shows a price. Customers add products to **My list**, enter a
@@ -131,6 +146,9 @@ Miffy plush (licensed character).
 These are written as ordinary store policy, but none of them has been set up
 yet. Each is a promise to a customer:
 
+- **Xomexo Checked**: every item really is inspected against the checklist
+  shown for its category before it is packed. This is the brand's core
+  promise; if it is not true, the brand is worse than having no promise.
 - Cash on delivery, and UPI / card / net banking
 - 7-day returns
 - Delivery to every pincode in India
