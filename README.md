@@ -38,9 +38,9 @@ work the same way.
 
 ## Play and win
 
-A spin wheel (a "Spin & Win" link in the category bar, one homepage tile and the footer), a scratch card
-that appears **only after the customer sends or copies their list**, and a deal
-of the day, all in `assets/js/fun.js` and `assets/css/fun.css`.
+A spin wheel (a "Spin & Win" link in the category bar, a slim strip on the
+homepage and the footer) and a scratch card that appears **only after the
+customer sends or copies their list**, both in `assets/js/fun.js` and `assets/css/fun.css`.
 The look is copied from how Amazon.in and Meesho build a shop page (see the
 design rule below).
 
@@ -55,8 +55,6 @@ Rules that file follows, and that must survive edits:
   wrap, a mystery gift, priority dispatch, buy 2 get 1, a handwritten card, a
   surprise add-on, a sweet in the parcel. One wheel slot is a try-again.
 - **No money amounts**, in keeping with the no-prices rule.
-- **The deal countdown is real.** It runs to local midnight, when the deal
-  changes. If the deal product is on the list, the email says so.
 - **The scratch card follows an order.** After Send my list (or Copy), a
   thank-you screen shows the card, and its prize is for the customer's *next*
   order, because the current email has already gone. One card a day; a second
@@ -73,7 +71,7 @@ Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
 
 | File | What it is |
 |---|---|
-| `index.html` | Row of six tall photo tiles (one is Spin & Win), one-line trust strip, arch category photos, four 2x2 cards (Deal of the Day, kitchen, gifts, desk), Trending rail, Products for you grid, one bulk-order line |
+| `index.html` | One photo banner, one-line trust strip, arch category photos, Trending rail, slim Spin & Win strip, Products for you grid, one bulk-order line. Kept deliberately short: the owner found a busier front page "too crowded" |
 | `products.html` | All products, with category filter and search (`?c=kitchen`, `?q=bottle`, or both) |
 | `product.html` | Product detail by `?id=`, with quantity, Add to list, Ask about this product, related items |
 | `about-us.html` | About the store |
@@ -86,7 +84,7 @@ Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
   `object-position` used when a photo is cropped square.
 - **Colours and type** — the `:root` block in `assets/css/style.css`. Brand
   blue `#2340ff` for the wordmark and links, Amazon-style yellow `#ffd814` for
-  Add to list, deal red `#cc0c39`, on a light grey page. Roboto only.
+  Add to list, on a light grey page. Roboto only.
 - **Design rule:** copy real patterns from Amazon.in and Meesho, and check
   against them before adding anything. The owner rejected, in turn, a calm
   airy landing page, a chunky outlined "designer" skin, emoji, a loud quality
@@ -105,8 +103,8 @@ Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
 ## Caching: bump the version when you change CSS or JS
 
 `.htaccess` caches CSS and JS for 7 days. Every page links them as
-`?v=x6` (style.css, fun.css, main.js, fun.js, products.js, favicon). When you
-change one of those files, bump it to `x7` in all six pages, or returning visitors keep
+`?v=x7` (style.css, fun.css, main.js, fun.js, products.js, favicon). When you
+change one of those files, bump it to `x8` in all six pages, or returning visitors keep
 the old file.
 
 This matters more than usual here: Xavier Manteau used the same paths, so the

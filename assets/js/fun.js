@@ -1,11 +1,10 @@
-/* Xomexo — spin wheel, post-order scratch card, deal of the day, confetti.
+/* Xomexo — spin wheel, post-order scratch card, confetti.
 
    Honesty rules this file follows, and that should survive any edit:
    - The wheel lands on the segment it reports. The result is drawn by weight,
      then the rotation is calculated to stop on it.
    - Every prize is a real perk the business must honour. Prizes are kept in
      the customer's list with a code, and the code travels in their email.
-   - The deal countdown runs to real local midnight, when the deal changes.
    - No prices or money amounts anywhere.
 
    The scratch card is a thank-you for ordering: it appears after the customer
@@ -317,37 +316,11 @@
     if (revealBtn) revealBtn.addEventListener('click', function () { reveal(true); });
   }
 
-  /* ------------------------------------------------------ deal of the day */
-
-  function initDeal() {
-    var el = $('[data-deal]'); if (!el || !PRODUCTS.length) return;
-    // same pick for everyone on a given day; it changes at local midnight
-    var day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
-    var p = PRODUCTS[(day * 7) % PRODUCTS.length];
-    var perk = 'Free gift wrap on this, today only';
-    window.XOMEXO_DEAL = { id: p.id, perk: perk, date: today() };
-
-    el.innerHTML =
-      '<h2>Deal of the Day</h2>' +
-      '<a class="deal-media" href="product.html?id=' + p.id + '"><img src="' + p.img + '" alt="' + p.name + '" style="object-position:' + p.imgPos + '"></a>' +
-      '<p class="deal-meta"><span class="deal-perk">Free gift wrap</span><span class="deal-clock" aria-label="Time left today">Ends in <b data-left>00:00:00</b></span></p>' +
-      '<a class="deal-name" href="product.html?id=' + p.id + '">' + p.name + '</a>' +
-      '<button class="quad-more" type="button" data-add="' + p.id + '" data-add-quiet>Add to list</button>';
-    var left = $('[data-left]', el);
-    (function tick() {
-      var t = untilMidnight(); left.textContent = t.h + ':' + t.m + ':' + t.s;
-      if (t.total === 0) { setTimeout(initDeal, 1200); return; }
-      setTimeout(tick, 1000);
-    })();
-    if (window.XOMEXO) window.XOMEXO.repaint();
-  }
-
   /* ----------------------------------------------------------------- init */
 
   document.addEventListener('DOMContentLoaded', function () {
     try { localStorage.removeItem('xomexo.scratch.v1'); } catch (e) {} // the old on-page card
     $$('[data-mini-wheel]').forEach(function (el) { el.innerHTML = wheelSVG(false); });
-    initDeal();
     document.addEventListener('click', function (e) {
       if (e.target.closest('[data-open-spin]')) { e.preventDefault(); openSpin(); }
       if (e.target.closest('[data-clear-list]') && window.XOMEXO) window.XOMEXO.clearList();

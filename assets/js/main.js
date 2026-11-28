@@ -110,10 +110,6 @@
     var rw = rewards();
     if (rw.length) text += '\nRewards to apply (one per order):\n' +
       rw.map(function (r) { return '- ' + r.label + ' (code ' + r.code + ')'; }).join('\n') + '\n';
-    var deal = window.XOMEXO_DEAL;
-    if (deal && lines.some(function (l) { return l.id === deal.id; })) {
-      text += '\nDeal of the day (' + deal.date + '): ' + byId(deal.id).name + ', ' + deal.perk.charAt(0).toLowerCase() + deal.perk.slice(1) + '\n';
-    }
     if (who) text += '\nName: ' + who.name + '\nPhone: ' + who.phone + '\nPincode: ' + who.pincode + '\n';
     return text + '\nThank you';
   }
@@ -200,17 +196,6 @@
         var lead = byId(ARCH_PHOTO[c.id]) || PRODUCTS.filter(function (p) { return p.cat === c.id; })[0];
         return '<a href="products.html?c=' + c.id + '"><span class="arch" style="background:' + c.tint + '"><img src="' + lead.img + '" alt="" loading="lazy" style="object-position:' + lead.imgPos + '"></span>' + esc(c.name) + '</a>';
       }).join('');
-    });
-  }
-
-  /* Amazon-style cards: a title, four photos in a 2x2 grid, a "See more" link */
-  function initQuads() {
-    $$('[data-quad]').forEach(function (el) {
-      var items = el.getAttribute('data-quad').split(',').map(byId).filter(Boolean);
-      el.innerHTML = '<h2>' + esc(el.getAttribute('data-quad-title')) + '</h2><div class="quad-grid">' +
-        items.map(function (p) {
-          return '<a href="product.html?id=' + p.id + '"><span class="quad-img"><img src="' + p.img + '" alt="" loading="lazy" style="object-position:' + p.imgPos + '"></span>' + esc(p.name) + '</a>';
-        }).join('') + '</div><a class="quad-more" href="' + el.getAttribute('data-quad-href') + '">See more</a>';
     });
   }
 
@@ -360,7 +345,6 @@
     try { ['xomexo.cart.v1', 'xomexo.bag.v1', 'manteau.bag.v1'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
 
     initCatStrip();
-    initQuads();
     initCats();
     initRows();
     initListing();
