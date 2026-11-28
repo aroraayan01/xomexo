@@ -5,7 +5,8 @@
 .play-card { border-radius: var(--r); padding: clamp(16px, 2.5vw, 24px); position: relative; overflow: hidden; }
 .play-card h3 { font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 800; margin: .5rem 0 .2rem; }
 .play-card p { opacity: .9; margin-bottom: .9rem; }
-.play-card--spin { background: linear-gradient(110deg, #2340ff, #5a2bff); color: #fff; display: grid; grid-template-columns: auto 1fr; gap: 1.2rem; align-items: center; }
+.play-card--spin { background: linear-gradient(110deg, #2340ff, #5a2bff); color: #fff; display: grid; grid-template-columns: auto 1fr auto; gap: 1.4rem; align-items: center; }
+.play-note { margin: 0; max-width: 22ch; font-size: .88rem; opacity: .85; text-align: right; }
 .play-card--spin .mini-wheel { width: clamp(110px, 13vw, 160px); aspect-ratio: 1; animation: idle-spin 16s linear infinite; }
 @keyframes idle-spin { to { transform: rotate(360deg); } }
 .play-card--scratch { background: #fff3c4; }
@@ -79,7 +80,7 @@
 /* ---------- rewards in the list drawer ---------- */
 .list-rewards { background: #eafbf1; border: 1px solid #b8eccd; border-radius: var(--r); padding: .7rem .8rem; margin-bottom: .7rem; }
 .list-rewards-title { font-weight: 700; margin: 0 0 .4rem; }
-.reward { display: grid; grid-template-columns: auto 1fr auto; gap: .6rem; align-items: center; padding: .3rem 0; }
+.reward { display: grid; grid-template-columns: 1fr auto; gap: .6rem; align-items: center; padding: .3rem 0; }
 .reward + .reward { border-top: 1px dashed #b8eccd; }
 .reward-emoji { font-size: 1.4rem; }
 .reward strong { display: block; font-size: .88rem; font-weight: 500; }
@@ -95,3 +96,8 @@
 }
 @media (max-width: 620px) { .fab { height: 48px; bottom: 10px; left: 10px; } }
 @media (prefers-reduced-motion: reduce) { .play-card--spin .mini-wheel, .fab, .fab-wheel { animation: none !important; } }
+
+/* post-order thank-you screen */
+.scratch-head { font-family: var(--head); font-weight: 700; margin: .4rem 0 .6rem; }
+.spin-panel .scratch { margin-bottom: .2rem; }
+@media (max-width: 860px) { .play-note { text-align: left; max-width: none; } }

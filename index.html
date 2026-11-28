@@ -12,12 +12,12 @@
 <meta property="og:url" content="https://xomexo.com/">
 <meta property="og:image" content="https://xomexo.com/assets/img/p/containers.jpg">
 <meta name="theme-color" content="#2340ff">
-<link rel="icon" href="assets/img/favicon.svg?v=x4" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon.svg?v=x5" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=x4">
-<link rel="stylesheet" href="assets/css/fun.css?v=x4">
+<link rel="stylesheet" href="assets/css/style.css?v=x5">
+<link rel="stylesheet" href="assets/css/fun.css?v=x5">
 <script>document.documentElement.className += ' js';</script>
 <script type="application/ld+json">
 {
@@ -33,8 +33,8 @@
 <body>
 
 <div class="topbar"><div class="ticker-track">
-  <span>✔ Sasta bhi, Badhiya bhi: budget prices, quality checked</span><span>🎡 Roz spin karo, free gift jeeto!</span><span>💵 Cash on Delivery available</span><span>🚚 Delivery all over India</span><span>⚡ New Deal of the Day every midnight</span><span>🔄 7-day easy returns</span>
-  <span aria-hidden="true">✔ Sasta bhi, Badhiya bhi: budget prices, quality checked</span><span aria-hidden="true">🎡 Roz spin karo, free gift jeeto!</span><span aria-hidden="true">💵 Cash on Delivery available</span><span aria-hidden="true">🚚 Delivery all over India</span><span aria-hidden="true">⚡ New Deal of the Day every midnight</span><span aria-hidden="true">🔄 7-day easy returns</span>
+  <span>Sasta bhi, Badhiya bhi: budget prices, quality checked</span><span>Roz spin karo, free gift jeeto!</span><span>Cash on Delivery available</span><span>Delivery all over India</span><span>New Deal of the Day every midnight</span><span>7-day easy returns</span>
+  <span aria-hidden="true">Sasta bhi, Badhiya bhi: budget prices, quality checked</span><span aria-hidden="true">Roz spin karo, free gift jeeto!</span><span aria-hidden="true">Cash on Delivery available</span><span aria-hidden="true">Delivery all over India</span><span aria-hidden="true">New Deal of the Day every midnight</span><span aria-hidden="true">7-day easy returns</span>
 </div></div>
 
 <header class="header">
@@ -78,17 +78,16 @@
         <div class="slide-art">
           <img src="assets/img/p/backpack.jpg" alt="Everyday backpack" style="object-position:50% 50%">
           <img src="assets/img/p/containers.jpg" alt="Glass meal prep containers" loading="lazy">
-          <span class="seal">✔ Xomexo Checked</span>
         </div>
       </div>
       <div class="slide slide--pink" role="group" aria-roledescription="slide" aria-label="2 of 4">
         <div>
           <span class="slide-tag">ROZ KA KHEL</span>
           <h2>Spin &amp; Win</h2>
-          <p>Roz spin karo, free gift jeeto! 🎁</p>
+          <p>Roz spin karo, free gift jeeto!</p>
           <button class="btn btn--white" type="button" data-open-spin>Spin Now</button>
         </div>
-        <div class="slide-art"><span class="big-emoji" aria-hidden="true">🎡</span></div>
+        <div class="slide-art"><div class="slide-wheel" data-mini-wheel aria-hidden="true"></div></div>
       </div>
       <div class="slide slide--blue" role="group" aria-roledescription="slide" aria-label="3 of 4">
         <div>
@@ -122,47 +121,34 @@
 
   <section class="panel">
     <div class="offers">
-      <div class="offer"><span>💵</span><div><strong>Cash on Delivery</strong><small>Pay when it arrives</small></div></div>
-      <a class="offer" href="contact-us.html#faq"><span>✔</span><div><strong>Xomexo Checked</strong><small>Every item inspected</small></div></a>
-      <div class="offer"><span>🔄</span><div><strong>7-Day Returns</strong><small>Easy and quick</small></div></div>
-      <button class="offer" type="button" data-open-spin><span>🎡</span><div><strong>Daily Spin &amp; Win</strong><small>Free gift every day</small></div></button>
+      <div class="offer"><span class="offer-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>Cash on Delivery</strong><small>Pay when it arrives</small></div></div>
+      <a class="offer" href="contact-us.html#faq"><span class="offer-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><strong>Quality Checked</strong><small>Inspected before dispatch</small></div></a>
+      <div class="offer"><span class="offer-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4h4"/></svg></span><div><strong>7-Day Returns</strong><small>Easy and quick</small></div></div>
+      <button class="offer" type="button" data-open-spin><span class="offer-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/></svg></span><div><strong>Daily Spin &amp; Win</strong><small>Free gift every day</small></div></button>
     </div>
   </section>
 
   <section class="panel" id="deal">
-    <div class="deal-bar"><h2>⚡ Deal of the Day</h2><div class="deal-clock" data-deal-clock></div></div>
+    <div class="deal-bar"><h2>Deal of the Day</h2><div class="deal-clock" data-deal-clock></div></div>
     <div class="deal" data-deal></div>
   </section>
 
   <section class="panel">
-    <div class="panel-head"><h2>🔥 Trending Now</h2><a class="view-all" href="products.html">VIEW ALL</a></div>
+    <div class="panel-head"><h2>Trending Now</h2><a class="view-all" href="products.html">VIEW ALL</a></div>
     <div class="row" data-products="copper-bottle,storage-basket,cushion-covers,bath-towel,everyday-backpack,hardbound-notebook,meal-prep,party-sunglasses"></div>
   </section>
 
   <section class="panel">
-    <div class="panel-head"><div><h2>🎮 Khelo aur Jeeto</h2><p>One spin and one scratch card every day. Prizes go straight to your list.</p></div></div>
-    <div class="play">
-      <div class="play-card play-card--spin">
-        <div class="mini-wheel" data-mini-wheel aria-hidden="true"></div>
-        <div>
-          <span class="badge">DAILY</span>
-          <h3>Spin the Wheel</h3>
-          <p>Free delivery, gift wrap, mystery gift aur bhi bahut kuch!</p>
-          <button class="btn btn--pink" type="button" data-open-spin>Spin Now</button>
-        </div>
+    <div class="play-card play-card--spin">
+      <div class="mini-wheel" data-mini-wheel aria-hidden="true"></div>
+      <div>
+        <span class="badge">DAILY</span>
+        <h3>Spin &amp; Win</h3>
+        <p>Roz spin karo, free gift jeeto. Free delivery, gift wrap, a mystery gift and more.</p>
+        <button class="btn btn--sun" type="button" data-open-spin>Spin Now</button>
       </div>
-      <div class="play-card play-card--scratch">
-        <span class="badge badge--blue">DAILY</span>
-        <h3>Scratch Card</h3>
-        <p>Scratch karo, gift pakka! Everyone wins something.</p>
-        <div class="scratch" data-scratch>
-          <div class="scratch-prize" data-scratch-prize></div>
-          <canvas class="scratch-foil" data-scratch-foil role="img" aria-label="Scratch card. Drag across it to reveal your prize, or use the button below."></canvas>
-        </div>
-        <button class="link-btn" type="button" data-scratch-reveal>Reveal without scratching</button>
-      </div>
+      <p class="play-note">Order from us and get a scratch card for your next order.</p>
     </div>
-    <p class="play-terms">Prizes are applied when we confirm your order. One reward per order, valid for 7 days.</p>
   </section>
 
   <section class="banners">
@@ -190,28 +176,28 @@
   </section>
 
   <section class="panel">
-    <div class="panel-head"><h2>✨ New Arrivals</h2><a class="view-all" href="products.html">VIEW ALL</a></div>
+    <div class="panel-head"><h2>New Arrivals</h2><a class="view-all" href="products.html">VIEW ALL</a></div>
     <div class="row" data-products-tag="New"></div>
   </section>
 
   <section class="panel">
-    <div class="panel-head"><h2>🎁 Gift Corner</h2><a class="view-all" href="products.html?c=kids">VIEW ALL</a></div>
+    <div class="panel-head"><h2>Gift Corner</h2><a class="view-all" href="products.html?c=kids">VIEW ALL</a></div>
     <div class="row" data-products="dino-soft-toy,party-sunglasses,wooden-elephants,makeup-brushes,brass-diya,white-mug,cushion-covers"></div>
   </section>
 
   <section class="panel">
     <div class="how">
-      <span>📝 <b>Add to list</b></span><i>&rarr;</i>
-      <span>📩 <b>Send your list</b></span><i>&rarr;</i>
-      <span>💬 <b>We reply with a quote</b></span><i>&rarr;</i>
-      <span>🚚 <b>Delivered to your door</b></span>
+      <span><i class="n">1</i><b>Add to list</b></span>
+      <span><i class="n">2</i><b>Send your list</b></span>
+      <span><i class="n">3</i><b>We reply with a quote</b></span>
+      <span><i class="n">4</i><b>Delivered to your door</b></span>
       <a class="link" href="contact-us.html#faq">How it works</a>
     </div>
   </section>
 
   <section class="bulk">
     <div>
-      <h2>📦 Buying in Bulk?</h2>
+      <h2>Buying in Bulk?</h2>
       <p>Shops, offices, weddings and events. Tell us what you need and how many, and we send a bulk quote.</p>
       <a class="btn btn--sun" href="contact-us.html#bulk">Get Bulk Quote</a>
     </div>
@@ -307,8 +293,8 @@
 
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-<script src="assets/js/products.js?v=x4"></script>
-<script src="assets/js/main.js?v=x4"></script>
-<script src="assets/js/fun.js?v=x4"></script>
+<script src="assets/js/products.js?v=x5"></script>
+<script src="assets/js/main.js?v=x5"></script>
+<script src="assets/js/fun.js?v=x5"></script>
 </body>
 </html>

@@ -131,7 +131,6 @@ main { padding-top: 12px; }
 /* ---------- offer tiles ---------- */
 .offers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .offer { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--tint); }
-.offer span { font-size: 1.6rem; line-height: 1; }
 .offer strong { display: block; font-size: .9rem; }
 .offer small { color: var(--muted); font-size: .78rem; }
 button.offer { text-align: left; width: 100%; }
@@ -348,20 +347,27 @@ textarea.field { height: auto; min-height: 120px; padding: .7rem .8rem; resize: 
 
 .bulk-list--light li::before { color: var(--green); } /* the tick on a white panel */
 
-/* ---------- the quality promise: Xomexo Checked ---------- */
+/* ---------- quality cue: quiet, like a marketplace trust line ---------- */
 .logo-text { display: grid; line-height: 1; }
-.tagline { font-family: var(--body); font-size: .62rem; font-weight: 700; letter-spacing: .02em; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+.tagline { font-family: var(--body); font-size: .62rem; font-weight: 500; color: var(--muted); margin-top: 3px; white-space: nowrap; }
 .footer .tagline { color: #8e96ad; }
-.card-spec { font-size: .78rem; color: var(--muted); margin-top: -.35rem; margin-bottom: .3rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.qc { display: inline-flex; align-items: center; gap: .25rem; align-self: flex-start; font-size: .72rem; font-weight: 700; color: var(--green); background: #e9f8ef; border-radius: 4px; padding: 2px 7px; margin-bottom: .6rem; }
-.qc-box { border: 1px solid #b8eccd; background: #f2fbf6; border-radius: var(--r); padding: .8rem 1rem; margin-bottom: 1.1rem; }
-.qc-seal { font-family: var(--head); font-weight: 700; color: var(--green); margin: 0 0 .15rem; }
-.qc-sub { font-size: .86rem; color: var(--muted); margin: 0 0 .5rem; }
-.qc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem 1rem; font-size: .86rem; }
-.qc-list li::before { content: "\2714"; color: var(--green); font-weight: 700; margin-right: .4rem; }
+.card-spec { font-size: .78rem; color: var(--muted); margin-top: -.35rem; margin-bottom: .15rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tick-ico { width: 12px; height: 12px; flex-shrink: 0; fill: none; stroke: var(--blue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.qc { display: inline-flex; align-items: center; gap: .3rem; font-size: .74rem; color: var(--muted); margin-bottom: .55rem; }
+.qc-line { margin: 0 0 1rem; font-size: .88rem; color: var(--muted); }
+.qc-line summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.qc-line summary::-webkit-details-marker { display: none; }
+.qc-line summary b { color: var(--ink); font-weight: 500; }
+.qc-more { color: var(--blue); }
+.qc-line summary:hover .qc-more { text-decoration: underline; }
+.qc-line[open] .qc-more { display: none; }
+.qc-list { list-style: disc; margin: .5rem 0 0 1.4rem; padding: 0; display: grid; gap: .2rem; font-size: .86rem; }
 .slide--brand { background: linear-gradient(110deg, #0f1b6e, #2340ff); }
 .slide--brand h2 { text-transform: none; }
-.seal { position: absolute; transform: rotate(-10deg); background: var(--green); color: #fff; font-family: var(--head); font-weight: 800; font-size: .85rem; padding: .5rem .9rem; border-radius: 999px; border: 3px solid #fff; box-shadow: 0 8px 20px rgba(0,0,0,.2); white-space: nowrap; }
-.slide-art { position: relative; }
-.slide-art .seal { bottom: -6px; left: 50%; translate: -50% 0; }
-@media (max-width: 620px) { .tagline { display: none; } .qc-list { grid-template-columns: 1fr; } }
+.slide-wheel { width: clamp(150px, 18vw, 220px); aspect-ratio: 1; animation: idle-spin 18s linear infinite; }
+.slide-wheel svg { width: 100%; height: 100%; display: block; }
+.offer-ico { width: 32px; height: 32px; flex-shrink: 0; color: var(--blue); }
+.offer-ico svg, .cat-dot--ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.cat-dot--ico svg { width: 30px; height: 30px; }
+.how .n { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: .45rem; border-radius: 50%; background: var(--blue); color: #fff; font-style: normal; font-size: .76rem; font-weight: 700; }
+@media (max-width: 620px) { .tagline { display: none; } }

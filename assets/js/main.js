@@ -24,8 +24,8 @@
   function rewards() { return window.XOMEXO_REWARDS ? window.XOMEXO_REWARDS() : []; }
   var TAGS = {
     'New':       { text: 'NEW',         cls: 'chip--new' },
-    'Trending':  { text: '\u{1F525} TRENDING', cls: 'chip--trending' },
-    'Gift pick': { text: '\u{1F381} GIFT PICK', cls: 'chip--gift' }
+    'Trending':  { text: 'TRENDING', cls: 'chip--trending' },
+    'Gift pick': { text: 'GIFT PICK', cls: 'chip--gift' }
   };
   // "Xomexo Checked": what is inspected before dispatch, per category. Each
   // line is a promise to the customer; the business has to actually do it.
@@ -85,10 +85,10 @@
     var body = $('[data-list-body]'), form = $('[data-list-form]');
     if (!body) return;
     var rw = rewards();
-    var rewardsHTML = rw.length ? '<div class="list-rewards"><p class="list-rewards-title">\u{1F381} Your rewards</p>' +
+    var rewardsHTML = rw.length ? '<div class="list-rewards"><p class="list-rewards-title">Your rewards</p>' +
       rw.map(function (r) {
-        return '<div class="reward"><span class="reward-emoji">' + r.emoji + '</span><div><strong>' + esc(r.label) + '</strong>' +
-          '<small>Code ' + esc(r.code) + '</small></div>' +
+        return '<div class="reward"><div><strong>' + esc(r.label) + '</strong>' +
+          '<small>' + esc(r.source || 'Reward') + (r.note ? ', for your ' + esc(r.note) : '') + ' &middot; Code ' + esc(r.code) + '</small></div>' +
           '<button type="button" class="line-remove" data-remove-reward="' + esc(r.code) + '">Remove</button></div>';
       }).join('') + '</div>' : '';
     if (!lines.length) {
@@ -169,7 +169,7 @@
         '<span class="card-cat">' + esc(cat(p.cat).name) + '</span>' +
         '<h3 class="card-name"><a href="' + href + '">' + esc(p.name) + '</a></h3>' +
         '<span class="card-spec">' + esc(p.details[0][1]) + '</span>' +
-        '<span class="qc" title="Inspected before dispatch">✔ Xomexo Checked</span>' +
+        '<span class="qc" title="Inspected before dispatch"><svg class="tick-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Xomexo Checked</span>' +
         '<p class="card-blurb">' + esc(p.blurb) + '</p>' +
         '<button class="btn btn--sm btn--block add-btn" type="button" data-add="' + p.id + '">Add to list</button>' +
       '</div></article>';
@@ -210,13 +210,13 @@
   function initCatStrip() {
     $$('[data-cat-strip]').forEach(function (el) {
       el.innerHTML =
-        '<button type="button" data-open-spin><span class="cat-dot" style="background:#ffe3ef">\u{1F3A1}</span>Spin &amp; Win</button>' +
-        '<a href="#deal"><span class="cat-dot" style="background:#ffe9e9">⚡</span>Today&rsquo;s Deal</a>' +
+        '<button type="button" data-open-spin><span class="cat-dot cat-dot--ico" style="background:#ffe3ef;color:#e0126f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/></svg></span>Spin &amp; Win</button>' +
+        '<a href="#deal"><span class="cat-dot cat-dot--ico" style="background:#ffe9e9;color:#e8323c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l9-11h-6z"/></svg></span>Today&rsquo;s Deal</a>' +
         CATS.map(function (c) {
           var lead = PRODUCTS.filter(function (p) { return p.cat === c.id; })[0];
           return '<a href="products.html?c=' + c.id + '"><span class="cat-dot" style="background:' + c.tint + '"><img src="' + lead.img + '" alt="" loading="lazy" style="object-position:' + lead.imgPos + '"></span>' + esc(c.name) + '</a>';
         }).join('') +
-        '<a href="products.html"><span class="cat-dot" style="background:#e3eaff">\u{1F6CD}️</span>All Products</a>';
+        '<a href="products.html"><span class="cat-dot cat-dot--ico" style="background:#e3eaff;color:#2340ff"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></span>All Products</a>';
     });
   }
 
@@ -335,8 +335,8 @@
         '<a class="kicker" href="products.html?c=' + c.id + '">' + esc(c.name) + '</a>' +
         '<h1>' + esc(p.name) + '</h1>' +
         '<p class="lede">' + esc(p.blurb) + '</p>' +
-        '<div class="qc-box"><p class="qc-seal">✔ Xomexo Checked</p><p class="qc-sub">Budget price, checked for quality before it ships. We check:</p>' +
-          '<ul class="qc-list">' + (QC[p.cat] || []).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></div>' +
+        '<details class="qc-line"><summary><svg class="tick-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg><span><b>Xomexo Checked</b> &middot; inspected before dispatch</span><span class="qc-more">What we check</span></summary>' +
+          '<ul class="qc-list">' + (QC[p.cat] || []).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></details>' +
         '<ul class="specs">' + p.details.map(function (d) {
           return '<li><span>' + esc(d[0]) + '</span><span>' + esc(d[1]) + '</span></li>';
         }).join('') + '</ul>' +
@@ -399,7 +399,7 @@
   }
 
   // the fun layer (fun.js) repaints the list and raises toasts through this
-  window.XOMEXO = { repaint: function () { paintList(); }, toast: toast, openList: openList };
+  window.XOMEXO = { repaint: function () { paintList(); }, toast: toast, openList: openList, clearList: function () { writeList([]); } };
 
   /* ----------------------------------------------------------------- init */
 
@@ -429,7 +429,7 @@
       var rr = e.target.closest('[data-remove-reward]'); if (rr) { if (window.XOMEXO_REMOVE_REWARD) window.XOMEXO_REMOVE_REWARD(rr.getAttribute('data-remove-reward')); return; }
       if (e.target.closest('[data-copy-list]')) {
         var text = listAsText(readList());
-        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('List copied. Paste it into WhatsApp or email.'); }, function () { toast('Could not copy. Please use Send instead.'); });
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('List copied. Paste it into WhatsApp or email.'); if (window.XOMEXO_AFTER_ORDER) setTimeout(window.XOMEXO_AFTER_ORDER, 400); }, function () { toast('Could not copy. Please use Send instead.'); });
         return;
       }
     });
@@ -441,6 +441,7 @@
       var who = { name: listForm.elements.name.value.trim(), phone: listForm.elements.phone.value.trim(), pincode: listForm.elements.pincode.value.trim() };
       location.href = mailto('Quote request (' + readList().length + ' items)', listAsText(readList(), who));
       toast('Opening your email app with your list…');
+      if (window.XOMEXO_AFTER_ORDER) setTimeout(function () { closeList(); window.XOMEXO_AFTER_ORDER(); }, 700);
     });
 
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeList(); });
