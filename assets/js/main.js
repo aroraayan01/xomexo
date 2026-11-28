@@ -20,6 +20,10 @@
   function mailto(subject, body) {
     return 'mailto:' + INBOX + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n'));
   }
+  // prizes from the spin wheel and scratch card, kept by fun.js
+  function rewards() { return window.XOMEXO_REWARDS ? window.XOMEXO_REWARDS() : []; }
+  var TAGS = { 'New': '✨ New', 'Trending': '\u{1F525} Trending', 'Gift pick': '\u{1F381} Gift pick' };
+  function tagChip(tag) { return tag ? '<span class="chip chip--sun">' + esc(TAGS[tag] || tag) + '</span>' : ''; }
 
   /* ----------------------------------------------------------------- list */
 
@@ -62,15 +66,22 @@
 
     var body = $('[data-list-body]'), form = $('[data-list-form]');
     if (!body) return;
+    var rw = rewards();
+    var rewardsHTML = rw.length ? '<div class="list-rewards"><p class="list-rewards-title">\u{1F381} Your rewards</p>' +
+      rw.map(function (r) {
+        return '<div class="reward"><span class="reward-emoji">' + r.emoji + '</span><div><strong>' + esc(r.label) + '</strong>' +
+          '<small>Code ' + esc(r.code) + '</small></div>' +
+          '<button type="button" class="line-remove" data-remove-reward="' + esc(r.code) + '">Remove</button></div>';
+      }).join('') + '</div>' : '';
     if (!lines.length) {
-      body.innerHTML = '<div class="list-empty"><p><strong>Your list is empty.</strong></p>' +
-        '<p>Add anything you like and send us the whole list in one go.</p>' +
+      body.innerHTML = rewardsHTML + '<div class="list-empty"><p><strong>Your list is empty.</strong></p>' +
+        '<p>' + (rw.length ? 'Add some products and your reward is applied when we confirm your order.' : 'Add anything you like and send us the whole list in one go.') + '</p>' +
         '<a class="btn btn--blue btn--sm" href="products.html">Browse products</a></div>';
       if (form) form.hidden = true;
       return;
     }
     if (form) form.hidden = false;
-    body.innerHTML = lines.map(function (l) {
+    body.innerHTML = rewardsHTML + lines.map(function (l) {
       var p = byId(l.id);
       return '<div class="line">' +
         '<img src="' + p.img + '" alt="" style="object-position:' + p.imgPos + '">' +
@@ -89,6 +100,13 @@
         var p = byId(l.id);
         return (i + 1) + '. ' + p.name + '  x ' + l.qty + '\n   ' + location.origin + '/product.html?id=' + p.id;
       }).join('\n') + '\n';
+    var rw = rewards();
+    if (rw.length) text += '\nRewards to apply (one per order):\n' +
+      rw.map(function (r) { return '- ' + r.label + ' (code ' + r.code + ')'; }).join('\n') + '\n';
+    var deal = window.XOMEXO_DEAL;
+    if (deal && lines.some(function (l) { return l.id === deal.id; })) {
+      text += '\nDeal of the day (' + deal.date + '): ' + byId(deal.id).name + ', ' + deal.perk.charAt(0).toLowerCase() + deal.perk.slice(1) + '\n';
+    }
     if (who) text += '\nName: ' + who.name + '\nPhone: ' + who.phone + '\nPincode: ' + who.pincode + '\n';
     return text + '\nThank you';
   }
@@ -126,7 +144,7 @@
     var href = 'product.html?id=' + p.id;
     return '<article class="card reveal">' +
       '<a class="card-media" href="' + href + '">' +
-        (p.tag ? '<span class="chip chip--sun">' + esc(p.tag) + '</span>' : '') +
+        tagChip(p.tag) +
         '<img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" style="object-position:' + p.imgPos + '">' +
       '</a>' +
       '<div class="card-body">' +
@@ -249,7 +267,7 @@
       'Hello Xomexo,\n\nI have a question about the ' + p.name + ':\n' + location.href + '\n\n\n\nMy pincode: ');
 
     root.innerHTML =
-      '<div class="pdp-media">' + (p.tag ? '<span class="chip chip--sun">' + esc(p.tag) + '</span>' : '') +
+      '<div class="pdp-media">' + tagChip(p.tag) +
         '<img src="' + p.img + '" alt="' + esc(p.name) + '" style="object-position:' + p.imgPos + '"></div>' +
       '<div class="pdp-info">' +
         '<a class="kicker" href="products.html?c=' + c.id + '">' + esc(c.name) + '</a>' +
@@ -316,6 +334,9 @@
     });
   }
 
+  // the fun layer (fun.js) repaints the list and raises toasts through this
+  window.XOMEXO = { repaint: function () { paintList(); }, toast: toast, openList: openList };
+
   /* ----------------------------------------------------------------- init */
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -339,6 +360,7 @@
       var inc = e.target.closest('[data-qty-inc]'); if (inc) { setQty(inc.getAttribute('data-qty-inc'), 1); return; }
       var dec = e.target.closest('[data-qty-dec]'); if (dec) { setQty(dec.getAttribute('data-qty-dec'), -1); return; }
       var rm = e.target.closest('[data-remove]'); if (rm) { removeLine(rm.getAttribute('data-remove')); return; }
+      var rr = e.target.closest('[data-remove-reward]'); if (rr) { if (window.XOMEXO_REMOVE_REWARD) window.XOMEXO_REMOVE_REWARD(rr.getAttribute('data-remove-reward')); return; }
       if (e.target.closest('[data-copy-list]')) {
         var text = listAsText(readList());
         if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('List copied. Paste it into WhatsApp or email.'); }, function () { toast('Could not copy. Please use Send instead.'); });

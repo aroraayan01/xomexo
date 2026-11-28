@@ -12,17 +12,18 @@
 <meta property="og:url" content="https://xomexo.com/">
 <meta property="og:image" content="https://xomexo.com/assets/img/p/brushes.jpg">
 <meta name="theme-color" content="#2340ff">
-<link rel="icon" href="assets/img/favicon.svg?v=x1" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon.svg?v=x2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=x1">
+<link rel="stylesheet" href="assets/css/style.css?v=x2">
+<link rel="stylesheet" href="assets/css/fun.css?v=x2">
 <script>document.documentElement.className += ' js';</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "name": "Xomexo", "url": "https://xomexo.com/", "logo": "https://xomexo.com/assets/img/favicon.svg?v=x1", "email": "hello@xomexo.com", "areaServed": "IN" },
+    { "@type": "Organization", "name": "Xomexo", "url": "https://xomexo.com/", "logo": "https://xomexo.com/assets/img/favicon.svg?v=x2", "email": "hello@xomexo.com", "areaServed": "IN" },
     { "@type": "WebSite", "name": "Xomexo", "url": "https://xomexo.com/",
       "potentialAction": { "@type": "SearchAction", "target": "https://xomexo.com/products.html?q={search_term_string}", "query-input": "required name=search_term_string" } }
   ]
@@ -31,10 +32,9 @@
 </head>
 <body>
 
-<div class="topbar"><div class="wrap topbar-inner">
-  <span>Delivering across India</span>
-  <span class="topbar-sep topbar-extra">&middot;</span><span class="topbar-extra">Cash on delivery available</span>
-  <span class="topbar-sep topbar-extra">&middot;</span><span class="topbar-extra">New products every week</span>
+<div class="topbar"><div class="ticker-track">
+  <span>🎁 Spin the wheel for a free gift every day</span><span>🚚 Delivering across India</span><span>💵 Cash on delivery available</span><span>✨ New products every week</span><span>🎀 Free gift wrap on today’s deal</span>
+  <span aria-hidden="true">🎁 Spin the wheel for a free gift every day</span><span aria-hidden="true">🚚 Delivering across India</span><span aria-hidden="true">💵 Cash on delivery available</span><span aria-hidden="true">✨ New products every week</span><span aria-hidden="true">🎀 Free gift wrap on today’s deal</span>
 </div></div>
 
 <header class="header">
@@ -76,6 +76,7 @@
         <div class="hero-points"><span>Cash on delivery</span><span>Delivery across India</span><span>Easy returns</span></div>
       </div>
       <div class="bento">
+        <button class="sticker sticker--pink hero-sticker" type="button" data-open-spin>🎉 Spin &amp; win a free gift!</button>
         <a class="bento-tile bento-a" href="products.html?c=beauty">
           <img src="assets/img/p/brushes.jpg" alt="A set of makeup brushes laid out on a pastel background" style="object-position:50% 40%" fetchpriority="high">
           <span class="chip">Bath &amp; Beauty</span>
@@ -105,11 +106,47 @@
     </div>
   </div>
 
+  <!-- play and win -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div><span class="kicker">🎮 Play &amp; win</span><h2>Free gifts, every single day</h2><p>One spin and one scratch card a day. Whatever you win goes straight onto your list.</p></div>
+      </div>
+      <div class="play">
+        <div class="play-card play-card--spin">
+          <div class="mini-wheel" data-mini-wheel aria-hidden="true"></div>
+          <div>
+            <span class="sticker">Daily</span>
+            <h3>Spin the wheel</h3>
+            <p>Free delivery, gift wrap, mystery gifts and more. Every spin is a real prize or a try-again.</p>
+            <button class="btn btn--pink" type="button" data-open-spin>Spin now 🎡</button>
+          </div>
+        </div>
+        <div class="play-card play-card--scratch">
+          <span class="sticker sticker--blue">Daily</span>
+          <h3>Scratch &amp; reveal</h3>
+          <p>Drag your finger or mouse across the card. Everyone wins something.</p>
+          <div class="scratch" data-scratch>
+            <div class="scratch-prize" data-scratch-prize></div>
+            <canvas class="scratch-foil" data-scratch-foil role="img" aria-label="Scratch card. Drag across it to reveal your prize, or use the button below."></canvas>
+          </div>
+          <button class="link-btn" type="button" data-scratch-reveal>Reveal without scratching</button>
+        </div>
+      </div>
+      <p class="play-terms">Prizes are added to your list with a code and applied when we confirm your order. Valid 7 days, one reward per order.</p>
+    </div>
+  </section>
+
+  <!-- deal of the day -->
+  <section class="section section--soft">
+    <div class="wrap"><div class="deal" data-deal></div></div>
+  </section>
+
   <!-- categories -->
   <section class="section">
     <div class="wrap">
       <div class="section-head">
-        <div><span class="kicker">Shop by category</span><h2>What do you need today?</h2></div>
+        <div><span class="kicker">🛒 Shop by category</span><h2>What do you need today?</h2></div>
         <a class="link" href="products.html">See all products</a>
       </div>
       <div class="cats" data-cats></div>
@@ -120,7 +157,7 @@
   <section class="section section--soft">
     <div class="wrap">
       <div class="section-head">
-        <div><span class="kicker">Just landed</span><h2>New this week</h2></div>
+        <div><span class="kicker">✨ Just landed</span><h2>New this week</h2></div>
         <a class="link" href="products.html">See everything</a>
       </div>
       <div class="row" data-products-tag="New"></div>
@@ -131,7 +168,7 @@
   <section class="section section--soft" id="how" style="padding-top:0">
     <div class="wrap">
       <div class="section-head">
-        <div><span class="kicker">How ordering works</span><h2>Three steps. No sign-up.</h2></div>
+        <div><span class="kicker">📝 How ordering works</span><h2>Three steps. No sign-up.</h2></div>
       </div>
       <div class="steps">
         <div class="step reveal">
@@ -178,7 +215,7 @@
   <section class="section" style="padding-top:0">
     <div class="wrap">
       <div class="section-head">
-        <div><span class="kicker">Popular right now</span><h2>Everyday favourites</h2></div>
+        <div><span class="kicker">🔥 Popular right now</span><h2>Everyday favourites</h2></div>
         <a class="link" href="products.html">See all products</a>
       </div>
       <div class="grid" data-products="copper-bottle,storage-basket,cushion-covers,bath-towel,everyday-backpack,hardbound-notebook,meal-prep,party-sunglasses"></div>
@@ -212,7 +249,7 @@
     <div class="wrap">
       <div class="bulk reveal">
         <div>
-          <span class="kicker" style="color:var(--sun)">Bulk orders</span>
+          <span class="kicker" style="color:var(--sun)">📦 Bulk orders</span>
           <h2>Buying for a shop, an office or an event?</h2>
           <p>Tell us what you need and how many. We put together a bulk quote and can pack and deliver anywhere in India.</p>
           <a class="btn btn--sun" href="contact-us.html#bulk">Ask for a bulk quote</a>
@@ -232,7 +269,7 @@
     <div class="wrap">
       <div class="signup reveal">
         <div>
-          <h2>See new products first</h2>
+          <h2>See new products first <span class="wave">👋</span></h2>
           <p>One short email a week with what has just come in.</p>
         </div>
         <form data-mail-subject="Please add me to the new products email">
@@ -311,7 +348,8 @@
 
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-<script src="assets/js/products.js?v=x1"></script>
-<script src="assets/js/main.js?v=x1"></script>
+<script src="assets/js/products.js?v=x2"></script>
+<script src="assets/js/main.js?v=x2"></script>
+<script src="assets/js/fun.js?v=x2"></script>
 </body>
 </html>

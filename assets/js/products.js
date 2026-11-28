@@ -26,7 +26,7 @@ window.XOMEXO_PRODUCTS = [
     img: 'assets/img/p/containers.jpg', imgPos: '50% 50%',
     blurb: 'Leak-proof glass boxes for lunch, leftovers and the fridge.',
     details: [['Material', 'Borosilicate glass, BPA-free lids'], ['In the set', '3 containers'], ['Capacity', '1 litre each'], ['Care', 'Microwave, oven and dishwasher safe (without lids)']] },
-  { id: 'copper-bottle', cat: 'kitchen', name: 'Hammered Copper Bottle', tag: null,
+  { id: 'copper-bottle', cat: 'kitchen', name: 'Hammered Copper Bottle', tag: 'Trending',
     img: 'assets/img/p/bottle.jpg', imgPos: '50% 50%',
     blurb: 'Pure copper water bottle with a leak-proof cap.',
     details: [['Material', 'Copper'], ['Capacity', '950 ml'], ['Finish', 'Hand-hammered'], ['Care', 'Hand wash; clean with lemon and salt']] },
@@ -40,7 +40,7 @@ window.XOMEXO_PRODUCTS = [
     details: [['Material', 'Marble, felt base'], ['In the set', '4 coasters'], ['Size', '10 cm across'], ['Care', 'Wipe spills promptly']] },
 
   /* --------------------------------------------------------------- home */
-  { id: 'cushion-covers', cat: 'home', name: 'Printed Cushion Covers', tag: null,
+  { id: 'cushion-covers', cat: 'home', name: 'Printed Cushion Covers', tag: 'Trending',
     img: 'assets/img/p/cushion.jpg', imgPos: '50% 50%',
     blurb: 'Bright printed cotton covers with a hidden zip.',
     details: [['Material', '100% cotton'], ['In the set', '2 covers'], ['Size', '40 × 40 cm'], ['Care', 'Machine wash cold']] },
@@ -60,17 +60,17 @@ window.XOMEXO_PRODUCTS = [
     img: 'assets/img/p/planter.jpg', imgPos: '50% 60%',
     blurb: 'A classic clay pot with a matching saucer and drainage hole.',
     details: [['Material', 'Terracotta'], ['Size', '18 cm high'], ['Includes', 'Saucer'], ['Use', 'Indoor and balcony']] },
-  { id: 'brass-diya', cat: 'home', name: 'Brass Diya Lamp', tag: null,
+  { id: 'brass-diya', cat: 'home', name: 'Brass Diya Lamp', tag: 'Gift pick',
     img: 'assets/img/p/lamp.jpg', imgPos: '50% 50%',
     blurb: 'A traditional oil lamp for puja, festivals and gifting.',
     details: [['Material', 'Brass'], ['Height', '22 cm'], ['Use', 'Oil and cotton wick'], ['Care', 'Polish with lemon and salt']] },
-  { id: 'storage-basket', cat: 'home', name: 'Woven Storage Basket', tag: null,
+  { id: 'storage-basket', cat: 'home', name: 'Woven Storage Basket', tag: 'Trending',
     img: 'assets/img/p/basket.jpg', imgPos: '50% 50%',
     blurb: 'A deep basket with handles for laundry, toys or throws.',
     details: [['Material', 'Natural cane and jute'], ['Size', '34 cm high, 38 cm across'], ['Handles', 'Stitched'], ['Care', 'Dust or wipe dry']] },
 
   /* ------------------------------------------------------------- beauty */
-  { id: 'makeup-brushes', cat: 'beauty', name: 'Makeup Brush Set', tag: null,
+  { id: 'makeup-brushes', cat: 'beauty', name: 'Makeup Brush Set', tag: 'Gift pick',
     img: 'assets/img/p/brushes.jpg', imgPos: '50% 40%',
     blurb: 'Soft synthetic brushes for powder, blush, eyes and blending.',
     details: [['Bristles', 'Soft synthetic, cruelty-free'], ['In the set', '5 brushes'], ['Handles', 'Rose gold'], ['Care', 'Wash gently with mild soap']] },
@@ -116,7 +116,7 @@ window.XOMEXO_PRODUCTS = [
     img: 'assets/img/p/shades.jpg', imgPos: '50% 40%',
     blurb: 'Fun novelty shades in mixed colours for birthdays and photo booths.',
     details: [['In the pack', '4 pairs, assorted'], ['Frame', 'Plastic'], ['Lens', 'UV protective'], ['Good for', 'Parties and return gifts']] },
-  { id: 'wooden-elephants', cat: 'kids', name: 'Painted Wooden Elephants', tag: null,
+  { id: 'wooden-elephants', cat: 'kids', name: 'Painted Wooden Elephants', tag: 'Gift pick',
     img: 'assets/img/p/elephant.jpg', imgPos: '50% 55%',
     blurb: 'A bright set of three hand-painted elephants for shelves and gifting.',
     details: [['Material', 'Wood, hand-painted'], ['In the set', '3 sizes'], ['Tallest', '15 cm'], ['Good for', 'Gifts and decor']] }

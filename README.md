@@ -18,6 +18,33 @@ It is a working order flow with nothing to host: the mailbox already exists,
 with SPF, DKIM and DMARC published. The contact, bulk-order and sign-up forms
 work the same way.
 
+## Play and win
+
+A spin wheel (floating button on every page, plus the homepage), a scratch card
+and a deal of the day, all in `assets/js/fun.js` and `assets/css/fun.css`.
+The same file restyles the site loudly: hard ink outlines, offset shadows,
+stickers, a scrolling emoji ticker.
+
+Rules that file follows, and that must survive edits:
+
+- **The wheel is not rigged.** The prize is drawn by weight, then the rotation
+  is calculated to stop inside that segment, never on a line. What the customer
+  sees is what they get.
+- **Every prize is a real perk you must honour.** It goes onto the customer's
+  list with a code like `XO-7K2Q`, and the code is in the email they send you
+  under "Rewards to apply (one per order)". Prizes: free delivery, free gift
+  wrap, a mystery gift, priority dispatch, buy 2 get 1, a handwritten card, a
+  surprise add-on, a sweet in the parcel. One wheel slot is a try-again.
+- **No money amounts**, in keeping with the no-prices rule.
+- **The deal countdown is real.** It runs to local midnight, when the deal
+  changes. If the deal product is on the list, the email says so.
+- One spin and one scratch a day, held in the browser only. Clearing storage
+  gets another go, so codes are checked by a person and capped at one reward
+  per order. Rewards expire after 7 days.
+- No fake viewer counts, fake stock levels or fake reviews.
+
+Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
+
 ## Pages
 
 | File | What it is |
@@ -43,8 +70,8 @@ work the same way.
 ## Caching: bump the version when you change CSS or JS
 
 `.htaccess` caches CSS and JS for 7 days. Every page links them as
-`style.css?v=x1`, `main.js?v=x1`, `products.js?v=x1`. When you change one of
-those files, change `x1` to `x2` in all six pages, or returning visitors keep
+`?v=x2` (style.css, fun.css, main.js, fun.js, products.js, favicon). When you
+change one of those files, bump it to `x3` in all six pages, or returning visitors keep
 the old file.
 
 This matters more than usual here: Xavier Manteau used the same paths, so the
