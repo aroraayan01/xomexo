@@ -1,0 +1,49 @@
+# Xomexo — static site (Apache / cPanel)
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript image/svg+xml application/xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css               "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/jpeg             "access plus 30 days"
+  ExpiresByType image/svg+xml          "access plus 30 days"
+  ExpiresByType text/html              "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # URLs from the two sites that lived on this domain before (the handicrafts
+  # shop, then Xavier Manteau). Browsers cache 301s permanently, and Xavier
+  # Manteau 301'd shop->collections, about->maison and contact->services. So
+  # Xomexo's pages use names that were never part of a redirect, and every old
+  # name points one way into them. Do not rename these pages to shop/about/
+  # contact, or visitors with a cached redirect will loop.
+  RewriteRule ^(shop|collections)(\.html|/)?$   /products.html   [R=301,L]
+  RewriteRule ^(about|maison)(\.html|/)?$        /about-us.html   [R=301,L]
+  RewriteRule ^(contact|services)(\.html|/)?$    /contact-us.html [R=301,L]
+
+  # Serve /products for /products.html
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteCond %{REQUEST_URI} !\.html$
+  RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php82” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php82 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit

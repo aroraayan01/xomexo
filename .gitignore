@@ -1,0 +1,12 @@
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+.idea/
+.vscode/
+node_modules/
+*.log
+
+# cPanel drops these into the docroot; they belong to the server, not the repo
+.user.ini
+php.ini

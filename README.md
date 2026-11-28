@@ -1,0 +1,107 @@
+# Xomexo — everyday essentials, delivered across India
+
+Static storefront for **xomexo.com**. Plain HTML, CSS and vanilla JS. No build
+step, no dependencies, no server-side code.
+
+Xomexo is the value brand. The luxury leather house that used to live on this
+domain is **Xavier Manteau**, now in its own repo, `aroraayan01/xavier-manteau`.
+
+## No prices, by design
+
+The site never shows a price. Customers add products to **My list**, enter a
+name, mobile number and pincode, and **Send my list** opens their email app with
+the whole list addressed to `hello@xomexo.com`. We reply with a quote and a
+delivery time for their pincode. "Copy list instead" puts the same text on the
+clipboard for WhatsApp.
+
+It is a working order flow with nothing to host: the mailbox already exists,
+with SPF, DKIM and DMARC published. The contact, bulk-order and sign-up forms
+work the same way.
+
+## Pages
+
+| File | What it is |
+|---|---|
+| `index.html` | Hero, category tiles, new arrivals, how ordering works, banners, favourites, promises, bulk orders, sign-up |
+| `products.html` | All products, with category filter and search (`?c=kitchen`, `?q=bottle`, or both) |
+| `product.html` | Product detail by `?id=`, with quantity, Add to list, Ask about this product, related items |
+| `about-us.html` | About the store |
+| `contact-us.html` | Contact form, bulk-order form, FAQ |
+| `404.html` | Not found, with search. Links are root-absolute because it is served for nested paths too |
+
+## Where to edit things
+
+- **Products and categories** — `assets/js/products.js`. `imgPos` is the CSS
+  `object-position` used when a photo is cropped square.
+- **Colours and type** — the `:root` block in `assets/css/style.css`. Electric
+  cobalt `#2340ff`, lemon `#ffd84d`, Archivo throughout.
+- **Header, footer and the list drawer** are identical on all six pages. They
+  were generated from `index.html` once; after that, a change to any of them
+  must be made on every page.
+- **Photos** — `assets/img/p/`.
+
+## Caching: bump the version when you change CSS or JS
+
+`.htaccess` caches CSS and JS for 7 days. Every page links them as
+`style.css?v=x1`, `main.js?v=x1`, `products.js?v=x1`. When you change one of
+those files, change `x1` to `x2` in all six pages, or returning visitors keep
+the old file.
+
+This matters more than usual here: Xavier Manteau used the same paths, so the
+version tag is what stops yesterday's visitors loading its cached stylesheet
+over Xomexo's pages.
+
+## Old URLs and redirect loops
+
+Browsers cache 301s permanently, and Xavier Manteau redirected
+`shop → collections`, `about → maison` and `contact → services`. Xomexo
+therefore uses page names that were never part of a redirect (`products`,
+`about-us`, `contact-us`), and `.htaccess` sends every old name one way into
+them. **Do not rename these pages to `shop`, `about` or `contact`** or anyone
+with a cached redirect will loop.
+
+## Deploying
+
+Served from `/home/grapme/public_html/xomexo.com` on the cPanel box, a git
+checkout. `.htaccess` already carries cPanel's PHP handler block, so pulls do
+not abort on it.
+
+**First deploy only** — the docroot currently holds Xavier Manteau, which has
+unrelated history, so a pull will refuse. Reset onto this repo instead:
+
+```bash
+su - grapme -c 'cd ~/public_html/xomexo.com && git fetch origin && git reset --hard origin/main'
+```
+
+That swaps the tracked files and deletes Xavier Manteau's. It leaves untracked
+files alone, so `.well-known`, `cgi-bin`, `.user.ini` and `php.ini` survive.
+
+**Every deploy after that:**
+
+```bash
+su - grapme -c 'cd ~/public_html/xomexo.com && git pull'
+```
+
+The server cannot reach its own HTTPS domains, so check the live site from
+anywhere else.
+
+## Photography
+
+Unsplash stock (free for commercial use), plus product shots recovered from the
+retired handicrafts site. Three candidates were rejected: earbuds that were
+plainly Apple AirPods Pro, lipsticks printed with the Tower 28 brand, and a
+Miffy plush (licensed character).
+
+## Confirm before trading
+
+These are written as ordinary store policy, but none of them has been set up
+yet. Each is a promise to a customer:
+
+- Cash on delivery, and UPI / card / net banking
+- 7-day returns
+- Delivery to every pincode in India
+- Replies within one working day, Monday to Saturday 10am to 7pm
+- "New products every week"
+- Product specifications (sizes, materials, capacities) are representative,
+  not measured from stock
+- Privacy policy and terms pages, which the footer links to
