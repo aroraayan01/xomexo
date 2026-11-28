@@ -25,7 +25,8 @@ if (is_post()) {
     // keep what they typed
     $p = array_merge($p ?? ['id' => null, 'img' => '', 'status' => 'draft', 'tag' => null, 'active' => 1, 'sort' => 0, 'review_note' => ''], [
         'name' => post('name'), 'cat' => post('cat'), 'blurb' => post('blurb'), 'seller_price' => post('seller_price'),
-        'img_pos' => post('img_pos'), 'in_stock' => post('in_stock') === '1' ? 1 : 0,
+        'img_pos' => post('img_pos'), 'in_stock' => post('in_stock') === '1' ? 1 : 0, 'origin' => post('origin'), 'stock_qty' => post('stock_qty'),
+        'options' => json_encode(array_map(fn($n, $v) => ['name' => (string) $n, 'values' => array_map('trim', explode(',', (string) $v))], (array) ($_POST['on'] ?? []), (array) ($_POST['ov'] ?? []))),
         'details' => json_encode(array_map(null, (array) ($_POST['dl'] ?? []), (array) ($_POST['dv'] ?? []))),
     ]);
 }

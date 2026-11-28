@@ -172,6 +172,9 @@ function json_out($data, int $code = 200): never
     exit;
 }
 
+// fputcsv with the escape argument spelled out (PHP 8.4 wants it explicit)
+function csv_put($fh, array $row): void { fputcsv($fh, $row, ',', '"', ''); }
+
 function slugify(string $s): string
 {
     $s = strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $s) ?? '', '-'));
@@ -447,7 +450,7 @@ function portal_head(string $area, string $title, string $active = '', ?array $u
     echo '<meta name="robots" content="noindex, nofollow"><title>' . h($title) . ' | Xomexo ' . $label . '</title>';
     echo '<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">';
     echo '<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">';
-    echo '<link rel="stylesheet" href="/assets/css/portal.css?v=p2"></head><body class="portal portal--' . h($area) . '">';
+    echo '<link rel="stylesheet" href="/assets/css/portal.css?v=p3"></head><body class="portal portal--' . h($area) . '">';
     echo '<header class="p-top"><a class="p-logo" href="/' . $area . '/">xomexo <span>' . $label . '</span></a>';
     if ($user) {
         echo '<div class="p-user"><span>' . h($user['name']) . '</span><a href="/" target="_blank" rel="noopener">View store</a>';

@@ -42,11 +42,12 @@ the admin portal.
 
 | Where | What |
 |---|---|
-| `/seller/` | Seller Hub. Apply (`/seller/register.php`), sign in, add products with photos, see orders to send in, edit the business profile |
-| `/admin/` | Admin. Dashboard, orders (status, customer message, private notes, quoted total), products (approve, send back with a note, hide, edit, add Xomexo's own), sellers (approve, reject, suspend), customers, categories, admins |
+| `/seller/` | Seller Hub. Apply (`/seller/register.php`), sign in, add products (photos, options such as size and colour, stock count, country of origin), bulk upload from CSV, see orders to send in, sales and payout statement, low-stock list, business profile |
+| `/admin/` | Admin. Dashboard (with a setup checklist and low stock), orders (status, customer message, courier and tracking, private notes, quoted total, packing slip, customer email), returns and cancellations queue, products (approve, send back, hide, edit, add Xomexo's own), review moderation, sellers, seller payouts, customers (accounts and guests), rewards (look up any code, pause Spin & Win), reports (orders per day, best sellers, by seller, by area), CSV exports, categories, store settings, admins |
 | `api/catalog.php` | The live catalogue as a script (`window.XOMEXO_PRODUCTS`); every page loads it |
 | `api/order.php` | Place an order (JSON POST) |
-| `api/order-status.php` | Order status for My Orders; needs the order number and the matching mobile |
+| `api/order-status.php` | Track an order without an account: order number + the mobile used on it |
+| `api/auth.php`, `account.php`, `orders.php`, `wishlist.php`, `reviews.php`, `spin.php`, `rewards.php`, `pincode.php` | Customer sign-in by email code, account, orders and requests, wishlist, reviews, Spin & Win, rewards, delivery check. State-changing calls must be JSON POSTs with `X-Xomexo: 1` (doubles as CSRF protection) |
 | `app/` | Bootstrap (config, DB, sessions, CSRF, auth, layout), schema, product form, seed data. Blocked from the web |
 | `bin/` | `create-admin.php` (CLI), `dev-router.php` (local preview). Blocked from the web |
 | `uploads/p/` | Product photos. Re-encoded to JPEG on upload; nothing in there can run as code |
@@ -83,66 +84,52 @@ php bin/create-admin.php you@example.com "Your Name"
 
 ## My Account
 
-`account.html` (with `assets/js/account.js`) has My Orders, Addresses,
-Payment Methods, Profile, My Rewards and Settings, laid out like a normal
-store account. Customers have **no server login**: profile, addresses and
-order history are saved in their own browser, the page says so, and nothing
-reaches us until they place an order. Settings has "Clear my data".
+`account.html` + `assets/js/account.js`. Customers **sign in with a 6-digit
+code sent to their email** (no passwords; a first sign-in creates the account).
+Signed in, everything lives on the server and follows them to any device:
+My Orders, Wishlist, Addresses, Payment Methods, My Rewards, Profile, Settings
+(sign out, delete account). Guests can still order and use **Track an order**
+with the order number and the mobile number they ordered with.
 
-- **Checkout** (in the My List drawer) offers the saved addresses, or a new
-  address (saved to the account unless unticked), plus the payment method.
-  Placing the order returns an order number like `XO-261128-K7QP`.
-- **My Orders** lists orders placed from this browser, each with its live
-  status and our latest message from the server, plus Order again and Ask
-  about this order.
+- **My Orders**: status history, courier and tracking link, Cancel order (until
+  shipped), Return items (within the return window after delivery), Write a
+  review (delivered items only), Order again, Get help.
+- **Checkout** (in the My List drawer): saved addresses or a new one (saved to
+  the account), and the payment method. Guests get their last address filled in.
 - **Payment Methods is a preference, never a stored card.** The site never asks
-  for card numbers, UPI PINs or bank details. The three options are promises
-  the business must keep: Cash on Delivery; a UPI request sent with the quote;
-  a card / net banking payment link sent with the quote (needs a payment-link
-  provider such as Razorpay or Cashfree before launch).
-- Customer logins that follow them across devices are not built yet; the
-  back end now exists, so it would be the next step.
+  for card numbers, UPI PINs or bank details.
+- On a dev config (`production => false`) the sign-in API also returns the
+  code, because a dev machine cannot send mail. Never on production.
 
 ## Play and win
 
-A spin wheel (a "Spin & Win" link in the category bar, a slim strip on the
-homepage and the footer) and a scratch card that appears **only after the
-customer sends or copies their list**, both in `assets/js/fun.js` and `assets/css/fun.css`.
-The look is copied from how Amazon.in and Meesho build a shop page (see the
-design rule below).
+Spin & Win (category bar, a slim homepage strip, the footer) and a scratch card
+after every placed order. `assets/js/fun.js` draws them; **the server decides
+them** (`api/spin.php`, `api/order.php`; prize lists and odds in `WHEEL` and
+`SCRATCH` in `app/bootstrap.php`). Rules that must survive edits:
 
-Rules that file follows, and that must survive edits:
-
-- **The wheel is not rigged.** The prize is drawn by weight, then the rotation
-  is calculated to stop inside that segment, never on a line. What the customer
-  sees is what they get.
-- **Every prize is a real perk you must honour.** It goes onto the customer's
-  list with a code like `XO-7K2Q`, and the code is in the email they send you
-  under "Rewards to apply (one per order)". Prizes: free delivery, free gift
-  wrap, a mystery gift, priority dispatch, buy 2 get 1, a handwritten card, a
-  surprise add-on, a sweet in the parcel. One wheel slot is a try-again.
-- **No money amounts**, in keeping with the no-prices rule.
-- **The scratch card follows an order.** After Send my list (or Copy), a
-  thank-you screen shows the card, and its prize is for the customer's *next*
-  order, because the current email has already gone. One card a day; a second
-  order that day shows the card already won.
-- One spin a day and one scratch card a day, held in the browser only.
-  Clearing storage gets another go, so codes are checked by a person and capped
-  at one reward per order. Spin prizes expire after 7 days, scratch prizes
-  after 30.
-- No fake viewer counts, fake stock levels or fake reviews.
-
-Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
+- **The server picks the prize and issues the code**, so codes cannot be made
+  up, and the wheel animates to exactly the segment the server chose. Admin,
+  Rewards can look up any code; one that is not there is not real.
+- One spin per browser per day (and at most 3 per IP), misses included. One
+  scratch card per day, issued only with a real order, for the *next* order.
+- **One reward per order**, applied automatically and shown on the order and
+  the packing slip. Spin prizes last 7 days, scratch prizes 30.
+- Every prize is a real perk the business must honour. No money amounts.
+- Admin can pause Spin & Win (Rewards page); the site then hides it.
+- No fake viewer counts, fake stock levels or fake reviews. "Only N left" shows
+  only when the stock count is real and low.
 
 ## Pages
 
 | File | What it is |
 |---|---|
 | `index.html` | One photo banner, one-line trust strip, arch category photos, Trending rail, slim Spin & Win strip, Products for you grid, one bulk-order line. Kept deliberately short: the owner found a busier front page "too crowded" |
-| `products.html` | All products, with category filter and search (`?c=kitchen`, `?q=bottle`, or both) |
-| `product.html` | Product detail by `?id=`, with quantity, Add to list, Ask about this product, related items |
+| `products.html` | All products: category, search, sort (newest, top rated, name), in-stock and 4-star filters (`?c=kitchen&q=bottle&sort=new&stock=1`) |
+| `product.html` | Product detail by `?id=`: photo gallery, options, stock, Sold by, country of origin, pincode check, wishlist, verified reviews, related items |
 | `about-us.html` | About the store |
-| `contact-us.html` | Contact form, bulk-order form, FAQ |
+| `contact-us.html` | Contact form, bulk-order form, grievance officer, FAQ |
+| `privacy.html`, `terms.html`, `returns.html`, `shipping.html` | Policies. Store details in them (business name, return days, delivery time, grievance officer) come from Admin, Store settings |
 | `account.html` | My Account (noindex). Links are root-absolute like the 404 |
 | `seller/*.php`, `admin/*.php` | Seller Hub and Admin (see Back end) |
 | `404.html` | Not found, with search. Links are root-absolute because it is served for nested paths too |
@@ -164,7 +151,7 @@ Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
   Avoid small labels above every heading, clever taglines, pastel bento tiles
   and essay-style copy. **No emoji anywhere**, in copy or as icons: the owner
   reads them as an AI tell. Icons are small inline SVG line drawings.
-- **Header, footer and the list drawer** are identical on all seven pages. They
+- **Header, footer and the list drawer** are identical on all eleven pages. They
   are copied from `index.html` into the other pages, so a change to any of
   them must be made on every page.
 - **Photos** — `assets/img/p/`.
@@ -172,8 +159,8 @@ Edit prize odds in the `WHEEL` and `SCRATCH` arrays (`w` is the weight).
 ## Caching: bump the version when you change CSS or JS
 
 `.htaccess` caches CSS and JS for 7 days. Every page links them as
-`?v=x9` (style.css, fun.css, main.js, fun.js, account.js, favicon). When you
-change one of those files, bump it to `x10` in all seven pages, or returning visitors keep
+`?v=x10` (style.css, fun.css, main.js, fun.js, account.js, favicon). When you
+change one of those files, bump it to `x11` in all eleven pages, or returning visitors keep
 the old file.
 
 This matters more than usual here: Xavier Manteau used the same paths, so the
@@ -243,16 +230,21 @@ Miffy plush (licensed character).
 These are written as ordinary store policy, but none of them has been set up
 yet. Each is a promise to a customer:
 
-- **Xomexo Checked**: every item really is inspected against the checklist
-  shown for its category before it is packed. This is the brand's core
-  promise; if it is not true, the brand is worse than having no promise.
+- **Store settings** (Admin): registered business name and address, grievance
+  officer (name, email, phone), warehouse address. The dashboard nags until
+  they are filled. As far as we know, India's e-commerce rules require the
+  grievance officer and business details; get this checked.
+- **Xomexo Checked**: every item really is inspected against its checklist
+  before packing. The brand's core promise.
+- The policy pages (Privacy, Terms, Returns, Shipping) are drafts written for
+  this store; have them read by someone who knows Indian consumer and data
+  law before launch. They promise: cancel free until shipped, returns within
+  the return window, refunds within 7 working days of receiving the item,
+  grievances acknowledged in 48 hours and resolved within a month.
 - Cash on delivery, and UPI / card / net banking (the card option promises a
   payment link: needs Razorpay, Cashfree or similar)
-- The warehouse address sellers send stock to (`warehouse_address`)
-- 7-day returns
-- Delivery to every pincode in India
-- Replies within one working day, Monday to Saturday 10am to 7pm
-- "New products every week"
+- Delivery to the pincodes not blocked in Settings, in the stated time
+- Replies within one working day
+- Sellers are paid their price for delivered units; record payouts in Admin
 - Product specifications (sizes, materials, capacities) are representative,
   not measured from stock
-- Privacy policy and terms pages, which the footer links to

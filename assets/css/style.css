@@ -518,3 +518,5 @@ textarea.field { height: auto; min-height: 120px; padding: .7rem .8rem; resize: 
   .rv-wrap, .acct-split { grid-template-columns: 1fr; }
   .list-tools .sort { margin-left: 0; }
 }
+
+.acct--plain { display: block; }

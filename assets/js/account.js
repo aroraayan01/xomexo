@@ -229,6 +229,7 @@
     var hello = $('[data-acct-hello]'), lede = $('[data-acct-lede]');
 
     function render() {
+      root.classList.toggle('acct--plain', !(state.ready && state.customer && state.customer.name));
       if (!state.ready) { root.innerHTML = '<div class="acct-loading">Loading your account…</div>'; return; }
       if (!state.customer) return renderSignedOut();
       if (!state.customer.name) return renderWelcome();

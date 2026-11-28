@@ -5,6 +5,7 @@ $s = q1('SELECT * FROM sellers WHERE user_id = ?', [$u['id']]);
 $counts = [];
 foreach (q('SELECT status, COUNT(*) n FROM products WHERE seller_id = ? GROUP BY status', [$u['id']]) as $r) $counts[$r['status']] = (int) $r['n'];
 $toSend = (int) qv("SELECT COALESCE(SUM(i.qty), 0) FROM order_items i JOIN orders o ON o.id = i.order_id WHERE i.seller_id = ? AND o.status = 'confirmed'", [$u['id']]);
+$low = q("SELECT id, name, stock_qty FROM products WHERE seller_id = ? AND stock_qty IS NOT NULL AND stock_qty <= 5 AND status = 'approved' ORDER BY stock_qty", [$u['id']])->fetchAll();
 $rejected = q("SELECT id, name, review_note FROM products WHERE seller_id = ? AND status = 'rejected' ORDER BY updated_at DESC LIMIT 5", [$u['id']])->fetchAll();
 
 portal_head('seller', 'Dashboard', 'index', $u);
@@ -19,6 +20,11 @@ portal_head('seller', 'Dashboard', 'index', $u);
   <a class="p-stat" href="/seller/products.php?s=rejected"><b><?= $counts['rejected'] ?? 0 ?></b><span>Changes needed</span></a>
   <a class="p-stat" href="/seller/orders.php"><b><?= $toSend ?></b><span>Units to send us</span></a>
 </div>
+<?php if ($low): ?>
+<div class="p-card"><h2>Running low</h2><p class="p-hint">Update the stock count when you restock, so customers can keep ordering.</p>
+  <?php foreach ($low as $l) echo '<p><a class="p-link" href="/seller/product.php?id=' . (int) $l['id'] . '">' . h($l['name']) . '</a> &middot; ' . (int) $l['stock_qty'] . ' left</p>'; ?>
+</div>
+<?php endif; ?>
 <?php if ($rejected): ?>
 <div class="p-card"><h2>Products that need changes</h2>
   <?php foreach ($rejected as $r): ?>
