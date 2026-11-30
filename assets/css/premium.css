@@ -301,3 +301,4 @@ main { padding-top: 0; }
 html[data-season] #festive .sec-title { color: var(--fest); }
 html[data-season] #festive { position: relative; }
 html[data-season] .pin-chip:hover b { color: var(--fest); }
+html[data-season] #festive { border-top: 0; }
