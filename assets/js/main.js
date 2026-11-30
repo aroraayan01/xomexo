@@ -507,6 +507,60 @@
     });
   }
 
+  /* "Deliver to" pincode chip in the header, as Indian stores do. The pincode
+     is remembered on this device and fills the delivery check on product pages. */
+  var PIN_KEY = 'xomexo.pin.v1';
+  function savedPin() { try { return JSON.parse(localStorage.getItem(PIN_KEY)) || null; } catch (e) { return null; } }
+  function initPinChip() {
+    var chip = $('[data-pin-chip]'); if (!chip) return;
+    var label = $('[data-pin-label]', chip), pop = null;
+    function paint() {
+      var s = savedPin();
+      label.textContent = s ? s.pin : 'your pincode';
+      chip.classList.toggle('is-bad', !!(s && !s.ok));
+      chip.title = s ? s.message : 'Check delivery to your pincode';
+    }
+    function close() { if (pop) { pop.remove(); pop = null; chip.setAttribute('aria-expanded', 'false'); } }
+    chip.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (pop) { close(); return; }
+      pop = document.createElement('form');
+      pop.className = 'pin-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Delivery pincode');
+      var s = savedPin();
+      pop.innerHTML = '<p class="pin-pop-title">Where should we deliver?</p>' +
+        '<div><input class="field" name="pin" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6-digit pincode" required value="' + (s ? esc(s.pin) : '') + '">' +
+        '<button class="btn btn--blue btn--sm" type="submit">Apply</button></div><p class="pin-out" data-pin-msg>' + (s ? esc(s.message) : 'We deliver to most of India, with cash on delivery.') + '</p>';
+      chip.parentNode.appendChild(pop); chip.setAttribute('aria-expanded', 'true');
+      pop.elements.pin.focus();
+      pop.addEventListener('click', function (ev) { ev.stopPropagation(); });
+      pop.addEventListener('submit', function (ev) {
+        ev.preventDefault(); if (!pop.reportValidity()) return;
+        var pin = pop.elements.pin.value, msg = $('[data-pin-msg]', pop);
+        fetch('/api/pincode.php?pin=' + encodeURIComponent(pin)).then(function (r) { return r.json(); }).then(function (d) {
+          try { localStorage.setItem(PIN_KEY, JSON.stringify({ pin: pin, ok: d.ok, message: d.message })); } catch (e2) {}
+          msg.textContent = d.message; msg.className = 'pin-out ' + (d.ok ? 'is-ok' : 'is-bad');
+          paint(); if (d.ok) setTimeout(close, 1200);
+        }).catch(function () { msg.textContent = 'Could not check right now. Please try again.'; });
+      });
+    });
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    paint();
+    var pdpPin = $('#pin-in'), s0 = savedPin();
+    if (pdpPin && s0) { pdpPin.value = s0.pin; var out = $('[data-pin-out]'); if (out) { out.textContent = s0.message; out.className = 'pin-out ' + (s0.ok ? 'is-ok' : 'is-bad'); } }
+  }
+
+  // "Chat on WhatsApp", shown only when a support phone is set in Store settings
+  function initWhatsApp() {
+    var phone = String(STORE.support_phone || '').replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(phone) || $('.wa-float')) return;
+    var a = document.createElement('a');
+    a.className = 'wa-float'; a.href = 'https://wa.me/91' + phone + '?text=' + encodeURIComponent('Hello, I have a question about Xomexo');
+    a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Chat with us on WhatsApp');
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M8.8 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.5.9 1.3 1.7 2.3 2.2.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.4.2.4.4 0 .5-.2 1.2-.8 1.5-.6.4-1.6.5-3.3-.3a8.3 8.3 0 0 1-3.6-3.6c-.6-1.3-.5-2.2-.2-2.8z"/></svg>';
+    document.body.appendChild(a);
+  }
+
   window.XOMEXO = { repaint: function () { paintList(); }, toast: toast, openList: openList, closeList: closeList, clearList: function () { writeList([]); }, add: addToList };
 
   /* ----------------------------------------------------------------- init */
@@ -521,6 +575,8 @@
     initProduct();
     initForms();
     initStoreFields();
+    initPinChip();
+    initWhatsApp();
     paintList();
     $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 

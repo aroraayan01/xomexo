@@ -12,7 +12,11 @@ domain is **Xavier Manteau**, now in its own repo, `aroraayan01/xavier-manteau`.
 > white page, full-bleed photography, a letter-spaced XOMEXO wordmark, Jost
 > type, black and stone only, square edges, outline buttons, a light footer,
 > "bag" instead of "list", and no Spin & Win on the homepage (still in the
-> footer). All of the look is in `assets/css/premium.css` (loaded last) plus a
+> footer). Indian touches after Fabindia and Jaypore: Cormorant Garamond for big
+> headlines, deep madder red as the one accent, a thin block-print border, a
+> "Deliver to" pincode chip in the header, a WhatsApp chat button (appears
+> once a support phone is set in Store settings), shaadi-season framing and
+> Indian textiles in the banner. All of the look is in `assets/css/premium.css` (loaded last) plus a
 > new `index.html`; editorial photos are in `assets/img/ed/` (Unsplash
 > License: photo-1610701596061, 1543874911, 1785064038559, 1793788702542,
 > 1624881961477). Only one of `main` and `premium` should be deployed.
