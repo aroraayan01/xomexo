@@ -499,6 +499,49 @@
     });
   }
 
+  /* Festivals and seasons: the server says what to dress up for today
+     (window.XOMEXO_SEASON, from Admin > Festivals & seasons). Any page element
+     can opt in with data-season-* hooks; with no festival it stays as written.
+     Preview any festival with ?season=diwali-2027 or ?season-date=2027-10-25. */
+  function applySeason(s, preview) {
+    if (!s) return;
+    document.documentElement.setAttribute('data-season', s.type || s.slug);
+    var live = (s.products || []).map(byId).filter(Boolean).slice(0, 8);
+    var fixUrl = function (u) { return u === '#festive' && !live.length ? '/products.html' : u; };
+    $$('[data-season-hero]').forEach(function (hero) {
+      var img = $('[data-season-img]', hero), h = $('[data-season-headline]', hero), sub = $('[data-season-sub]', hero), links = $('[data-season-links]', hero);
+      if (img && s.image) { img.src = '/' + s.image; img.alt = s.name; img.style.objectPosition = '50% 50%'; }
+      if (h) h.textContent = s.headline || s.name;
+      if (sub) sub.textContent = s.announce || '';
+      if (links && s.links && s.links.length) {
+        var tpl = $$('a', links);
+        links.innerHTML = '';
+        s.links.forEach(function (l, i) {
+          var a = (tpl[Math.min(i, tpl.length - 1)] || document.createElement('a')).cloneNode(false);
+          a.textContent = l[0]; a.setAttribute('href', fixUrl(l[1])); links.appendChild(a);
+        });
+      }
+    });
+    $$('[data-season-announce]').forEach(function (el) { if (s.announce) el.textContent = s.announce; });
+    $$('[data-season-edit]').forEach(function (sec) {
+      var grid = $('[data-season-products]', sec), title = $('[data-season-edit-title]', sec);
+      if (!live.length || !grid) { sec.hidden = true; return; }
+      if (title) title.textContent = s.editTitle || s.name;
+      render(grid, live, grid.hasAttribute('data-with-btn'));
+      sec.hidden = false;
+      paintList();
+    });
+    if (preview) toast('Previewing ' + s.name + ' (' + (s.day || s.until).slice(0, 4) + ')');
+  }
+  function initSeason() {
+    var q = new URLSearchParams(location.search), slug = q.get('season'), date = q.get('season-date');
+    if (!slug && !date) { applySeason(window.XOMEXO_SEASON, false); return; }
+    fetch('/api/season.php?' + (slug ? 'slug=' + encodeURIComponent(slug) : 'date=' + encodeURIComponent(date)))
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d.season) applySeason(d.season, true); else toast('No festival for that preview'); })
+      .catch(function () { applySeason(window.XOMEXO_SEASON, false); });
+  }
+
   // store details from Settings, wherever a page asks for them
   function initStoreFields() {
     $$('[data-store]').forEach(function (el) {
@@ -571,6 +614,7 @@
     initCatStrip();
     initCats();
     initRows();
+    initSeason();
     initListing();
     initProduct();
     initForms();

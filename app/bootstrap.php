@@ -64,7 +64,7 @@ function db(): PDO
 
 // Bump SCHEMA_VERSION when schema.sql gains tables; put column changes to
 // existing tables in $migrations under the version that introduces them.
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;   // 3: festivals
 function migrate(PDO $pdo): void
 {
     $v = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
@@ -78,9 +78,17 @@ function migrate(PDO $pdo): void
     $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
 }
 
-// First run: the categories and products the storefront started with.
+// First run: the categories, products and festival calendar the storefront started with.
 function seed_db(PDO $pdo): void
 {
+    if ((int) $pdo->query('SELECT COUNT(*) FROM festivals')->fetchColumn() === 0) {
+        $f = $pdo->prepare('INSERT INTO festivals (slug, type, name, kind, priority, show_from, day, show_until, headline, announce, edit_title,
+                              link1_label, link1_url, link2_label, link2_url, image, products) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+        foreach (json_decode((string) file_get_contents(__DIR__ . '/seed/festivals.json'), true) as $x) {
+            $f->execute([$x['slug'], $x['type'], $x['name'], $x['kind'], $x['priority'], $x['show_from'], $x['day'], $x['show_until'], $x['headline'],
+                         $x['announce'], $x['edit_title'], $x['link1_label'], $x['link1_url'], $x['link2_label'], $x['link2_url'], $x['image'], $x['products']]);
+        }
+    }
     if ((int) $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn() > 0) return;
     $cats = json_decode((string) file_get_contents(__DIR__ . '/seed/categories.json'), true);
     $prods = json_decode((string) file_get_contents(__DIR__ . '/seed/products.json'), true);
@@ -93,6 +101,29 @@ function seed_db(PDO $pdo): void
         $p->execute([$x['id'], $x['cat'], $x['name'], $x['blurb'], json_encode($x['details']), $x['img'], $x['imgPos'], $x['tag'] ?: null, $i]);
     }
     $pdo->commit();
+}
+
+/* --------------------------------------------------------------- festivals */
+
+// The festival or season the store should dress up for on a given India date.
+// A festival beats a season (shaadi); then higher priority; then the one whose
+// day is nearest. Returns null on ordinary days.
+function season_for(?string $date = null): ?array
+{
+    $date = $date ?: (new DateTime('now', new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');
+    $rows = q("SELECT * FROM festivals WHERE active = 1 AND show_from <= ? AND show_until >= ?
+               ORDER BY CASE kind WHEN 'festival' THEN 0 ELSE 1 END, priority DESC,
+                        CASE WHEN day IS NULL THEN 99999 ELSE ABS(julianday(day) - julianday(?)) END, id", [$date, $date, $date])->fetchAll();
+    return $rows[0] ?? null;
+}
+function season_out(?array $f): ?array
+{
+    if (!$f) return null;
+    $out = ['slug' => $f['slug'], 'type' => $f['type'], 'name' => $f['name'], 'kind' => $f['kind'], 'day' => $f['day'], 'until' => $f['show_until'],
+            'headline' => $f['headline'], 'announce' => $f['announce'], 'editTitle' => $f['edit_title'] ?: $f['name'], 'image' => $f['image'],
+            'links' => array_values(array_filter([[$f['link1_label'], $f['link1_url']], [$f['link2_label'], $f['link2_url']]], fn($l) => $l[0] !== '' && $l[1] !== '')),
+            'products' => array_values(array_filter(array_map('trim', explode(',', $f['products'])))) ];
+    return $out;
 }
 
 /* ---------------------------------------------------------------- settings */
@@ -407,8 +438,8 @@ function password_problem(string $p): ?string
 /* ------------------------------------------------------------------ uploads */
 
 // Re-encodes the photo with GD (which also strips anything hidden in it) to a
-// JPEG no wider than 1200px. Returns the public path, or throws.
-function save_upload(array $file): string
+// JPEG no wider than $maxWidth (1200px for products, 2000px for banners). Returns the public path, or throws.
+function save_upload(array $file, int $maxWidth = 1200): string
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) throw new RuntimeException('The photo did not upload. Try again.');
     if ($file['size'] > 6 * 1024 * 1024) throw new RuntimeException('The photo is larger than 6 MB.');
@@ -422,7 +453,7 @@ function save_upload(array $file): string
     if (!$img) throw new RuntimeException('Upload a JPG, PNG or WebP photo.');
     $w = imagesx($img); $hgt = imagesy($img);
     if ($w < 400 || $hgt < 400) throw new RuntimeException('The photo is too small. Use one at least 400 x 400 pixels.');
-    $scale = min(1, 1200 / $w);
+    $scale = min(1, $maxWidth / $w);
     $out = imagecreatetruecolor((int) round($w * $scale), (int) round($hgt * $scale));
     imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
     imagecopyresampled($out, $img, 0, 0, 0, 0, imagesx($out), imagesy($out), $w, $hgt);
@@ -441,7 +472,7 @@ function portal_head(string $area, string $title, string $active = '', ?array $u
     $nav = $area === 'admin'
         ? ['index' => 'Dashboard', 'orders' => 'Orders', 'requests' => 'Returns & cancellations', 'products' => 'Products', 'reviews' => 'Reviews',
            'sellers' => 'Sellers', 'payouts' => 'Seller payouts', 'customers' => 'Customers', 'rewards' => 'Rewards', 'reports' => 'Reports',
-           'categories' => 'Categories', 'settings' => 'Store settings', 'account' => 'Admins & password']
+           'categories' => 'Categories', 'festivals' => 'Festivals & seasons', 'settings' => 'Store settings', 'account' => 'Admins & password']
         : ['index' => 'Dashboard', 'products' => 'My Products', 'upload' => 'Bulk upload', 'orders' => 'Orders', 'sales' => 'Sales & payouts', 'account' => 'Business Profile'];
     $label = $area === 'admin' ? 'Admin' : 'Seller Hub';
     header('X-Frame-Options: DENY');

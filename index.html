@@ -12,13 +12,13 @@
 <meta property="og:url" content="https://xomexo.com/">
 <meta property="og:image" content="https://xomexo.com/assets/img/ed/table.jpg">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="assets/img/favicon.svg?v=p2" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon.svg?v=p3" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=p2">
-<link rel="stylesheet" href="assets/css/fun.css?v=p2">
-<link rel="stylesheet" href="assets/css/premium.css?v=p2">
+<link rel="stylesheet" href="assets/css/style.css?v=p3">
+<link rel="stylesheet" href="assets/css/fun.css?v=p3">
+<link rel="stylesheet" href="assets/css/premium.css?v=p3">
 <script>document.documentElement.className += ' js';</script>
 <script type="application/ld+json">
 {
@@ -34,7 +34,7 @@
 <body>
 
 <header class="header">
-  <p class="announce">Cash on delivery across India &middot; Every piece checked by hand &middot; Shaadi season gifting is here</p>
+  <p class="announce"><span data-season-announce>Every piece checked by hand</span> &middot; Cash on delivery across India</p>
   <div class="wrap header-row">
     <div class="hleft">
       <button class="pin-chip" type="button" data-pin-chip aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Deliver to <b data-pin-label>your pincode</b></span></button>
@@ -66,17 +66,22 @@
 
 <main class="home">
 
-  <section class="hero">
-    <img src="assets/img/ed/cushions.jpg" alt="Block-printed and embroidered cushions on a carved chair" class="hero-img--textile">
+  <section class="hero" data-season-hero>
+    <img src="assets/img/ed/cushions.jpg" alt="Block-printed and embroidered cushions on a carved chair" class="hero-img--textile" data-season-img>
     <div class="hero-copy">
-      <h1>Gifts for the shaadi season</h1>
-      <p class="hero-links"><a href="products.html?c=home">Shop home decor</a><a href="contact-us.html#bulk">Wedding gifting</a></p>
+      <h1 data-season-headline>Made for Indian homes</h1>
+      <p class="hero-links" data-season-links><a href="products.html?sort=new">Shop new in</a><a href="products.html?c=home">Shop home decor</a></p>
     </div>
   </section>
 
   <section class="wrap sec">
     <h2 class="sec-title">Shop by category</h2>
     <nav class="cat-strip" data-cat-strip aria-label="Shop by category"></nav>
+  </section>
+
+  <section class="wrap sec" id="festive" data-season-edit hidden>
+    <div class="sec-head"><h2 class="sec-title" data-season-edit-title>Festive edit</h2><a class="text-link" href="products.html">View all</a></div>
+    <div class="grid grid--4" data-season-products></div>
   </section>
 
   <section class="wrap sec">
@@ -186,8 +191,8 @@
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 
 <script src="api/catalog.php"></script>
-<script src="assets/js/account.js?v=p2"></script>
-<script src="assets/js/main.js?v=p2"></script>
-<script src="assets/js/fun.js?v=p2"></script>
+<script src="assets/js/account.js?v=p3"></script>
+<script src="assets/js/main.js?v=p3"></script>
+<script src="assets/js/fun.js?v=p3"></script>
 </body>
 </html>
