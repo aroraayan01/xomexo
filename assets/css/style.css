@@ -520,3 +520,5 @@ textarea.field { height: auto; min-height: 120px; padding: .7rem .8rem; resize: 
 }
 
 .acct--plain { display: block; }
+
+.banner-links { display: flex; gap: .6rem; flex-wrap: wrap; }

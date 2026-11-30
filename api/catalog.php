@@ -2,7 +2,8 @@
 /* The storefront catalogue as a script: every page loads
        <script src="api/catalog.php"></script>
    and gets window.XOMEXO_CATEGORIES, window.XOMEXO_PRODUCTS and
-   window.XOMEXO_STORE (public store details from Settings).
+   window.XOMEXO_STORE (public store details from Settings) and
+   window.XOMEXO_SEASON (today's festival or season, or null).
    Only approved, active products from active sellers appear. No prices. */
 require __DIR__ . '/../app/bootstrap.php';
 
@@ -52,3 +53,5 @@ $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG;
 echo 'window.XOMEXO_CATEGORIES=' . json_encode($cats, $flags) . ";\n";
 echo 'window.XOMEXO_PRODUCTS=' . json_encode($products, $flags) . ";\n";
 echo 'window.XOMEXO_STORE=' . json_encode($store, $flags) . ";\n";
+// the festival or season to dress the homepage for today (null on ordinary days)
+echo 'window.XOMEXO_SEASON=' . json_encode(season_out(season_for()), $flags) . ";\n";

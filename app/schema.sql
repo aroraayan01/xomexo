@@ -229,3 +229,26 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS login_attempts_ip ON login_attempts(ip, created_at);
+
+CREATE TABLE IF NOT EXISTS festivals (             -- festive campaigns the storefront switches to by date
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug        TEXT NOT NULL UNIQUE,
+  type        TEXT NOT NULL DEFAULT '',
+  name        TEXT NOT NULL,
+  kind        TEXT NOT NULL DEFAULT 'festival' CHECK (kind IN ('festival', 'season')),  -- a season (shaadi) shows only when no festival does
+  priority    INTEGER NOT NULL DEFAULT 50,
+  show_from   TEXT NOT NULL,                       -- YYYY-MM-DD, India time
+  day         TEXT,                                -- the festival itself
+  show_until  TEXT NOT NULL,
+  headline    TEXT NOT NULL DEFAULT '',
+  announce    TEXT NOT NULL DEFAULT '',
+  edit_title  TEXT NOT NULL DEFAULT '',
+  link1_label TEXT NOT NULL DEFAULT '',
+  link1_url   TEXT NOT NULL DEFAULT '',
+  link2_label TEXT NOT NULL DEFAULT '',
+  link2_url   TEXT NOT NULL DEFAULT '',
+  image       TEXT NOT NULL DEFAULT '',
+  products    TEXT NOT NULL DEFAULT '',             -- comma-separated product slugs for the festive edit
+  active      INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS festivals_dates ON festivals(show_from, show_until);
