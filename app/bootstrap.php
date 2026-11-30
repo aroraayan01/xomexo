@@ -64,16 +64,22 @@ function db(): PDO
 
 // Bump SCHEMA_VERSION when schema.sql gains tables; put column changes to
 // existing tables in $migrations under the version that introduces them.
-const SCHEMA_VERSION = 3;   // 3: festivals
+const SCHEMA_VERSION = 4;   // 3: festivals, 4: festival sales
 function migrate(PDO $pdo): void
 {
     $v = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
     if ($v >= SCHEMA_VERSION) return;
     $migrations = [
-        // 2 => ['ALTER TABLE products ADD COLUMN ...'],   (example: none needed yet)
+        4 => ['ALTER TABLE festivals ADD COLUMN starts TEXT', 'ALTER TABLE festivals ADD COLUMN sale_from TEXT', 'ALTER TABLE festivals ADD COLUMN sale_until TEXT',
+              "ALTER TABLE festivals ADD COLUMN sale_headline TEXT NOT NULL DEFAULT ''", "ALTER TABLE festivals ADD COLUMN sale_announce TEXT NOT NULL DEFAULT ''",
+              "ALTER TABLE orders ADD COLUMN sale TEXT NOT NULL DEFAULT ''",
+              'DELETE FROM festivals'],   // the calendar was rebuilt with sales; it had never been deployed, so reseed
     ];
     $pdo->exec((string) file_get_contents(__DIR__ . '/schema.sql'));
-    for ($n = $v + 1; $n <= SCHEMA_VERSION; $n++) foreach ($migrations[$n] ?? [] as $sql) $pdo->exec($sql);
+    for ($n = $v + 1; $n <= SCHEMA_VERSION; $n++) foreach ($migrations[$n] ?? [] as $sql) {
+        // a fresh database already has the column from schema.sql
+        try { $pdo->exec($sql); } catch (PDOException $e) { if (stripos($e->getMessage(), 'duplicate column') === false) throw $e; }
+    }
     seed_db($pdo);
     $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
 }
@@ -83,10 +89,12 @@ function seed_db(PDO $pdo): void
 {
     if ((int) $pdo->query('SELECT COUNT(*) FROM festivals')->fetchColumn() === 0) {
         $f = $pdo->prepare('INSERT INTO festivals (slug, type, name, kind, priority, show_from, day, show_until, headline, announce, edit_title,
-                              link1_label, link1_url, link2_label, link2_url, image, products) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+                              link1_label, link1_url, link2_label, link2_url, image, products, starts, sale_from, sale_until, sale_headline, sale_announce)
+                              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
         foreach (json_decode((string) file_get_contents(__DIR__ . '/seed/festivals.json'), true) as $x) {
             $f->execute([$x['slug'], $x['type'], $x['name'], $x['kind'], $x['priority'], $x['show_from'], $x['day'], $x['show_until'], $x['headline'],
-                         $x['announce'], $x['edit_title'], $x['link1_label'], $x['link1_url'], $x['link2_label'], $x['link2_url'], $x['image'], $x['products']]);
+                         $x['announce'], $x['edit_title'], $x['link1_label'], $x['link1_url'], $x['link2_label'], $x['link2_url'], $x['image'], $x['products'],
+                         $x['starts'], $x['sale_from'], $x['sale_until'], $x['sale_headline'], $x['sale_announce']]);
         }
     }
     if ((int) $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn() > 0) return;
@@ -106,24 +114,49 @@ function seed_db(PDO $pdo): void
 /* --------------------------------------------------------------- festivals */
 
 // The festival or season the store should dress up for on a given India date.
-// A festival beats a season (shaadi); then higher priority; then the one whose
-// day is nearest. Returns null on ordinary days.
+// Each festival runs a sale for the 15 days before it starts (sale_from to
+// sale_until), then its own days (starts to show_until). When two collide:
+//   1. a festival beats the shaadi season;
+//   2. a festival on its own days beats another festival's sale, so a Holi
+//      sale never covers Eid itself;
+//   3. otherwise the bigger festival (higher priority) gets the spot;
+//   4. then the one whose day is nearest.
+// Returns null on ordinary days. The row gains 'mode': 'sale' or 'festival'.
 function season_for(?string $date = null): ?array
 {
     $date = $date ?: (new DateTime('now', new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');
-    $rows = q("SELECT * FROM festivals WHERE active = 1 AND show_from <= ? AND show_until >= ?
-               ORDER BY CASE kind WHEN 'festival' THEN 0 ELSE 1 END, priority DESC,
-                        CASE WHEN day IS NULL THEN 99999 ELSE ABS(julianday(day) - julianday(?)) END, id", [$date, $date, $date])->fetchAll();
-    return $rows[0] ?? null;
+    $row = q("SELECT f.*, CASE WHEN f.sale_from IS NOT NULL AND ? BETWEEN f.sale_from AND f.sale_until THEN 'sale' ELSE 'festival' END mode
+              FROM festivals f WHERE f.active = 1 AND f.show_from <= ? AND f.show_until >= ?
+              ORDER BY CASE f.kind WHEN 'festival' THEN 0 ELSE 1 END,
+                       CASE WHEN f.sale_from IS NOT NULL AND ? BETWEEN f.sale_from AND f.sale_until THEN 1 ELSE 0 END,
+                       f.priority DESC,
+                       CASE WHEN f.day IS NULL THEN 99999 ELSE ABS(julianday(f.day) - julianday(?)) END, f.id
+              LIMIT 1", [$date, $date, $date, $date, $date])->fetch();
+    return $row ?: null;
 }
 function season_out(?array $f): ?array
 {
     if (!$f) return null;
-    $out = ['slug' => $f['slug'], 'type' => $f['type'], 'name' => $f['name'], 'kind' => $f['kind'], 'day' => $f['day'], 'until' => $f['show_until'],
-            'headline' => $f['headline'], 'announce' => $f['announce'], 'editTitle' => $f['edit_title'] ?: $f['name'], 'image' => $f['image'],
-            'links' => array_values(array_filter([[$f['link1_label'], $f['link1_url']], [$f['link2_label'], $f['link2_url']]], fn($l) => $l[0] !== '' && $l[1] !== '')),
+    $sale = ($f['mode'] ?? '') === 'sale';
+    $until = $sale ? $f['sale_until'] : $f['show_until'];
+    $nice = date('j M', strtotime((string) $until));
+    $out = ['slug' => $f['slug'], 'type' => $f['type'], 'name' => $f['name'], 'kind' => $f['kind'], 'day' => $f['day'], 'starts' => $f['starts'],
+            'mode' => $sale ? 'sale' : 'festival', 'until' => $until,
+            'headline' => $sale && $f['sale_headline'] !== '' ? $f['sale_headline'] : $f['headline'],
+            'announce' => str_replace('{until}', $nice, $sale && $f['sale_announce'] !== '' ? $f['sale_announce'] : $f['announce']),
+            'editTitle' => $sale ? ($f['sale_headline'] !== '' ? $f['sale_headline'] : $f['name'] . ' sale') : ($f['edit_title'] ?: $f['name']),
+            'image' => $f['image'],
+            'links' => array_values(array_filter([[$sale ? 'Shop the sale' : $f['link1_label'], $f['link1_url']], [$f['link2_label'], $f['link2_url']]], fn($l) => $l[0] !== '' && $l[1] !== '')),
             'products' => array_values(array_filter(array_map('trim', explode(',', $f['products'])))) ];
     return $out;
+}
+// What to record on an order placed today: "Diwali sale" while one runs.
+function current_sale_label(): string
+{
+    $s = season_for();
+    if (!$s || $s['mode'] !== 'sale') return '';
+    $h = $s['sale_headline'] !== '' ? preg_replace('/^The /', '', $s['sale_headline']) : $s['name'] . ' sale';
+    return $h;
 }
 
 /* ---------------------------------------------------------------- settings */

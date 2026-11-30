@@ -36,7 +36,7 @@ function order_out(array $o, bool $full = true): array
     $canReturn = $o['status'] === 'delivered' && $o['delivered_at'] && strtotime($o['delivered_at'] . ' UTC') > time() - $returnDays * 86400;
     $out = [
         'ref' => $o['ref'], 'status' => $o['status'], 'label' => ORDER_STATUSES[$o['status']], 'placed' => nice_date($o['created_at']),
-        'payment' => PAYMENTS[$o['payment']] ?? $o['payment'],
+        'payment' => PAYMENTS[$o['payment']] ?? $o['payment'], 'sale' => $o['sale'] ?? '',
         'events' => array_map(fn($e) => ['label' => ORDER_STATUSES[$e['status']] ?? $e['status'], 'note' => $e['note'], 'at' => nice_date($e['created_at'])], $events),
         'tracking' => $o['awb'] !== '' ? ['courier' => $o['courier'], 'awb' => $o['awb'], 'url' => $o['tracking_url']] : null,
         'request' => $req ? ['type' => $req['type'], 'status' => $req['status'], 'note' => $req['admin_note']] : null,

@@ -522,3 +522,5 @@ textarea.field { height: auto; min-height: 120px; padding: .7rem .8rem; resize: 
 .acct--plain { display: block; }
 
 .banner-links { display: flex; gap: .6rem; flex-wrap: wrap; }
+
+.order-sale { margin: .6rem 1rem 0; font-size: .85rem; font-weight: 500; color: #b45309; }

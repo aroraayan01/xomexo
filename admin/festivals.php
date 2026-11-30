@@ -6,7 +6,8 @@
 require __DIR__ . '/../app/bootstrap.php';
 $u = require_role('admin');
 $today = (new DateTime('now', new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');
-$fields = ['name', 'type', 'kind', 'priority', 'show_from', 'day', 'show_until', 'headline', 'announce', 'edit_title', 'link1_label', 'link1_url', 'link2_label', 'link2_url', 'image', 'products'];
+$fields = ['name', 'type', 'kind', 'priority', 'show_from', 'starts', 'day', 'show_until', 'sale_from', 'sale_until', 'headline', 'announce', 'sale_headline', 'sale_announce', 'edit_title', 'link1_label', 'link1_url', 'link2_label', 'link2_url', 'image', 'products'];
+const SALE_DAYS = 15;
 $isDate = fn($d) => (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/', $d);
 
 if (is_post()) {
@@ -22,10 +23,10 @@ if (is_post()) {
             $slug = preg_replace('/-\d{4}(-\d{2})?$/', '', $f['slug']) . '-' . substr($plus($f['day'] ?: $f['show_from']), 0, $f['kind'] === 'season' ? 7 : 4);
             $base = $slug; $n = 2;
             while (qv('SELECT 1 FROM festivals WHERE slug = ?', [$slug])) $slug = $base . '-' . $n++;
-            q('INSERT INTO festivals (slug, type, name, kind, priority, show_from, day, show_until, headline, announce, edit_title, link1_label, link1_url, link2_label, link2_url, image, products, active)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)',
-              [$slug, $f['type'], $f['name'], $f['kind'], $f['priority'], $plus($f['show_from']), $plus($f['day']), $plus($f['show_until']), $f['headline'], $f['announce'], $f['edit_title'],
-               $f['link1_label'], $f['link1_url'], $f['link2_label'], $f['link2_url'], $f['image'], $f['products']]);
+            q('INSERT INTO festivals (slug, type, name, kind, priority, show_from, starts, day, show_until, sale_from, sale_until, headline, announce, sale_headline, sale_announce, edit_title, link1_label, link1_url, link2_label, link2_url, image, products, active)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)',
+              [$slug, $f['type'], $f['name'], $f['kind'], $f['priority'], $plus($f['show_from']), $plus($f['starts']), $plus($f['day']), $plus($f['show_until']), $plus($f['sale_from']), $plus($f['sale_until']),
+               $f['headline'], $f['announce'], $f['sale_headline'], $f['sale_announce'], $f['edit_title'], $f['link1_label'], $f['link1_url'], $f['link2_label'], $f['link2_url'], $f['image'], $f['products']]);
             flash('Copied to next year, switched off. Festival dates move every year: set the right dates, then switch it on.', 'warn');
             redirect('/admin/festivals.php?edit=' . (int) db()->lastInsertId());
         }
@@ -37,6 +38,16 @@ if (is_post()) {
         $v['kind'] = $v['kind'] === 'season' ? 'season' : 'festival';
         $v['priority'] = (string) max(0, min(100, (int) $v['priority']));
         $v['day'] = $isDate($v['day']) ? $v['day'] : null;
+        $v['starts'] = $isDate($v['starts']) ? $v['starts'] : $v['day'];
+        if ($v['kind'] === 'season') { $v['starts'] = null; $v['sale_from'] = null; $v['sale_until'] = null; }
+        elseif (post('no_sale') === '1') { $v['sale_from'] = null; $v['sale_until'] = null; }
+        elseif (!$isDate((string) $v['sale_from']) || !$isDate((string) $v['sale_until'])) {
+            // the sale: the 15 days before the festival starts
+            if ($v['starts']) { $v['sale_from'] = date('Y-m-d', strtotime($v['starts'] . ' -' . SALE_DAYS . ' days')); $v['sale_until'] = date('Y-m-d', strtotime($v['starts'] . ' -1 day')); }
+            else { $v['sale_from'] = null; $v['sale_until'] = null; }
+        }
+        // the campaign starts with its sale
+        if ($v['sale_from'] && $isDate($v['show_from']) && $v['sale_from'] < $v['show_from']) $v['show_from'] = $v['sale_from'];
         foreach (['link1_url', 'link2_url'] as $k) if ($v[$k] !== '' && !preg_match('#^(\#|/|https?://|[a-z0-9-]+\.html)#i', $v[$k])) $v[$k] = '';
         $err = [];
         if ($v['name'] === '' || $v['headline'] === '') $err[] = 'Add a name and a headline.';
@@ -69,9 +80,9 @@ $live = q("SELECT slug, name FROM products WHERE status = 'approved' AND active 
 portal_head('admin', 'Festivals & seasons', 'festivals', $u);
 ?>
 <div class="p-head"><h1>Festivals &amp; seasons</h1><a class="p-btn" href="?edit=new">Add a festival</a></div>
-<p class="p-hint">The homepage dresses itself by date: banner photo and headline, the notice at the top, and a festive edit of products. A festival beats the shaadi season; when two festivals overlap, the higher priority shows, then the nearer one. Dates are India time. Hindu festivals follow the lunar calendar and Eid depends on the moon, so check each year's dates.</p>
+<p class="p-hint">The homepage dresses itself by date: banner photo and headline, the notice at the top, and a festive edit of products. Every festival has a <b>sale for the <?= SALE_DAYS ?> days before it starts</b>; orders placed then are marked with the sale so you quote sale prices. <b>When two collide:</b> a festival on its own days always shows; otherwise the bigger festival (higher size) gets the spot, then the nearer one. The shaadi season shows only when nothing else does. Dates are India time. Hindu festivals follow the lunar calendar and Eid depends on the moon, so check each year's dates.</p>
 <div class="p-stats">
-  <div class="p-stat p-stat--hot"><b><?= $now ? h($now['name']) : 'Nothing' ?></b><span>Showing today<?= $now ? ', until ' . h(date('j M', strtotime($now['show_until']))) : '' ?></span></div>
+  <div class="p-stat p-stat--hot"><b><?= $now ? h($now['name']) . ($now['mode'] === 'sale' ? ' sale' : '') : 'Nothing' ?></b><span>Showing today<?= $now ? ', until ' . h(date('j M', strtotime($now['mode'] === 'sale' ? $now['sale_until'] : $now['show_until']))) : '' ?></span></div>
   <div class="p-stat"><b><?= $next ? h($next['name']) : 'None planned' ?></b><span><?= $next ? 'Next, from ' . h(date('j M Y', strtotime($next['show_from']))) : 'Add next year\'s festivals' ?></span></div>
   <div class="p-stat"><b><?= h((string) qv('SELECT MAX(show_until) FROM festivals WHERE active = 1') ? date('M Y', strtotime((string) qv('SELECT MAX(show_until) FROM festivals WHERE active = 1'))) : '-') ?></b><span>Calendar planned until</span></div>
 </div>
@@ -84,10 +95,16 @@ portal_head('admin', 'Festivals & seasons', 'festivals', $u);
       <label>Kind<select name="kind"><option value="festival"<?= $f['kind'] === 'festival' ? ' selected' : '' ?>>Festival</option><option value="season"<?= $f['kind'] === 'season' ? ' selected' : '' ?>>Season (shows only when no festival does)</option></select></label>
       <label>Show from<input name="show_from" type="date" value="<?= h($f['show_from']) ?>" required><small>When the homepage switches to it, usually 1 to 3 weeks before.</small></label>
       <label>Show until<input name="show_until" type="date" value="<?= h($f['show_until']) ?>" required></label>
-      <label>Festival day<input name="day" type="date" value="<?= h($f['day']) ?>"><small>Leave empty for a season.</small></label>
-      <label>Priority<input name="priority" type="number" min="0" max="100" value="<?= (int) $f['priority'] ?>"><small>Higher wins when two overlap. Diwali is 60, most festivals 50.</small></label>
+      <label>First day of the festival<input name="starts" type="date" value="<?= h($f['starts']) ?>"><small>e.g. Dhanteras for Diwali, day one for Navratri. The sale ends the day before.</small></label>
+      <label>Main festival day<input name="day" type="date" value="<?= h($f['day']) ?>"><small>Leave empty for a season.</small></label>
+      <label>Sale from<input name="sale_from" type="date" value="<?= h($f['sale_from']) ?>"><small>Leave both sale dates empty and they are set to the <?= SALE_DAYS ?> days before the first day.</small></label>
+      <label>Sale until<input name="sale_until" type="date" value="<?= h($f['sale_until']) ?>"></label>
+      <label class="p-check full"><input type="checkbox" name="no_sale" value="1"<?= $f['id'] && !$f['sale_from'] && $f['kind'] !== 'season' ? ' checked' : '' ?>> No sale for this festival</label>
+      <label>Size<input name="priority" type="number" min="0" max="100" value="<?= (int) $f['priority'] ?>"><small>The bigger festival gets the spot in a collision. Diwali 100, Navratri 90, Holi 85, Eid and Rakhi 80, Christmas 75.</small></label>
       <label class="full">Banner headline<input name="headline" value="<?= h($f['headline']) ?>" required maxlength="80" placeholder="e.g. Diwali gifts and decor"></label>
-      <label class="full">Notice at the top of every page<input name="announce" value="<?= h($f['announce']) ?>" maxlength="120" placeholder="e.g. Happy Diwali: gifts and decor, checked by hand"></label>
+      <label class="full">Notice at the top of every page<input name="announce" value="<?= h($f['announce']) ?>" maxlength="120" placeholder="e.g. Happy Diwali: gifts and decor, checked by hand"><small>Shown on the festival days themselves.</small></label>
+      <label>Sale headline<input name="sale_headline" value="<?= h($f['sale_headline']) ?>" maxlength="80" placeholder="e.g. The Diwali sale"></label>
+      <label>Sale notice<input name="sale_announce" value="<?= h($f['sale_announce']) ?>" maxlength="120" placeholder="e.g. Diwali sale: special prices on every order till {until}"><small><code>{until}</code> becomes the last sale day.</small></label>
       <label>First link text<input name="link1_label" value="<?= h($f['link1_label']) ?>" maxlength="40"></label>
       <label>First link goes to<input name="link1_url" value="<?= h($f['link1_url']) ?>" maxlength="200"><small><code>#festive</code> scrolls to the festive edit.</small></label>
       <label>Second link text<input name="link2_label" value="<?= h($f['link2_label']) ?>" maxlength="40"></label>
@@ -107,18 +124,20 @@ portal_head('admin', 'Festivals & seasons', 'festivals', $u);
   <?php foreach (['upcoming' => 'Now and upcoming', 'past' => 'Past', 'all' => 'All'] as $k => $v) echo '<a href="?view=' . $k . '"' . ($view === $k ? ' aria-current="page"' : '') . '>' . $v . '</a>'; ?>
 </div>
 <table class="p-table">
-  <thead><tr><th></th><th>Festival</th><th>Shows</th><th>Day</th><th>Edit</th><th>Status</th><th></th></tr></thead>
+  <thead><tr><th></th><th>Festival</th><th>Size</th><th>Sale</th><th>Festival days</th><th>Edit</th><th>Status</th><th></th></tr></thead>
   <tbody>
   <?php foreach ($rows as $r):
-      $state = !$r['active'] ? 'Off' : ($r['show_until'] < $today ? 'Past' : ($r['show_from'] > $today ? 'Upcoming' : ($now && $now['id'] === $r['id'] ? 'Showing now' : 'Overlapped')));
+      $state = !$r['active'] ? 'Off' : ($r['show_until'] < $today ? 'Past' : ($r['show_from'] > $today ? 'Upcoming' : ($now && $now['id'] === $r['id'] ? ($now['mode'] === 'sale' ? 'Sale on now' : 'Showing now') : 'Overlapped')));
       $n = count(array_filter(explode(',', $r['products']))); ?>
-    <tr<?= $state === 'Showing now' ? ' class="p-row-hot"' : '' ?>>
+    <tr<?= in_array($state, ['Showing now', 'Sale on now'], true) ? ' class="p-row-hot"' : '' ?>>
       <td><?php if ($r['image']) echo '<img class="p-thumb" src="/' . h($r['image']) . '" alt="">'; ?></td>
       <td><b><?= h($r['name']) ?></b><br><small><?= h($r['headline']) ?><?= $r['kind'] === 'season' ? ' &middot; season' : '' ?></small></td>
-      <td><?= h(date('j M', strtotime($r['show_from']))) ?> to <?= h(date('j M Y', strtotime($r['show_until']))) ?></td>
-      <td><?= $r['day'] ? h(date('D j M', strtotime($r['day']))) : '-' ?></td>
+      <td><?= (int) $r['priority'] ?></td>
+      <td><?= $r['sale_from'] ? h(date('j M', strtotime($r['sale_from']))) . ' to ' . h(date('j M', strtotime($r['sale_until']))) : '-' ?></td>
+      <td><?php $first = $r['kind'] === 'season' ? $r['show_from'] : ($r['starts'] ?: $r['day']);
+        echo h(date('j M', strtotime((string) $first))) . ($r['show_until'] !== $first ? ' to ' . h(date('j M', strtotime($r['show_until']))) : '') . ' ' . h(date('Y', strtotime($r['show_until']))); ?></td>
       <td><?= $n ?> product<?= $n === 1 ? '' : 's' ?></td>
-      <td><span class="badge badge--<?= ['Showing now' => 'confirmed', 'Upcoming' => 'new', 'Off' => 'cancelled', 'Overlapped' => 'quoted'][$state] ?? 'delivered' ?>"><?= $state ?></span></td>
+      <td><span class="badge badge--<?= ['Sale on now' => 'confirmed', 'Showing now' => 'confirmed', 'Upcoming' => 'new', 'Off' => 'cancelled', 'Overlapped' => 'quoted'][$state] ?? 'delivered' ?>"><?= $state ?></span></td>
       <td class="p-row-actions">
         <a class="p-btn p-btn--sm p-btn--line" href="/?season=<?= h($r['slug']) ?>" target="_blank" rel="noopener">Preview</a>
         <a class="p-btn p-btn--sm p-btn--line" href="?edit=<?= (int) $r['id'] ?>#form">Edit</a>
