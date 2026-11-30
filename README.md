@@ -126,6 +126,18 @@ normal homepage.
 - **Check the dates each year.** Hindu festivals follow the lunar calendar and
   can differ by a day between regional calendars; Eid depends on the moon.
   The seed uses the date most calendars agree on.
+- **On its own day a festival always shows, and only it.** Rule 1 of the
+  ordering in `season_for()`.
+- **Coverage** (checked day by day): about 45% of the year is a sale (166
+  days in 2027 and in 2028), plus 36 festival days, about 115 shaadi-season
+  days and 46 to 51 ordinary days. The longest stretch without a sale is mid
+  May to late July.
+- **Festival themes:** each festival has an accent colour and a soft tint
+  (`html[data-season=...]` in style.css): Diwali gold, Navratri marigold, Holi
+  pink, Eid emerald, Rakhi red, Christmas pine, Ganesh saffron, Black Friday
+  black, New Year midnight, Sankranti sky blue, Onam leaf green, Janmashtami
+  peacock blue, Karwa Chauth rose, Baisakhi wheat, Independence Day saffron,
+  shaadi season sindoor.
 - **Preview** any festival: `/?season=diwali-2027`, or whatever would show on
   a day: `/?season-date=2027-10-25`.
 - Pages opt in with `data-season-hero`, `data-season-img`,
@@ -212,8 +224,8 @@ them** (`api/spin.php`, `api/order.php`; prize lists and odds in `WHEEL` and
 ## Caching: bump the version when you change CSS or JS
 
 `.htaccess` caches CSS and JS for 7 days. Every page links them as
-`?v=x12` (style.css, fun.css, main.js, fun.js, account.js, favicon). When you
-change one of those files, bump it to `x13` in all eleven pages, or returning visitors keep
+`?v=x13` (style.css, fun.css, main.js, fun.js, account.js, favicon). When you
+change one of those files, bump it to `x14` in all eleven pages, or returning visitors keep
 the old file.
 
 This matters more than usual here: Xavier Manteau used the same paths, so the

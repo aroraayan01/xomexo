@@ -117,6 +117,7 @@ function seed_db(PDO $pdo): void
 // Each festival runs a sale for the 15 days before it starts (sale_from to
 // sale_until), then its own days (starts to show_until). When two collide:
 //   1. a festival beats the shaadi season;
+//   1b. the festival whose own day it is always shows that day, and only it;
 //   2. a festival on its own days beats another festival's sale, so a Holi
 //      sale never covers Eid itself;
 //   3. otherwise the bigger festival (higher priority) gets the spot;
@@ -128,10 +129,11 @@ function season_for(?string $date = null): ?array
     $row = q("SELECT f.*, CASE WHEN f.sale_from IS NOT NULL AND ? BETWEEN f.sale_from AND f.sale_until THEN 'sale' ELSE 'festival' END mode
               FROM festivals f WHERE f.active = 1 AND f.show_from <= ? AND f.show_until >= ?
               ORDER BY CASE f.kind WHEN 'festival' THEN 0 ELSE 1 END,
+                       CASE WHEN ? IN (f.day, f.starts) AND NOT (f.sale_from IS NOT NULL AND ? BETWEEN f.sale_from AND f.sale_until) THEN 0 ELSE 1 END,
                        CASE WHEN f.sale_from IS NOT NULL AND ? BETWEEN f.sale_from AND f.sale_until THEN 1 ELSE 0 END,
                        f.priority DESC,
                        CASE WHEN f.day IS NULL THEN 99999 ELSE ABS(julianday(f.day) - julianday(?)) END, f.id
-              LIMIT 1", [$date, $date, $date, $date, $date])->fetch();
+              LIMIT 1", [$date, $date, $date, $date, $date, $date, $date])->fetch();
     return $row ?: null;
 }
 function season_out(?array $f): ?array

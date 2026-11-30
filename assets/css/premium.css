@@ -245,7 +245,7 @@ main { padding-top: 0; }
    block-print border, "Deliver to" pincode in the header, WhatsApp chat. */
 :root { --madder: #8f1d21; --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif; }
 
-.announce { background: var(--madder); }
+.announce { background: var(--fest, var(--madder)); }
 .logo { display: grid; justify-items: center; line-height: 1; }
 .logo small { font-family: var(--body); font-size: .52rem; font-weight: 400; letter-spacing: .34em; color: var(--muted); margin-top: 6px; padding-left: .34em; }
 .footer .logo { justify-items: start; }
@@ -258,15 +258,15 @@ main { padding-top: 0; }
 .page-head h1 { font-size: clamp(2.1rem, 3.6vw, 2.9rem); }
 .pdp-info h1 { font-size: clamp(2rem, 3vw, 2.6rem); line-height: 1.1; }
 .hero-img--textile { object-position: 50% 45% !important; }
-.wish-btn.is-on svg { fill: var(--madder); stroke: var(--madder); }
-.list-count { background: var(--madder); }
+.wish-btn.is-on svg { fill: var(--fest, var(--madder)); stroke: var(--fest, var(--madder)); }
+.list-count { background: var(--fest, var(--madder)); }
 
 /* block-print border: a small repeating buti */
-.buti, .footer::before { display: block; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cg fill='%238f1d21' fill-opacity='.85'%3E%3Cpath d='M18 2c1.6 2.2 1.6 4.6 0 6.6-1.6-2-1.6-4.4 0-6.6zM18 16c-1.6-2.2-1.6-4.6 0-6.6 1.6 2 1.6 4.4 0 6.6zM11 9c2.2-1.6 4.6-1.6 6.6 0-2 1.6-4.4 1.6-6.6 0zM25 9c-2.2 1.6-4.6 1.6-6.6 0 2-1.6 4.4-1.6 6.6 0z'/%3E%3Ccircle cx='3' cy='9' r='1.2'/%3E%3Ccircle cx='33' cy='9' r='1.2'/%3E%3C/g%3E%3C/svg%3E") repeat-x center / 48px 24px; }
+.buti, .footer::before { display: block; height: 24px; background: var(--fest, var(--madder)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cg fill='%238f1d21' fill-opacity='.85'%3E%3Cpath d='M18 2c1.6 2.2 1.6 4.6 0 6.6-1.6-2-1.6-4.4 0-6.6zM18 16c-1.6-2.2-1.6-4.6 0-6.6 1.6 2 1.6 4.4 0 6.6zM11 9c2.2-1.6 4.6-1.6 6.6 0-2 1.6-4.4 1.6-6.6 0zM25 9c-2.2 1.6-4.6 1.6-6.6 0 2-1.6 4.4-1.6 6.6 0z'/%3E%3Ccircle cx='3' cy='9' r='1.2'/%3E%3Ccircle cx='33' cy='9' r='1.2'/%3E%3C/g%3E%3C/svg%3E") repeat-x center / 48px 24px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cg fill='%238f1d21' fill-opacity='.85'%3E%3Cpath d='M18 2c1.6 2.2 1.6 4.6 0 6.6-1.6-2-1.6-4.4 0-6.6zM18 16c-1.6-2.2-1.6-4.6 0-6.6 1.6 2 1.6 4.4 0 6.6zM11 9c2.2-1.6 4.6-1.6 6.6 0-2 1.6-4.4 1.6-6.6 0zM25 9c-2.2 1.6-4.6 1.6-6.6 0 2-1.6 4.4-1.6 6.6 0z'/%3E%3Ccircle cx='3' cy='9' r='1.2'/%3E%3Ccircle cx='33' cy='9' r='1.2'/%3E%3C/g%3E%3C/svg%3E") repeat-x center / 48px 24px; opacity: .85; }
 .buti { margin-top: clamp(56px, 8vw, 104px); }
 .buti + .signup-band { margin-top: 0; border-top: 0; }
 .footer { position: relative; padding-top: 0; }
-.footer::before { content: ""; margin-bottom: clamp(36px, 5vw, 56px); background-color: #fff; }
+.footer::before { content: ""; margin-bottom: clamp(36px, 5vw, 56px); }
 
 /* "Deliver to" pincode chip */
 .hleft { position: relative; display: flex; align-items: center; gap: 1.8rem; }
@@ -295,3 +295,9 @@ main { padding-top: 0; }
   .logo small { padding-left: 0; }
   .pin-pop { width: min(300px, calc(100vw - 32px)); }
 }
+
+/* festival themes (colours come from style.css): the festive edit title and
+   the banner links pick up the festival colour, the rest stays black and stone */
+html[data-season] #festive .sec-title { color: var(--fest); }
+html[data-season] #festive { position: relative; }
+html[data-season] .pin-chip:hover b { color: var(--fest); }

@@ -524,3 +524,31 @@ textarea.field { height: auto; min-height: 120px; padding: .7rem .8rem; resize: 
 .banner-links { display: flex; gap: .6rem; flex-wrap: wrap; }
 
 .order-sale { margin: .6rem 1rem 0; font-size: .85rem; font-weight: 500; color: #b45309; }
+
+/* ---------- festival themes ----------
+   main.js puts the running festival on <html data-season="diwali">. Each
+   festival gets one accent colour (--fest) and a soft tint (--fest-tint),
+   used sparingly: the banner tint and headline, and a line on the festive
+   edit here; the notice bar and block-print border in the premium look. */
+html[data-season="diwali"]       { --fest: #a2650c; --fest-tint: #fbf2e2; }   /* diya gold */
+html[data-season="navratri"]     { --fest: #b4530f; --fest-tint: #fdf0e3; }   /* marigold */
+html[data-season="holi"]         { --fest: #b02f6e; --fest-tint: #fcebf3; }   /* gulal pink */
+html[data-season="eidfitr"],
+html[data-season="eidadha"]      { --fest: #11624f; --fest-tint: #e7f3ef; }   /* emerald */
+html[data-season="rakhi"]        { --fest: #b2321f; --fest-tint: #fdeeea; }   /* rakhi red */
+html[data-season="christmas"]    { --fest: #1f5a36; --fest-tint: #eaf3ed; }   /* pine */
+html[data-season="ganesh"]       { --fest: #c25e0b; --fest-tint: #fef1e3; }   /* saffron */
+html[data-season="blackfriday"]  { --fest: #141414; --fest-tint: #efefef; }   /* black */
+html[data-season="newyear"]      { --fest: #1d2b53; --fest-tint: #eef0f7; }   /* midnight */
+html[data-season="sankranti"]    { --fest: #1d6aa1; --fest-tint: #e8f2fa; }   /* kite sky */
+html[data-season="onam"]         { --fest: #3f6d1d; --fest-tint: #eef5e6; }   /* banana leaf */
+html[data-season="janmashtami"]  { --fest: #1f5f80; --fest-tint: #e8f2f7; }   /* peacock blue */
+html[data-season="karwa"]        { --fest: #9b1c3a; --fest-tint: #fbe9ee; }   /* deep rose */
+html[data-season="baisakhi"]     { --fest: #9a7410; --fest-tint: #faf4e2; }   /* wheat */
+html[data-season="independence"] { --fest: #c05a12; --fest-tint: #fdf1e6; }   /* saffron */
+html[data-season="wedding"]      { --fest: #a3261c; --fest-tint: #fdecea; }   /* sindoor */
+
+html[data-season] .banner { background: var(--fest-tint, #e9edff); }
+html[data-season] .banner-copy h1 { color: var(--fest, var(--navy)); }
+html[data-season] #festive { border-top: 3px solid var(--fest, transparent); }
+html[data-season] #festive .band-head h2 { color: var(--fest, inherit); }
