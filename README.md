@@ -82,6 +82,37 @@ php -S 127.0.0.1:8140 bin/dev-router.php
 php bin/create-admin.php you@example.com "Your Name"
 ```
 
+## Festivals and seasons
+
+The homepage dresses itself by date (India time) for Indian festivals:
+the banner photo and headline, its links, the notice at the top (premium
+look), and a festive edit of up to 8 products. Ordinary days show the
+normal homepage.
+
+- **Admin, Festivals & seasons** lists what shows today and next, and lets
+  you add, edit, preview, switch off, or "Copy to next year" (copies arrive
+  switched off, because festival dates move every year).
+- Seeded from `app/seed/festivals.json` with 37 campaigns, Nov 2026 to Jan
+  2029: Christmas, New Year, Lohri/Sankranti/Pongal, Eid al-Fitr, Holi,
+  Baisakhi/Vishu/Bihu, Eid al-Adha, Raksha Bandhan, Independence Day,
+  Janmashtami, Ganesh Chaturthi, Onam, Navratri/Durga Puja/Dussehra, Karwa
+  Chauth, Diwali, and the shaadi seasons (Nov to Feb, mid-Apr to Jun).
+- **Which one shows:** a festival beats the shaadi season, then higher
+  priority (Diwali 60, most 50), then the nearer festival day. Windows were
+  set by hand so neighbours hand over (Navratri, then Karwa Chauth, then
+  Diwali).
+- **Check the dates each year.** Hindu festivals follow the lunar calendar and
+  can differ by a day between regional calendars; Eid depends on the moon.
+  The seed uses the date most calendars agree on.
+- **Preview** any festival: `/?season=diwali-2027`, or whatever would show on
+  a day: `/?season-date=2027-10-25`.
+- Pages opt in with `data-season-hero`, `data-season-img`,
+  `data-season-headline`, `data-season-sub`, `data-season-links`,
+  `data-season-announce`, `data-season-edit` (+ `data-season-edit-title`,
+  `data-season-products`). Logic in `season_for()` (app/bootstrap.php) and
+  `initSeason()` (assets/js/main.js). Photos in `assets/img/fest/`
+  (Unsplash License).
+
 ## My Account
 
 `account.html` + `assets/js/account.js`. Customers **sign in with a 6-digit
@@ -159,8 +190,8 @@ them** (`api/spin.php`, `api/order.php`; prize lists and odds in `WHEEL` and
 ## Caching: bump the version when you change CSS or JS
 
 `.htaccess` caches CSS and JS for 7 days. Every page links them as
-`?v=x10` (style.css, fun.css, main.js, fun.js, account.js, favicon). When you
-change one of those files, bump it to `x11` in all eleven pages, or returning visitors keep
+`?v=x11` (style.css, fun.css, main.js, fun.js, account.js, favicon). When you
+change one of those files, bump it to `x12` in all eleven pages, or returning visitors keep
 the old file.
 
 This matters more than usual here: Xavier Manteau used the same paths, so the
