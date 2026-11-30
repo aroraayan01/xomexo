@@ -7,6 +7,16 @@ framework, no Composer, no build step.
 Xomexo is the value brand. The luxury leather house that used to live on this
 domain is **Xavier Manteau**, now in its own repo, `aroraayan01/xavier-manteau`.
 
+> **This is the `premium` branch**: the same store, back end and features as
+> `main`, with an "affordable luxury" look modelled on Zara Home and Nicobar:
+> white page, full-bleed photography, a letter-spaced XOMEXO wordmark, Jost
+> type, black and stone only, square edges, outline buttons, a light footer,
+> "bag" instead of "list", and no Spin & Win on the homepage (still in the
+> footer). All of the look is in `assets/css/premium.css` (loaded last) plus a
+> new `index.html`; editorial photos are in `assets/img/ed/` (Unsplash
+> License: photo-1610701596061, 1543874911, 1785064038559, 1793788702542,
+> 1624881961477). Only one of `main` and `premium` should be deployed.
+
 ## The brand idea
 
 **Xomexo = good quality at budget prices.** Like Meesho, but without the

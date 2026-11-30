@@ -62,7 +62,7 @@
     var lines = readList(), hit = lines.filter(function (l) { return lineKey(l) === lineKey(line); })[0];
     if (hit) hit.qty += line.qty; else lines.push(line);
     writeList(lines);
-    if (!quiet) toast(p.name + (opt && Object.keys(opt).length ? ' (' + optText(opt) + ')' : '') + ' added to your list');
+    if (!quiet) toast(p.name + (opt && Object.keys(opt).length ? ' (' + optText(opt) + ')' : '') + ' added to your bag');
     var c = $('[data-list-count]');
     if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
   }
@@ -82,7 +82,7 @@
       if (b.hasAttribute('data-add-quiet')) return;
       var inList = lines.some(function (l) { return l.id === b.getAttribute('data-add'); });
       b.classList.toggle('is-added', inList);
-      b.textContent = inList ? 'In your list' : 'Add to list';
+      b.textContent = inList ? 'In your bag' : 'Add to bag';
     });
 
     var body = $('[data-list-body]'), form = $('[data-list-form]');
@@ -93,7 +93,7 @@
         return '<div class="reward"><div><strong>' + esc(r.label) + '</strong><small>' + esc(r.source) + ' &middot; Code ' + esc(r.code) + ' &middot; till ' + esc(r.until) + '</small></div></div>';
       }).join('') + '<p class="list-rewards-note">One reward is added to this order automatically.</p></div>' : '';
     if (!lines.length) {
-      body.innerHTML = rewardsHTML + '<div class="list-empty"><p><strong>Your list is empty.</strong></p>' +
+      body.innerHTML = rewardsHTML + '<div class="list-empty"><p><strong>Your bag is empty.</strong></p>' +
         '<p>Add anything you like and order everything in one go.</p>' +
         '<a class="btn btn--blue btn--sm" href="/products.html">Browse products</a></div>';
       if (form) form.hidden = true;
@@ -223,7 +223,7 @@
     var href = '/product.html?id=' + p.id;
     var btn = !withBtn ? '' : !p.inStock ? '<button class="add-btn" type="button" disabled>Out of stock</button>'
       : p.options.length ? '<a class="add-btn add-btn--link" href="' + href + '">Choose options</a>'
-      : '<button class="add-btn" type="button" data-add="' + p.id + '">Add to list</button>';
+      : '<button class="add-btn" type="button" data-add="' + p.id + '">Add to bag</button>';
     return '<article class="card' + (p.inStock ? '' : ' card--oos') + '">' +
       '<a class="card-media" href="' + href + '">' +
         '<img src="/' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" style="object-position:' + esc(p.imgPos) + '">' +
@@ -401,7 +401,7 @@
         stock +
         '<div class="buy">' +
           '<div class="qty"><button type="button" data-pdp-qty="-1" aria-label="One fewer">−</button><span data-pdp-qty-val>1</span><button type="button" data-pdp-qty="1" aria-label="One more">+</button></div>' +
-          '<button class="btn btn--sun" type="button" data-pdp-add' + (p.inStock ? '' : ' disabled') + '>' + (p.inStock ? 'Add to list' : 'Out of stock') + '</button>' +
+          '<button class="btn btn--sun" type="button" data-pdp-add' + (p.inStock ? '' : ' disabled') + '>' + (p.inStock ? 'Add to bag' : 'Out of stock') + '</button>' +
         '</div>' +
         '<form class="pin-check" data-pin-check><label for="pin-in">Check delivery</label><div><input class="field" id="pin-in" name="pin" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="Enter pincode" required><button class="btn btn--line btn--sm" type="submit">Check</button></div><p class="pin-out" data-pin-out aria-live="polite"></p></form>' +
         '<ul class="specs">' + p.details.map(function (d) { return '<li><span>' + esc(d[0]) + '</span><span>' + esc(d[1]) + '</span></li>'; }).join('') +
@@ -409,7 +409,7 @@
         '<p class="sold-by">Sold by <b>' + esc(p.soldBy ? p.soldBy.name : (STORE.store_name || 'Xomexo')) + '</b>' + (p.soldBy && p.soldBy.place ? ', ' + esc(p.soldBy.place) : '') +
           ' &middot; Checked and shipped by ' + esc(STORE.store_name || 'Xomexo') + '</p>' +
         '<p class="pdp-links"><a class="link" href="' + ask + '">Ask about this product</a> &middot; <a class="link" href="/returns.html">' + esc(STORE.return_days || '7') + '-day returns</a></p>' +
-        '<div class="pdp-note"><strong>How ordering works:</strong> add what you need to your list and place your order. We call or WhatsApp you within one working day with the price and delivery date for your pincode. Cash on delivery is available.</div>' +
+        '<div class="pdp-note"><strong>How ordering works:</strong> add what you need to your bag and place your order. We call or WhatsApp you within one working day with the price and delivery date for your pincode. Cash on delivery is available.</div>' +
       '</div>';
 
     function sync() { var w = $('[data-wish]', root); if (w) w.classList.toggle('is-on', !!(A() && A().state.wishlist.indexOf(p.id) > -1)); }

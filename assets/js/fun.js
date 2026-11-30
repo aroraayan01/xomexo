@@ -46,7 +46,7 @@
     var c = document.createElement('canvas'), ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
     c.className = 'confetti'; document.body.appendChild(c);
     c.width = innerWidth * dpr; c.height = innerHeight * dpr; ctx.scale(dpr, dpr);
-    var colors = ['#2340ff', '#ffd814', '#1a2a8f', '#067d62'];
+    var colors = ['#1c1b1b', '#d9d3ca', '#a7a29b', '#f5f3f0'];
     var bits = Array.from({ length: 140 }, function () {
       return { x: innerWidth / 2, y: innerHeight * 0.42, vx: (Math.random() - 0.5) * 15, vy: -Math.random() * 14 - 4,
         s: 6 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: colors[Math.floor(Math.random() * colors.length)] };
@@ -106,13 +106,13 @@
 
   // Same eight segments, same order, as WHEEL in app/bootstrap.php.
   var WHEEL = [
-    { l1: 'Free', l2: 'delivery',     fill: '#2340ff', ink: '#ffffff' },
-    { l1: 'Free gift', l2: 'wrap',    fill: '#ffd84d', ink: '#1b1d29' },
-    { l1: 'Mystery', l2: 'gift',      fill: '#e7ebff', ink: '#1b1d29' },
+    { l1: 'Free', l2: 'delivery',     fill: '#1c1b1b', ink: '#ffffff' },
+    { l1: 'Free gift', l2: 'wrap',    fill: '#d9d3ca', ink: '#1c1b1b' },
+    { l1: 'Mystery', l2: 'gift',      fill: '#f5f3f0', ink: '#1c1b1b' },
     { l1: 'Priority', l2: 'dispatch', fill: '#ffffff', ink: '#1b1d29' },
-    { l1: 'Buy 2', l2: 'get 1 free',  fill: '#2340ff', ink: '#ffffff' },
-    { l1: 'Thank-you', l2: 'card',    fill: '#ffd84d', ink: '#1b1d29' },
-    { l1: 'Try', l2: 'tomorrow',      fill: '#e7ebff', ink: '#1b1d29' },
+    { l1: 'Buy 2', l2: 'get 1 free',  fill: '#1c1b1b', ink: '#ffffff' },
+    { l1: 'Thank-you', l2: 'card',    fill: '#d9d3ca', ink: '#1c1b1b' },
+    { l1: 'Try', l2: 'tomorrow',      fill: '#f5f3f0', ink: '#1c1b1b' },
     { l1: 'Surprise', l2: 'add-on',   fill: '#ffffff', ink: '#1b1d29' }
   ];
   var SEG = 360 / WHEEL.length;
@@ -120,18 +120,18 @@
   function pt(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; }
   function wheelSVG(withText) {
     var cx = 160, cy = 160, r = 148, out = '<svg viewBox="0 0 320 320" aria-hidden="true">';
-    out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 10) + '" fill="#1a2a8f"/>';
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 10) + '" fill="#1c1b1b"/>';
     WHEEL.forEach(function (s, i) {
       var a0 = i * SEG, p0 = pt(cx, cy, r, a0), p1 = pt(cx, cy, r, a0 + SEG);
-      out += '<path d="M' + cx + ',' + cy + ' L' + p0[0].toFixed(2) + ',' + p0[1].toFixed(2) + ' A' + r + ',' + r + ' 0 0,1 ' + p1[0].toFixed(2) + ',' + p1[1].toFixed(2) + ' Z" fill="' + s.fill + '" stroke="#d5dbf5" stroke-width="1"/>';
+      out += '<path d="M' + cx + ',' + cy + ' L' + p0[0].toFixed(2) + ',' + p0[1].toFixed(2) + ' A' + r + ',' + r + ' 0 0,1 ' + p1[0].toFixed(2) + ',' + p1[1].toFixed(2) + ' Z" fill="' + s.fill + '" stroke="#e7e4df" stroke-width="1"/>';
       if (withText) {
         out += '<g transform="rotate(' + (a0 + SEG / 2) + ' ' + cx + ' ' + cy + ')" fill="' + s.ink + '" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-weight="500">' +
           '<text x="' + cx + '" y="' + (cy - 104) + '" font-size="12">' + s.l1 + '</text>' +
           '<text x="' + cx + '" y="' + (cy - 89) + '" font-size="12">' + s.l2 + '</text></g>';
       }
     });
-    out += '<circle cx="' + cx + '" cy="' + cy + '" r="24" fill="#ffffff" stroke="#1a2a8f" stroke-width="4"/>' +
-      '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="17" font-weight="700" fill="#2340ff">x</text></svg>';
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="24" fill="#ffffff" stroke="#1c1b1b" stroke-width="4"/>' +
+      '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="17" font-weight="700" fill="#1c1b1b">x</text></svg>';
     return out;
   }
 
@@ -195,7 +195,7 @@
     spinResult.innerHTML = d.reward
       ? '<div class="prize"><div><strong>' + (fresh ? 'You won: ' : 'Today you won: ') + esc(d.reward.label) + '</strong>' +
         '<span>Code <b class="code">' + esc(d.reward.code) + '</b> is saved to your rewards and added to your next order.</span></div></div>' +
-        '<div class="prize-actions"><a class="btn btn--blue btn--sm" href="/products.html">Shop now</a><button class="btn btn--line btn--sm" type="button" data-open-list data-modal-close>View My List</button></div>' +
+        '<div class="prize-actions"><a class="btn btn--blue btn--sm" href="/products.html">Shop now</a><button class="btn btn--line btn--sm" type="button" data-open-list data-modal-close>View bag</button></div>' +
         '<p class="spin-next">Next spin in ' + t.h + 'h ' + t.m + 'm</p>'
       : '<div class="prize prize--miss"><div><strong>So close</strong><span>No prize this time. Come back tomorrow for another spin.</span></div></div>' +
         '<p class="spin-next">Next spin in ' + t.h + 'h ' + t.m + 'm</p>';

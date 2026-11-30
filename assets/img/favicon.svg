@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Xomexo">
-  <rect width="64" height="64" rx="16" fill="#2340ff"/>
-  <path d="M21 21l22 22M43 21L21 43" stroke="#ffd84d" stroke-width="8" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1c1b1b"/><text x="32" y="43" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#ffffff">X</text></svg>
