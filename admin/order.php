@@ -58,7 +58,7 @@ foreach ($items as $i) $sellerTotal += (int) $i['seller_price'] * (int) $i['qty'
 portal_head('admin', 'Order ' . $o['ref'], 'orders', $u);
 ?>
 <div class="p-head"><h1>Order <?= h($o['ref']) ?></h1><?= badge($o['status'], ORDER_STATUSES) ?></div>
-<p class="p-hint">Placed <?= h(nice_date($o['created_at'])) ?> &middot; <a class="p-link" href="/admin/orders.php">Back to orders</a></p>
+<p class="p-hint"><?= $o['sale'] ? '<span class="badge badge--quoted">' . h($o['sale']) . ': quote sale prices</span> ' : '' ?>Placed <?= h(nice_date($o['created_at'])) ?> &middot; <a class="p-link" href="/admin/orders.php">Back to orders</a></p>
 <?php foreach ($requests as $r) if ($r['status'] === 'open') echo '<div class="flash flash--warn"><b>Customer asked to ' . h($r['type']) . ':</b> ' . h($r['reason']) . ($r['details'] ? ' &middot; ' . h($r['details']) : '') . ' &middot; <a class="p-link" href="/admin/requests.php">Handle it</a></div>'; ?>
 <div class="p-cols">
   <div>

@@ -151,6 +151,7 @@
         '<div><span>Payment</span><b>' + esc(o.payment) + '</b></div>' +
         (o.address ? '<div><span>Deliver to</span><b>' + esc(o.address.name) + ', ' + esc(o.address.pincode) + '</b></div>' : '') +
         '<div class="order-ref"><span>Order no.</span><b>' + esc(o.ref) + '</b></div></header>' +
+      (o.sale ? '<p class="order-sale">Placed during the ' + esc(o.sale) + ': sale prices apply</p>' : '') +
       '<div class="order-status"><span class="status status--' + esc(o.status) + '">' + esc(o.label) + '</span>' +
         (last.note ? '<span class="status-note">' + esc(last.note) + '</span>' : '') + '</div>' +
       (o.tracking ? '<p class="order-track">Shipped with <b>' + esc(o.tracking.courier || 'our courier') + '</b> &middot; Tracking no. <b>' + esc(o.tracking.awb) + '</b>' +

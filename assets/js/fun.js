@@ -211,7 +211,8 @@
     orderDlg = dialog('order-title',
       '<h2 id="order-title">Thank you, we have your order</h2>' +
       '<p class="spin-sub">' + (r.ref ? 'Order no. <b>' + esc(r.ref) + '</b>. ' : '') + 'We will call or WhatsApp you within one working day with the price and delivery date.' +
-        (r.applied ? ' Your reward is on this order: ' + esc(r.applied) + '.' : '') + '</p>' +
+        (r.applied ? ' Your reward is on this order: ' + esc(r.applied) + '.' : '') +
+        (r.sale ? ' You placed it during the ' + esc(r.sale) + ', so you get sale prices.' : '') + '</p>' +
       (r.scratch
         ? '<p class="scratch-head">Here is a scratch card for your next order</p>' +
           '<div class="scratch" data-scratch><div class="scratch-prize" data-scratch-prize></div>' +

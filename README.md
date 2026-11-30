@@ -106,15 +106,23 @@ normal homepage.
 - **Admin, Festivals & seasons** lists what shows today and next, and lets
   you add, edit, preview, switch off, or "Copy to next year" (copies arrive
   switched off, because festival dates move every year).
-- Seeded from `app/seed/festivals.json` with 37 campaigns, Nov 2026 to Jan
-  2029: Christmas, New Year, Lohri/Sankranti/Pongal, Eid al-Fitr, Holi,
+- Seeded from `app/seed/festivals.json` with 40 campaigns, Nov 2026 to Jan
+  2029: Black Friday (week before to Cyber Monday), Christmas, New Year, Lohri/Sankranti/Pongal, Eid al-Fitr, Holi,
   Baisakhi/Vishu/Bihu, Eid al-Adha, Raksha Bandhan, Independence Day,
   Janmashtami, Ganesh Chaturthi, Onam, Navratri/Durga Puja/Dussehra, Karwa
   Chauth, Diwali, and the shaadi seasons (Nov to Feb, mid-Apr to Jun).
-- **Which one shows:** a festival beats the shaadi season, then higher
-  priority (Diwali 60, most 50), then the nearer festival day. Windows were
-  set by hand so neighbours hand over (Navratri, then Karwa Chauth, then
-  Diwali).
+- **A sale before every festival:** the 15 days before it starts (Diwali:
+  before Dhanteras; Navratri: before day one) show "The Diwali sale ... till
+  26 Oct". Orders placed during a sale are tagged with it (admin order page,
+  order list, emails) so you quote sale prices. What the sale gives is your
+  call: the site only says "special prices on every order".
+- **Which one shows when two collide:** a festival on its own days always
+  shows (a Holi sale never covers Eid itself); otherwise the **bigger
+  festival** gets the spot (size: Diwali 100, Navratri 90, Holi 85, Eid al-Fitr
+  and Rakhi 80, Christmas 75, Ganesh 70, Black Friday 65, New Year/Sankranti/
+  Onam/Eid al-Adha 60, Janmashtami 55, Karwa Chauth/Baisakhi 50, Independence
+  Day 45), then the nearer day. The shaadi season shows only when nothing
+  else does.
 - **Check the dates each year.** Hindu festivals follow the lunar calendar and
   can differ by a day between regional calendars; Eid depends on the moon.
   The seed uses the date most calendars agree on.
@@ -204,8 +212,8 @@ them** (`api/spin.php`, `api/order.php`; prize lists and odds in `WHEEL` and
 ## Caching: bump the version when you change CSS or JS
 
 `.htaccess` caches CSS and JS for 7 days. Every page links them as
-`?v=x11` (style.css, fun.css, main.js, fun.js, account.js, favicon). When you
-change one of those files, bump it to `x12` in all eleven pages, or returning visitors keep
+`?v=x12` (style.css, fun.css, main.js, fun.js, account.js, favicon). When you
+change one of those files, bump it to `x13` in all eleven pages, or returning visitors keep
 the old file.
 
 This matters more than usual here: Xavier Manteau used the same paths, so the

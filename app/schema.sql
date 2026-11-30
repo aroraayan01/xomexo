@@ -133,6 +133,7 @@ CREATE TABLE IF NOT EXISTS orders (
   pincode      TEXT NOT NULL,
   payment      TEXT NOT NULL DEFAULT 'cod',
   rewards      TEXT NOT NULL DEFAULT '[]',                         -- JSON [{label, code}] applied to this order
+  sale         TEXT NOT NULL DEFAULT '',                           -- the festival sale running when it was placed
   status       TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'quoted', 'confirmed', 'shipped', 'delivered', 'cancelled')),
   quote_total  INTEGER,                                            -- private until we tell the customer ourselves
   courier      TEXT NOT NULL DEFAULT '',
@@ -240,6 +241,11 @@ CREATE TABLE IF NOT EXISTS festivals (             -- festive campaigns the stor
   show_from   TEXT NOT NULL,                       -- YYYY-MM-DD, India time
   day         TEXT,                                -- the festival itself
   show_until  TEXT NOT NULL,
+  starts      TEXT,                                -- first day of the festival itself
+  sale_from   TEXT,                                -- the sale: 15 days before it starts
+  sale_until  TEXT,
+  sale_headline TEXT NOT NULL DEFAULT '',
+  sale_announce TEXT NOT NULL DEFAULT '',        -- {until} becomes the last sale day
   headline    TEXT NOT NULL DEFAULT '',
   announce    TEXT NOT NULL DEFAULT '',
   edit_title  TEXT NOT NULL DEFAULT '',

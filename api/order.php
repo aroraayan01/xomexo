@@ -69,9 +69,10 @@ foreach (open_rewards($device, $cid) as $r) {
     if (!$wanted || in_array($r['code'], $wanted, true)) { $applied = $r; break; }
 }
 
-q('INSERT INTO orders (ref, customer_id, email, name, phone, line, landmark, city, state, pincode, payment, rewards, ip) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+$sale = current_sale_label();   // orders placed during a festival sale are quoted at sale prices
+q('INSERT INTO orders (ref, customer_id, email, name, phone, line, landmark, city, state, pincode, payment, rewards, ip, sale) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
   [$ref, $cid, $c['email'] ?? '', $addr['name'], $addr['phone'], $addr['line'], $addr['landmark'], $addr['city'], $addr['state'], $addr['pincode'], $payment,
-   json_encode($applied ? [['label' => $applied['label'], 'code' => $applied['code']]] : []), client_ip()]);
+   json_encode($applied ? [['label' => $applied['label'], 'code' => $applied['code']]] : []), client_ip(), $sale]);
 $oid = (int) $pdo->lastInsertId();
 foreach ($items as $it) {
     q('INSERT INTO order_items (order_id, product_id, seller_id, name, option_text, qty, seller_price) VALUES (?,?,?,?,?,?,?)',
@@ -94,10 +95,10 @@ if ($c && $c['payment'] !== $payment) q('UPDATE customers SET payment = ? WHERE 
 
 $lines = implode("\n", array_map(fn($i) => "- {$i['name']}" . ($i['option'] ? " ({$i['option']})" : '') . " x {$i['qty']}", $items));
 $addrText = "{$addr['name']}\n{$addr['line']}" . ($addr['landmark'] ? ", near {$addr['landmark']}" : '') . "\n{$addr['city']}, {$addr['state']} - {$addr['pincode']}\nMobile: {$addr['phone']}";
-notify_mail("New order $ref (" . count($items) . ' items)', "New order $ref\n\n$lines\n\nDeliver to:\n$addrText\n\nPayment: " . PAYMENTS[$payment] . "\n" .
+notify_mail("New order $ref (" . count($items) . ' items)' . ($sale ? " - $sale" : ''), "New order $ref" . ($sale ? " (placed during the $sale: quote sale prices)" : '') . "\n\n$lines\n\nDeliver to:\n$addrText\n\nPayment: " . PAYMENTS[$payment] . "\n" .
     ($applied ? "Reward: {$applied['label']} ({$applied['code']})\n" : '') . "\nOpen it: " . cfg('site_url') . '/admin/order.php?ref=' . $ref . "\n");
 if ($c && $c['email_updates']) {
-    notify_mail("We have your order $ref", "Hello " . ($c['name'] ?: '') . ",\n\nThank you for your order $ref:\n\n$lines\n\nWe will call or WhatsApp you on {$addr['phone']} within one working day with the price and delivery date. Nothing is charged until you say yes.\n\nFollow it in My Orders: " . cfg('site_url') . "/account.html#orders\n\n" . setting('store_name') . "\n", $c['email']);
+    notify_mail("We have your order $ref", "Hello " . ($c['name'] ?: '') . ",\n\nThank you for your order $ref:\n\n$lines\n\n" . ($sale ? "It was placed during our $sale, so you get sale prices. " : '') . "We will call or WhatsApp you on {$addr['phone']} within one working day with the price and delivery date. Nothing is charged until you say yes.\n\nFollow it in My Orders: " . cfg('site_url') . "/account.html#orders\n\n" . setting('store_name') . "\n", $c['email']);
 }
 
-json_out(['ref' => $ref, 'applied' => $applied ? $applied['label'] : null, 'scratch' => $scratch ? reward_out($scratch) : null]);
+json_out(['ref' => $ref, 'sale' => $sale, 'applied' => $applied ? $applied['label'] : null, 'scratch' => $scratch ? reward_out($scratch) : null]);

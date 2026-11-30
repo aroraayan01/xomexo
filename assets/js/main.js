@@ -506,6 +506,7 @@
   function applySeason(s, preview) {
     if (!s) return;
     document.documentElement.setAttribute('data-season', s.type || s.slug);
+    document.documentElement.setAttribute('data-season-mode', s.mode || 'festival');
     var live = (s.products || []).map(byId).filter(Boolean).slice(0, 8);
     var fixUrl = function (u) { return u === '#festive' && !live.length ? '/products.html' : u; };
     $$('[data-season-hero]').forEach(function (hero) {
@@ -531,7 +532,7 @@
       sec.hidden = false;
       paintList();
     });
-    if (preview) toast('Previewing ' + s.name + ' (' + (s.day || s.until).slice(0, 4) + ')');
+    if (preview) toast('Previewing ' + (s.mode === 'sale' ? 'the ' + s.name + ' sale' : s.name) + ' (' + (s.day || s.until).slice(0, 4) + ')');
   }
   function initSeason() {
     var q = new URLSearchParams(location.search), slug = q.get('season'), date = q.get('season-date');

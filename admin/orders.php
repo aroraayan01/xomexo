@@ -23,7 +23,7 @@ portal_head('admin', 'Orders', 'orders', $u);
   <tbody>
   <?php foreach ($rows as $o): ?>
     <tr><td><a class="p-link" href="/admin/order.php?ref=<?= h($o['ref']) ?>"><?= h($o['ref']) ?></a></td><td><?= h($o['name']) ?></td><td><?= h($o['phone']) ?></td><td><?= h($o['city'] . ' ' . $o['pincode']) ?></td>
-      <td><?= (int) $o['units'] ?></td><td><?= h(PAYMENTS[$o['payment']] ?? $o['payment']) ?></td><td><?= badge($o['status'], ORDER_STATUSES) ?></td><td><?= h(nice_date($o['created_at'])) ?></td></tr>
+      <td><?= (int) $o['units'] ?></td><td><?= h(PAYMENTS[$o['payment']] ?? $o['payment']) ?></td><td><?= badge($o['status'], ORDER_STATUSES) ?><?= $o['sale'] ? '<br><small>' . h($o['sale']) . '</small>' : '' ?></td><td><?= h(nice_date($o['created_at'])) ?></td></tr>
   <?php endforeach; ?>
   </tbody>
 </table>
