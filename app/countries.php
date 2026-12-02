@@ -50,6 +50,10 @@ const COUNTRIES = [
     ],
 ];
 const DEFAULT_COUNTRY = 'au';
+// The store the bare domain (xomexo.com, www) serves itself. Australia, until
+// au.xomexo.com exists; then set it to '' and turn the redirect in .htaccess
+// back on (and AU_ON_BARE_DOMAIN in bin/build-pages.js off).
+const BARE_DOMAIN_COUNTRY = 'au';
 
 function active_countries(): array
 {
@@ -57,14 +61,16 @@ function active_countries(): array
     return array_values(array_intersect(array_keys(COUNTRIES), $on)) ?: [DEFAULT_COUNTRY];
 }
 
-// The country this request is for: the subdomain (au.xomexo.com), or on a dev
-// machine ?country=xx (remembered in a cookie), else the default.
+// The country this request is for: the subdomain (au.xomexo.com); the bare
+// domain's own store on the live site; on a dev machine ?country=xx
+// (remembered in a cookie); else the default.
 function current_country(): string
 {
     static $cc = null;
     if ($cc !== null) return $cc;
     $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
     if (preg_match('/^([a-z]{2})\.[a-z0-9-]+\.[a-z.]+$/', $host, $m) && isset(COUNTRIES[$m[1]])) return $cc = $m[1];
+    if (cfg('production') && BARE_DOMAIN_COUNTRY !== '') return $cc = BARE_DOMAIN_COUNTRY;
     $q = strtolower(get('country'));
     if (isset(COUNTRIES[$q])) { setcookie('xo_country', $q, ['path' => '/', 'samesite' => 'Lax']); return $cc = $q; }
     $c = strtolower((string) ($_COOKIE['xo_country'] ?? ''));
@@ -98,7 +104,9 @@ function country_public(string $cc): array
 function country_url(string $cc, string $path = '/'): string
 {
     $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
-    if (preg_match('/^(?:[a-z]{2}\.|www\.)?([a-z0-9-]+\.[a-z.]+)$/', $host, $m) && !preg_match('/^(localhost|127\.|\d+\.)/', $m[1])) return 'https://' . $cc . '.' . $m[1] . $path;
+    if (preg_match('/^(?:[a-z]{2}\.|www\.)?([a-z0-9-]+\.[a-z.]+)$/', $host, $m) && !preg_match('/^(localhost|127\.|\d+\.)/', $m[1])) {
+        return 'https://' . ($cc === BARE_DOMAIN_COUNTRY ? '' : $cc . '.') . $m[1] . $path;
+    }
     return $path . (str_contains($path, '?') ? '&' : '?') . 'country=' . $cc;
 }
 

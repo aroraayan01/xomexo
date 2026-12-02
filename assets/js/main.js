@@ -661,13 +661,84 @@
     document.body.appendChild(a);
   }
 
-  // "Also in India · United States" in the footer, once more than one store is open
-  function initStores() {
-    var others = (COUNTRY.stores || []).filter(function (x) { return x.code !== COUNTRY.code; });
-    $$('[data-stores]').forEach(function (el) {
-      if (!others.length) return;
-      el.innerHTML = ' &middot; Also in ' + others.map(function (x) { return '<a href="' + esc(x.url) + '">' + esc(x.name) + '</a>'; }).join(', ');
+  /* Store chooser. Each country has its own store; on a first visit we guess
+     the visitor's country from their device's time zone (no location lookup,
+     nothing leaves the browser). A visitor whose guess matches this store sees
+     nothing; anyone else is asked to choose. Closed stores show as opening soon.
+     The choice is remembered for a year across every xomexo.com store.
+     Test a guess with ?xo-detect=in (or us, au, gb). */
+  var STORE_COOKIE = 'xo_store';
+  var TZ_US = /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Adak|Boise|Detroit|Juneau|Sitka|Yakutat|Nome|Metlakatla|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/;
+  function guessCountry() {
+    var forced = new URLSearchParams(location.search).get('xo-detect');
+    if (forced) return (COUNTRY.all || []).some(function (x) { return x.code === forced.toLowerCase(); }) ? forced.toLowerCase() : 'other';
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (/^Asia\/(Kolkata|Calcutta)$/.test(tz)) return 'in';
+    if (/^Australia\//.test(tz)) return 'au';
+    if (TZ_US.test(tz)) return 'us';
+    if (tz) return 'other';
+    var lang = (navigator.language || '').toLowerCase();
+    return lang === 'en-in' || lang.indexOf('hi') === 0 ? 'in' : lang === 'en-au' ? 'au' : 'other';
+  }
+  function chosenStore() {
+    var m = document.cookie.match(/(?:^|; )xo_store=([a-z]{2})/);
+    if (m) return m[1];
+    try { return localStorage.getItem('xomexo.store.v1'); } catch (e) { return null; }
+  }
+  function rememberStore(cc) {
+    var shared = /(^|\.)xomexo\.com$/.test(location.hostname) ? '; domain=.xomexo.com' : '';
+    document.cookie = STORE_COOKIE + '=' + cc + '; path=/; max-age=31536000; samesite=lax' + shared + (location.protocol === 'https:' ? '; secure' : '');
+    try { localStorage.setItem('xomexo.store.v1', cc); } catch (e) {}
+  }
+  var chooser = null;
+  function closeChooser() {
+    if (!chooser) return;
+    chooser.remove(); chooser = null;
+    document.body.style.overflow = '';
+    rememberStore(COUNTRY.code);   // closing it means staying here
+  }
+  function openChooser(guess) {
+    if (chooser) return;
+    var all = COUNTRY.all || [], here = COUNTRY.code;
+    var g = all.filter(function (x) { return x.code === guess; })[0];
+    var lede = '';
+    if (g && g.code !== here && g.open) lede = 'It looks like you are in ' + esc(g.name) + '. Xomexo ' + esc(g.name) + ' shows prices in ' + esc(g.currency) + ' and delivers there.';
+    else if (g && g.code !== here) lede = 'It looks like you are in ' + esc(g.name) + '. Xomexo ' + esc(g.name) + ' opens soon. Until then, this store delivers within ' + esc(COUNTRY.name) + ' only.';
+    else if (guess === 'other') lede = 'We deliver to the countries below. Choose the store for where your order is going.';
+    else lede = 'Each country has its own store, prices and delivery. Choose where your order is going.';
+    var rows = all.map(function (x) {
+      var status = x.code === here ? '<span class="ctry-here">You are here</span>'
+        : x.open ? '<a class="btn btn--line btn--sm" href="' + esc(x.url) + '" data-pick="' + esc(x.code) + '">Go to store</a>'
+        : '<span class="ctry-act"><span class="ctry-soon">Opening soon</span> <a class="link" href="mailto:' + esc(INBOX) + '?subject=' + encodeURIComponent('Tell me when Xomexo ' + x.name + ' opens') + '">Tell me when it opens</a></span>';
+      return '<li class="ctry-row' + (x.code === guess ? ' is-guess' : '') + '"><span class="ctry-name"><b>' + esc(x.name) + '</b><small>' + esc(x.currency) + '</small></span>' + status + '</li>';
+    }).join('');
+    var go = g && g.code !== here && g.open ? '<a class="btn btn--blue btn--block" href="' + esc(g.url) + '" data-pick="' + esc(g.code) + '">Go to Xomexo ' + esc(g.name) + '</a>' : '';
+    chooser = document.createElement('div');
+    chooser.className = 'ctry-scrim';
+    chooser.innerHTML = '<div class="ctry-pop" role="dialog" aria-modal="true" aria-labelledby="ctry-title">' +
+      '<button class="drawer-close" type="button" data-ctry-close aria-label="Close">&times;</button>' +
+      '<h2 id="ctry-title">Choose your store</h2><p class="ctry-lede">' + lede + '</p>' +
+      '<ul class="ctry-list">' + rows + '</ul>' + go +
+      '<button class="btn btn--line btn--block" type="button" data-ctry-close>Stay on Xomexo ' + esc(COUNTRY.name) + '</button></div>';
+    document.body.appendChild(chooser);
+    document.body.style.overflow = 'hidden';
+    var first = $('[data-pick]', chooser) || $('[data-ctry-close]', chooser); if (first) first.focus();
+    chooser.addEventListener('click', function (e) {
+      var pick = e.target.closest('[data-pick]');
+      if (pick) { rememberStore(pick.getAttribute('data-pick')); return; }   // the link carries on to that store
+      if (e.target === chooser || e.target.closest('[data-ctry-close]')) closeChooser();
     });
+  }
+  function initStoreChooser() {
+    document.addEventListener('click', function (e) { if (e.target.closest('[data-store-chooser]')) { e.preventDefault(); openChooser(guessCountry()); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeChooser(); });
+    if (!COUNTRY.all) return;
+    var forced = new URLSearchParams(location.search).has('xo-detect');
+    if (chosenStore() && !forced) return;
+    var guess = guessCountry();
+    if (guess === COUNTRY.code && !forced) { rememberStore(guess); return; }   // already in the right store: say nothing
+    setTimeout(function () { openChooser(guess); }, 600);
   }
 
   window.XOMEXO = { repaint: function () { paintList(); }, toast: toast, openList: openList, closeList: closeList, clearList: function () { writeList([]); }, add: addToList };
@@ -687,7 +758,7 @@
     initStoreFields();
     initPinChip();
     initWhatsApp();
-    initStores();
+    initStoreChooser();
     paintList();
     $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 

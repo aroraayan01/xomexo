@@ -88,6 +88,9 @@ $store['wheel'] = array_map(fn($w) => $w[0], WHEEL);
 
 $country = country_public($cc);
 $country['stores'] = array_map(fn($x) => ['code' => $x, 'name' => COUNTRIES[$x]['name'], 'currency' => COUNTRIES[$x]['currency'], 'url' => country_url($x)], active_countries());
+// every store, open or not, for the store chooser (closed ones show as opening soon)
+$country['all'] = array_map(fn($x) => ['code' => $x, 'name' => COUNTRIES[$x]['name'], 'currency' => COUNTRIES[$x]['currency'], 'symbol' => COUNTRIES[$x]['symbol'],
+                                         'open' => in_array($x, active_countries(), true), 'url' => country_url($x)], array_keys(COUNTRIES));
 
 // public for a minute; not on a dev machine, where the country comes from a cookie rather than the address
 header(cfg('production') ? 'Cache-Control: public, max-age=60' : 'Cache-Control: no-store');

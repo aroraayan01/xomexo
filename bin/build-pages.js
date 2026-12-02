@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const V = 'p6';   // asset cache version: bump when CSS or JS changes
+const V = 'p7';   // asset cache version: bump when CSS or JS changes
 const YEAR = new Date().getFullYear();
 const UPDATED = '2 December 2026';
 // Each store's public address. Australia is served on xomexo.com itself until
@@ -21,7 +21,7 @@ const hostFor = (cc) => (cc === 'au' && AU_ON_BARE_DOMAIN ? 'https://xomexo.com/
 // ------------------------------------------------------------ country copy
 const C = {
   au: {
-    lang: 'en-AU', flavour: 'neutral', area: 'AU', name: 'Australia',
+    lang: 'en-AU', flavour: 'neutral', area: 'AU', name: 'Australia', cur: 'AUD',
     tagline: 'Leather, bedding and towels',
     announce: 'Every piece checked by hand',
     announceTail: 'Australia-wide delivery',
@@ -49,7 +49,7 @@ const C = {
     returnsExtra: 'Change of mind: unused items in their original packing can be returned within the same window; we refund the item price once it is back with us, and the return postage is yours.',
   },
   in: {
-    lang: 'en-IN', flavour: 'india', area: 'IN', name: 'India',
+    lang: 'en-IN', flavour: 'india', area: 'IN', name: 'India', cur: 'INR',
     tagline: 'Made for Indian homes',
     announce: 'Every piece checked by hand',
     announceTail: 'Cash on delivery across India',
@@ -77,7 +77,7 @@ const C = {
     returnsExtra: '',
   },
   us: {
-    lang: 'en-US', flavour: 'neutral', area: 'US', name: 'United States',
+    lang: 'en-US', flavour: 'neutral', area: 'US', name: 'United States', cur: 'USD',
     tagline: 'Leather, bedding and towels',
     announce: 'Every piece checked by hand',
     announceTail: 'Shipping across the US',
@@ -159,7 +159,8 @@ function header(cc) {
   <div class="wrap header-row">
     <div class="hleft">
 ${only(cc, 'in', `      <button class="pin-chip" type="button" data-pin-chip aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Deliver to <b data-pin-label>your pincode</b></span></button>
-`)}      <nav class="hnav" aria-label="Main">
+`)}      <button class="ctry-btn" type="button" data-store-chooser aria-haspopup="dialog" title="Change country">${L.area} <span>${L.cur}</span></button>
+      <nav class="hnav" aria-label="Main">
         <a href="products.html">Shop all</a>
         <a href="products.html?sort=new">New in</a>
       </nav>
@@ -225,7 +226,7 @@ ${only(cc, 'in', `          <li><a href="seller/register.php">Sell on Xomexo</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>&copy; <span data-year>${YEAR}</span> Xomexo &middot; ${L.footerPlace}<span data-stores></span></span>
+      <span>&copy; <span data-year>${YEAR}</span> Xomexo &middot; ${L.footerPlace} &middot; <button class="ctry-link" type="button" data-store-chooser>${L.name} (${L.cur}): change</button></span>
       <div class="pay">${L.pay.map((p) => `<span>${p}</span>`).join('')}</div>
     </div>
   </div>

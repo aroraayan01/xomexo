@@ -41,6 +41,7 @@ Each country is its own store on its own subdomain, in its own currency:
   Black Friday. US: New Year, Valentine's, Easter, Mother's Day, the Memorial
   Day sale, Father's Day, the Fourth of July sale, the Labor Day sale,
   Thanksgiving, Black Friday, Christmas. India keeps its calendar.
+- **Store chooser:** on a first visit the browser guesses the country from the device time zone (no location service). A visitor already in the right store sees nothing; anyone else gets "Choose your store" (closed stores show as opening soon, with a "Tell me when it opens" email link). The choice is kept a year in the `xo_store` cookie on `.xomexo.com`. The header (`AU AUD`) and footer reopen it. Test with `?xo-detect=in`.
 - **Locally** add `?country=in` once (it is remembered in a cookie);
   `bin/dev-router.php` then serves `c/in/`, the way `.htaccess` does for
   in.xomexo.com.

@@ -328,3 +328,24 @@ html[data-season] #festive { border-top: 0; }
 html[data-flavour="neutral"] { --madder: var(--ink); }
 html[data-flavour="neutral"] .footer::before { display: none; }
 html[data-flavour="neutral"] .footer { padding-top: clamp(36px, 5vw, 56px); }
+
+/* ---------- store chooser (country and currency) ---------- */
+.ctry-btn { border: 0; background: none; padding: 0; font: inherit; font-size: .74rem; letter-spacing: .08em; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.ctry-btn span { color: var(--muted); margin-left: .25rem; }
+.ctry-btn:hover span { color: var(--ink); }
+.ctry-link { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.ctry-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(20, 18, 16, .45); display: grid; place-items: center; padding: 16px; }
+.ctry-pop { position: relative; width: 100%; max-width: 440px; max-height: calc(100vh - 32px); overflow: auto; background: #fff; padding: 28px 24px 22px; }
+.ctry-pop h2 { font-family: var(--serif); font-weight: 500; font-size: 1.9rem; margin: 0 0 .5rem; }
+.ctry-pop .drawer-close { position: absolute; top: 10px; right: 12px; }
+.ctry-lede { margin: 0 0 1rem; font-size: .9rem; line-height: 1.6; color: var(--text); }
+.ctry-list { list-style: none; margin: 0 0 1rem; padding: 0; border-top: 1px solid var(--line); }
+.ctry-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+.ctry-row.is-guess .ctry-name b { text-decoration: underline; text-underline-offset: 3px; }
+.ctry-name { display: grid; }
+.ctry-name small { color: var(--muted); font-size: .76rem; }
+.ctry-here { font-size: .78rem; color: var(--muted); }
+.ctry-soon { font-size: .78rem; color: var(--muted); margin-right: .4rem; }
+.ctry-pop .btn--block + .btn--block { margin-top: .5rem; }
+@media (max-width: 760px) { .hleft .ctry-btn { display: none; } }
+.ctry-act { text-align: right; }
