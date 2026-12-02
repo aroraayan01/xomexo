@@ -9,9 +9,10 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const V = 'p11';   // asset cache version: bump when CSS or JS changes
+const V = 'p12';   // asset cache version: bump when CSS or JS changes
 const YEAR = new Date().getFullYear();
 const UPDATED = '2 December 2026';
+const EARLY = "<script>/* send the visitor to their own country store before anything is drawn (see initStoreChooser in main.js) */\n(function () {\n  var h = location.hostname.toLowerCase(), sub = h.match(/^(au|in|us)\\.xomexo\\.com$/), bare = /^(www\\.)?xomexo\\.com$/.test(h);\n  if (!sub && !bare) return;\n  var q = new URLSearchParams(location.search);\n  if (q.has('xo-moved')) return;\n  var STORES = ['au', 'in', 'us'], forced = q.get('xo-detect');\n  var pick = forced ? null : (document.cookie.match(/(?:^|; )xo_pick=([a-z]{2})/) || [])[1];\n  if (STORES.indexOf(pick) < 0) pick = null;\n  var g = forced;\n  if (!g) {\n    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}\n    g = /^Asia\\/(Kolkata|Calcutta)$/.test(tz) ? 'in' : /^Australia\\//.test(tz) ? 'au'\n      : /^(America\\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Adak|Boise|Detroit|Juneau|Sitka|Yakutat|Nome|Metlakatla|Menominee|Indiana\\/.+|Kentucky\\/.+|North_Dakota\\/.+)|Pacific\\/Honolulu|US\\/.+)$/.test(tz) ? 'us' : 'other';\n  }\n  var to = null, why = '';\n  if (bare) { to = pick || (STORES.indexOf(g) > -1 ? g : 'au'); why = pick ? '' : (STORES.indexOf(g) > -1 ? 'auto' : 'other'); }\n  else if (!pick && STORES.indexOf(g) > -1 && g !== sub[1]) { to = g; why = 'auto'; }\n  if (!to) return;\n  q.delete('xo-detect'); q.delete('country');\n  if (why) q.set('xo-moved', why);\n  document.documentElement.style.visibility = 'hidden';\n  location.replace('https://' + to + '.xomexo.com' + location.pathname + (q.toString() ? '?' + q : '') + location.hash);\n})();</script>";
 // Each store's public address. AU_ON_BARE_DOMAIN = true would make xomexo.com
 // itself the Australian store's address (it was, before the subdomains existed).
 const AU_ON_BARE_DOMAIN = false;
@@ -133,6 +134,7 @@ ${home ? `<meta property="og:title" content="Xomexo | ${L.tagline}">
 <link rel="stylesheet" href="assets/css/fun.css?v=${V}">
 <link rel="stylesheet" href="assets/css/premium.css?v=${V}">
 <script>document.documentElement.className += ' js';</script>
+${EARLY}
 ${home ? `<script type="application/ld+json">
 {
   "@context": "https://schema.org",

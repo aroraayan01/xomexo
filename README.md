@@ -48,7 +48,9 @@ Each country is its own store on its own subdomain, in its own currency:
   - xomexo.com sends everyone to their store (Australia when we do not deliver to their country).
   - On a first visit to a store, a visitor from another store's country is taken to theirs, on the same page, and asked "Stay in Xomexo India?" (Yes, stay, or Go to another store). Their store is the default until they pick another.
   - A visitor from a country we do not deliver to sees "Choose your store".
-  - The choice is kept a year in the `xo_store` cookie on `.xomexo.com`, and is then respected everywhere. The header (`AU AUD`) and footer reopen the chooser.
+  - Nothing is remembered until the visitor answers; their answer is kept a year in the `xo_pick` cookie on `.xomexo.com` and respected everywhere. The header (`AU AUD`) and footer reopen the chooser.
+  - On the live site the move happens in a small inline script at the top of every page (`EARLY` in `bin/build-pages.js`), before anything is drawn; main.js has the same rule for dev machines.
+  - xomexo.com asks every visitor it moves, Australians included.
   - Test with `?xo-detect=in` (or `us`, `au`, `gb`).
 - **Locally** add `?country=in` once (it is remembered in a cookie);
   `bin/dev-router.php` then serves `c/in/`, the way `.htaccess` does for

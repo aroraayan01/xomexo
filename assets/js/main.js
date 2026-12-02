@@ -708,10 +708,11 @@
        - on a first visit to a store, a visitor from another store's country
          is taken there and asked whether to stay (with the other stores listed);
        - a visitor from a country we do not deliver to is asked to choose.
-     The choice is remembered for a year across every xomexo.com store, and the
-     header and footer switches reopen the chooser.
+     Nothing is remembered until the visitor answers; then their choice is kept
+     for a year across every xomexo.com store (cookie xo_pick). The header and
+     footer switches reopen the chooser.
      Test a guess with ?xo-detect=in (or us, au, gb). */
-  var STORE_COOKIE = 'xo_store';
+  var STORE_COOKIE = 'xo_pick';   // set only when the visitor chooses (answers "Stay in ...?", picks a store)
   function place(name) { return name === 'United States' ? 'the United States' : name; }   // "delivery in the United States"
   var TZ_US = /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Adak|Boise|Detroit|Juneau|Sitka|Yakutat|Nome|Metlakatla|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/;
   function guessCountry() {
@@ -727,14 +728,14 @@
     return lang === 'en-in' || lang.indexOf('hi') === 0 ? 'in' : lang === 'en-au' ? 'au' : 'other';
   }
   function chosenStore() {
-    var m = document.cookie.match(/(?:^|; )xo_store=([a-z]{2})/);
+    var m = document.cookie.match(/(?:^|; )xo_pick=([a-z]{2})/);
     if (m) return m[1];
-    try { return localStorage.getItem('xomexo.store.v1'); } catch (e) { return null; }
+    try { return localStorage.getItem('xomexo.pick.v1'); } catch (e) { return null; }
   }
   function rememberStore(cc) {
     var shared = /(^|\.)xomexo\.com$/.test(location.hostname) ? '; domain=.xomexo.com' : '';
     document.cookie = STORE_COOKIE + '=' + cc + '; path=/; max-age=31536000; samesite=lax' + shared + (location.protocol === 'https:' ? '; secure' : '');
-    try { localStorage.setItem('xomexo.store.v1', cc); } catch (e) {}
+    try { localStorage.setItem('xomexo.pick.v1', cc); } catch (e) {}
   }
   var chooser = null;
   function closeChooser() {
@@ -793,27 +794,27 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeChooser(); });
     if (!COUNTRY.all) return;
     var params = new URLSearchParams(location.search), forced = params.has('xo-detect');
-    if (params.has('xo-moved')) {
-      rememberStore(COUNTRY.code);   // the default, until they pick another
+    if (params.has('xo-moved')) {   // we brought them here: ask (nothing is remembered until they answer)
+      var why = params.get('xo-moved');
       params.delete('xo-moved');
       history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
-      setTimeout(function () { openChooser(COUNTRY.code, true); }, 400);
+      setTimeout(function () { if (why === 'other') openChooser('other'); else openChooser(COUNTRY.code, true); }, 300);
       return;
     }
     var bare = /^(www\.)?xomexo\.com$/i.test(location.hostname);
     var chosen = forced ? null : openStore(chosenStore());
     var guess = guessCountry(), guessed = openStore(guess);
-    if (bare) {   // xomexo.com: on to the visitor's own store
+    // On the live site the inline script in each page's <head> makes these moves
+    // before anything is drawn; this is the same rule, for dev machines and as a fallback.
+    if (bare) {   // xomexo.com: on to the visitor's own store, and ask there
       var to = chosen || guessed || openStore(COUNTRY.code);
-      if (!to) return;
-      if (chosen || guessed) rememberStore(to.code);   // not for a country we do not deliver to: the store asks them there
-      location.replace(storeHref(to, !chosen && guessed && guessed.code !== COUNTRY.code ? 'auto' : ''));
+      if (to) location.replace(storeHref(to, chosen ? '' : (guessed ? 'auto' : 'other')));
       return;
     }
-    if (chosen) return;                                            // they picked before: stay wherever they are now
-    if (guessed && guessed.code !== COUNTRY.code) { rememberStore(guessed.code); location.replace(storeHref(guessed, 'auto')); return; }
-    if (guess === COUNTRY.code) { rememberStore(guess); return; }  // already in the right store: say nothing
-    setTimeout(function () { openChooser(guess); }, 600);          // a country we do not deliver to: ask
+    if (chosen) return;                                            // they chose before: stay wherever they are now
+    if (guessed && guessed.code !== COUNTRY.code) { location.replace(storeHref(guessed, 'auto')); return; }
+    if (guess === COUNTRY.code) return;                            // already in their own store: nothing to ask
+    setTimeout(function () { openChooser(guess); }, 400);          // a country we do not deliver to: ask
   }
 
   window.XOMEXO = { repaint: function () { paintList(); }, toast: toast, openList: openList, closeList: closeList, clearList: function () { writeList([]); }, add: addToList };
