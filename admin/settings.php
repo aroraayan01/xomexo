@@ -23,6 +23,10 @@ $fields = [
         'grievance_email' => ['Email', 'email', ''],
         'grievance_phone' => ['Phone', 'text', ''],
     ],
+    'Bulk orders' => [
+        'bulk_moq' => ['Bulk price from (pieces of one product)', 'number', 'The MOQ: colours and sizes of the same product count together. A product can set its own.'],
+        'bulk_pct' => ['Bulk discount (%)', 'number', 'Off the retail price, in every store. 0 turns bulk prices off. A product can set its own.'],
+    ],
     'Orders and delivery' => [
         'delivery_days' => ['Usual delivery time', 'text', 'Shown in the delivery check and the shipping policy, e.g. "4 to 7 working days".'],
         'return_days' => ['Return window (days after delivery)', 'number', 'Customers can request a return in My Orders within this many days.'],
@@ -37,6 +41,8 @@ if (is_post()) {
         $v = mb_substr(post($key), 0, $type === 'textarea' ? 1000 : 200);
         if ($type === 'email' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) { flash($label . ' is not a valid email.', 'err'); continue; }
         if ($key === 'return_days') $v = (string) max(0, min(90, (int) $v));
+        if ($key === 'bulk_moq') $v = (string) max(2, min(10000, (int) $v));
+        if ($key === 'bulk_pct') $v = (string) max(0, min(90, (int) $v));
         if ($key === 'blocked_pincodes') $v = implode(', ', array_filter(array_map(fn($x) => preg_replace('/\D/', '', $x), explode(',', $v))));
         set_setting($key, $v);
     }
@@ -52,7 +58,7 @@ portal_head('admin', 'Store settings', 'settings', $u);
   <div class="p-card"><h2><?= h($title) ?></h2><div class="p-grid">
   <?php foreach ($group as $key => [$label, $type, $hint]): $v = setting($key); ?>
     <label<?= $type === 'textarea' ? ' class="full"' : '' ?>><?= h($label) ?>
-      <?= $type === 'textarea' ? '<textarea name="' . $key . '" rows="2">' . h($v) . '</textarea>' : '<input name="' . $key . '" type="' . $type . '" value="' . h($v) . '"' . ($type === 'number' ? ' min="0" max="90"' : '') . '>' ?>
+      <?= $type === 'textarea' ? '<textarea name="' . $key . '" rows="2">' . h($v) . '</textarea>' : '<input name="' . $key . '" type="' . $type . '" value="' . h($v) . '"' . ($type === 'number' ? ($key === 'bulk_moq' ? ' min="2" max="10000"' : ' min="0" max="90"') : '') . '>' ?>
       <?= $hint ? '<small>' . h($hint) . '</small>' : '' ?></label>
   <?php endforeach; ?>
   </div></div>

@@ -77,7 +77,11 @@ function product_form(?array $p, string $area): void
                      '<td><input name="pc[' . $cur . '][' . h($v) . ']" inputmode="decimal" value="' . h(price_out($r && $r['compare_at'] !== null ? (int) $r['compare_at'] : null)) . '" placeholder="optional" size="8"></td></tr>';
             }
         }
-        echo '</table></div>';
+        echo '</table>';
+        echo '<h3 class="p-sub">Bulk price</h3><p class="p-hint">From this many pieces (colours and sizes together), every piece is charged the retail price less the discount. Leave empty for the store\'s terms (' . h(setting('bulk_moq')) . ' pieces, ' . h(setting('bulk_pct')) . '% off, under Store settings); a discount of 0 means no bulk price for this product.</p><div class="p-grid">';
+        echo '<label>Bulk price from (pieces)<input name="bulk_moq" type="number" min="2" max="10000" value="' . h($p['bulk_moq'] ?? '') . '" placeholder="' . h(setting('bulk_moq')) . '"></label>';
+        echo '<label>Bulk discount (%)<input name="bulk_pct" type="number" min="0" max="90" value="' . h($p['bulk_pct'] ?? '') . '" placeholder="' . h(setting('bulk_pct')) . '"></label>';
+        echo '</div></div>';
     }
 
     echo '<div class="p-card"><h2>Details</h2><p class="p-hint">Material, size, care and so on. The first line shows on the product card.</p><div class="p-details">';
@@ -243,6 +247,12 @@ function product_save(?array $p, string $area, array $user): ?int
     foreach ($newExtras as $x) q('INSERT INTO product_images (product_id, img, sort) VALUES (?, ?, ?)', [$id, $x, ++$sortAt]);
     foreach ((array) ($_POST['img_col'] ?? []) as $imgId => $col) {
         q('UPDATE product_images SET colour = ? WHERE id = ? AND product_id = ?', [in_array((string) $col, $colourVals, true) ? (string) $col : '', (int) $imgId, $id]);
+    }
+
+    if ($isAdmin) {
+        $moq = post('bulk_moq') === '' ? null : max(2, min(10000, (int) post('bulk_moq')));
+        $pct = post('bulk_pct') === '' ? null : max(0, min(90, (int) post('bulk_pct')));
+        q('UPDATE products SET bulk_moq = ?, bulk_pct = ? WHERE id = ?', [$moq, $pct, $id]);
     }
 
     // prices (admin only): rebuilt from the form, per currency and size

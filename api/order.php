@@ -35,7 +35,7 @@ $payment = array_key_exists((string) ($in['payment'] ?? ''), $C['payments']) ? $
 $items = []; $problems = []; $subtotal = 0;
 foreach (array_slice(is_array($in['items'] ?? null) ? $in['items'] : [], 0, 50) as $it) {
     $qty = max(1, min(999, (int) ($it['qty'] ?? 1)));
-    $p = q1("SELECT id, seller_id, name, options, in_stock, stock_qty, seller_price FROM products WHERE slug = ? AND status = 'approved' AND active = 1", [(string) ($it['id'] ?? '')]);
+    $p = q1("SELECT id, seller_id, name, options, in_stock, stock_qty, seller_price, bulk_moq, bulk_pct FROM products WHERE slug = ? AND status = 'approved' AND active = 1", [(string) ($it['id'] ?? '')]);
     if (!$p) continue;
     if (!$p['in_stock'] || ($p['stock_qty'] !== null && (int) $p['stock_qty'] < 1)) { $problems[] = $p['name'] . ' is out of stock'; continue; }
     if ($p['stock_qty'] !== null && $qty > (int) $p['stock_qty']) { $problems[] = 'only ' . $p['stock_qty'] . ' of ' . $p['name'] . ' left'; continue; }
@@ -48,9 +48,19 @@ foreach (array_slice(is_array($in['items'] ?? null) ? $in['items'] : [], 0, 50) 
     }
     $price = line_price(product_prices((int) $p['id'], $currency), $chosen);
     if (!$price) { $problems[] = $p['name'] . ' is not sold in ' . $C['name']; continue; }
-    $subtotal += $price[0] * $qty;
-    $items[] = ['product_id' => $p['id'], 'seller_id' => $p['seller_id'], 'name' => $p['name'], 'option' => implode(', ', $parts), 'qty' => $qty, 'unit_price' => $price[0], 'seller_price' => $p['seller_price']];
+    $items[] = ['product_id' => $p['id'], 'seller_id' => $p['seller_id'], 'name' => $p['name'], 'option' => implode(', ', $parts), 'qty' => $qty, 'unit_price' => $price[0], 'seller_price' => $p['seller_price'],
+                 'bulk_terms' => bulk_terms($p), 'bulk' => 0];
 }
+// bulk: every line of a product that reaches its MOQ (colours and sizes together) gets the bulk price
+$perProduct = [];
+foreach ($items as $it) $perProduct[$it['product_id']] = ($perProduct[$it['product_id']] ?? 0) + $it['qty'];
+foreach ($items as &$it) {
+    $t = $it['bulk_terms'];
+    if ($t && $perProduct[$it['product_id']] >= $t['moq']) { $it['unit_price'] = bulk_price($it['unit_price'], $t['pct'], $currency); $it['bulk'] = 1; }
+    $subtotal += $it['unit_price'] * $it['qty'];
+}
+unset($it);
+$isBulk = (bool) array_filter($items, fn($i) => $i['bulk']);
 if ($problems) json_out(['error' => 'Please check your bag: ' . implode('; ', $problems) . '.'], 422);
 if (!$items) json_out(['error' => 'Your bag is empty, or those products are no longer available.'], 422);
 
@@ -83,8 +93,8 @@ q('INSERT INTO orders (ref, country, currency, subtotal, customer_id, email, nam
    json_encode($applied ? [['label' => $applied['label'], 'code' => $applied['code']]] : []), client_ip(), $sale]);
 $oid = (int) $pdo->lastInsertId();
 foreach ($items as $it) {
-    q('INSERT INTO order_items (order_id, product_id, seller_id, name, option_text, unit_price, qty, seller_price) VALUES (?,?,?,?,?,?,?,?)',
-      [$oid, $it['product_id'], $it['seller_id'], $it['name'], $it['option'], $it['unit_price'], $it['qty'], $it['seller_price']]);
+    q('INSERT INTO order_items (order_id, product_id, seller_id, name, option_text, unit_price, bulk, qty, seller_price) VALUES (?,?,?,?,?,?,?,?,?)',
+      [$oid, $it['product_id'], $it['seller_id'], $it['name'], $it['option'], $it['unit_price'], $it['bulk'], $it['qty'], $it['seller_price']]);
 }
 if ($applied) q('UPDATE rewards SET used_order = ? WHERE code = ?', [$oid, $applied['code']]);
 $how = $cc === 'in' ? 'call or WhatsApp you' : 'email you';
@@ -103,10 +113,10 @@ $pdo->commit();
 // remember a signed-in customer's payment choice
 if ($c && $c['payment'] !== $payment) q('UPDATE customers SET payment = ? WHERE id = ?', [$payment, $cid]);
 
-$lines = implode("\n", array_map(fn($i) => "- {$i['name']}" . ($i['option'] ? " ({$i['option']})" : '') . " x {$i['qty']}  " . money($i['unit_price'] * $i['qty'], $currency), $items)) .
+$lines = implode("\n", array_map(fn($i) => "- {$i['name']}" . ($i['option'] ? " ({$i['option']})" : '') . " x {$i['qty']}  " . money($i['unit_price'] * $i['qty'], $currency) . ($i['bulk'] ? ' (bulk price)' : ''), $items)) .
     "\nItems: " . money($subtotal, $currency) . ' (' . $C['tax_note'] . ' Delivery confirmed separately.)';
 $addrText = "{$addr['name']}\n{$addr['line']}" . ($addr['landmark'] ? ", near {$addr['landmark']}" : '') . "\n{$addr['city']}, {$addr['state']} {$addr['pincode']}\n{$C['name']}\nPhone: " . phone_display($addr['phone'], $cc);
-notify_mail("New order $ref (" . $C['name'] . ', ' . money($subtotal, $currency) . ')' . ($sale ? " - $sale" : ''), "New order $ref in the " . $C['name'] . ' store' . ($sale ? " (placed during the $sale)" : '') . "\n\n$lines\n\nDeliver to:\n$addrText\n\nPayment: " . PAYMENTS[$payment] . "\n" .
+notify_mail("New " . ($isBulk ? 'BULK ' : '') . "order $ref (" . $C['name'] . ', ' . money($subtotal, $currency) . ')' . ($sale ? " - $sale" : ''), "New order $ref in the " . $C['name'] . ' store' . ($sale ? " (placed during the $sale)" : '') . "\n\n$lines\n\nDeliver to:\n$addrText\n\nPayment: " . PAYMENTS[$payment] . "\n" .
     ($applied ? "Reward: {$applied['label']} ({$applied['code']})\n" : '') . "\nOpen it: " . cfg('site_url') . '/admin/order.php?ref=' . $ref . "\n");
 if ($c && $c['email_updates']) {
     notify_mail("We have your order $ref", "Hello " . ($c['name'] ?: '') . ",\n\nThank you for your order $ref:\n\n$lines\n\n" . ($cc === 'in' ? "We will call or WhatsApp you on {$addr['phone']}" : 'We will email you') . " within one working day $next. Nothing is charged until you say yes.\n\nFollow it in My Orders: " . cfg('site_url') . "/account.html#orders\n\n" . setting('store_name') . "\n", $c['email']);

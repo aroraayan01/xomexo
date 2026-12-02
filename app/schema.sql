@@ -68,6 +68,8 @@ CREATE TABLE IF NOT EXISTS products (
   in_stock     INTEGER NOT NULL DEFAULT 1,
   stock_qty    INTEGER,                                            -- NULL = not counted
   seller_price INTEGER,                                            -- private: what the seller charges Xomexo
+  bulk_moq     INTEGER,                                            -- bulk price from this many (NULL = store default)
+  bulk_pct     INTEGER,                                            -- bulk discount in % (NULL = store default, 0 = no bulk price)
   review_note  TEXT NOT NULL DEFAULT '',
   sort         INTEGER NOT NULL DEFAULT 0,
   created_at   TEXT NOT NULL DEFAULT (datetime('now')),
@@ -165,6 +167,7 @@ CREATE TABLE IF NOT EXISTS order_items (
   name         TEXT NOT NULL,
   option_text  TEXT NOT NULL DEFAULT '',                           -- e.g. "Size: M, Colour: Blue"
   unit_price   INTEGER,                                            -- minor units in the order's currency
+  bulk         INTEGER NOT NULL DEFAULT 0,                         -- 1 = charged at the bulk price
   qty          INTEGER NOT NULL,
   seller_price INTEGER                                             -- snapshot, for seller statements
 );

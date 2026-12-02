@@ -23,6 +23,19 @@
     if (p.prices) { var v = opt && opt.Size; return v && p.prices[v] ? p.prices[v] : null; }
     return [p.price, p.compareAt];
   }
+  // Bulk: from p.bulk.moq pieces of a product (colours and sizes together) every
+  // piece is the retail price less p.bulk.pct %. Same sum as bulk_price() in PHP.
+  function bulkPrice(price, pct) {
+    var v = price * (100 - pct) / 100;
+    return COUNTRY.currency === 'INR' ? Math.round(v / 100) * 100 : Math.round(v);
+  }
+  function productQty(lines, id) { return lines.reduce(function (n, l) { return n + (l.id === id ? l.qty : 0); }, 0); }
+  // what one piece of a bag line costs, bulk included: { unit, retail, bulk: bool }
+  function linePrice(lines, l) {
+    var p = byId(l.id), pr = priceOf(p, l.opt); if (!pr) return null;
+    var bulk = !!(p.bulk && productQty(lines, l.id) >= p.bulk.moq);
+    return { unit: bulk ? bulkPrice(pr[0], p.bulk.pct) : pr[0], retail: pr[0], bulk: bulk };
+  }
   function priceHTML(price, compare) {
     return '<span class="price"><b>' + esc(money(price)) + '</b>' + (compare && compare > price ? ' <s>' + esc(money(compare)) + '</s>' : '') + '</span>';
   }
@@ -113,12 +126,15 @@
     if (form) form.hidden = false;
     var subtotal = 0;
     body.innerHTML = rewardsHTML + lines.map(function (l) {
-      var p = byId(l.id), key = esc(lineKey(l)), pr = priceOf(p, l.opt);
-      if (pr) subtotal += pr[0] * l.qty;
+      var p = byId(l.id), key = esc(lineKey(l)), lp = linePrice(lines, l);
+      if (lp) subtotal += lp.unit * l.qty;
+      var have = productQty(lines, l.id), first = lines.filter(function (x) { return x.id === l.id; })[0] === l;
+      var bulkNote = !p.bulk || !first ? '' : lp && lp.bulk ? '<small class="line-bulk is-on">Bulk price: ' + p.bulk.pct + '% off</small>'
+        : have >= Math.ceil(p.bulk.moq / 2) ? '<small class="line-bulk">Add ' + (p.bulk.moq - have) + ' more for the bulk price (' + p.bulk.pct + '% off)</small>' : '';
       return '<div class="line">' +
         '<img src="/' + esc(lineImage(p, l.opt)) + '" alt="" style="object-position:' + esc(p.imgPos) + '">' +
         '<div><h4>' + esc(p.name) + '</h4>' + (optText(l.opt) ? '<small class="line-opt">' + esc(optText(l.opt)) + '</small>' : '') +
-          (pr ? '<small class="line-price">' + esc(money(pr[0] * l.qty)) + (l.qty > 1 ? ' (' + esc(money(pr[0])) + ' each)' : '') + '</small>' : '') +
+          (lp ? '<small class="line-price">' + esc(money(lp.unit * l.qty)) + (l.qty > 1 ? ' (' + esc(money(lp.unit)) + ' each)' : '') + (lp.bulk ? ' <s>' + esc(money(lp.retail * l.qty)) + '</s>' : '') + '</small>' : '') + bulkNote +
           (p.inStock ? '' : '<small class="line-oos">Out of stock now</small>') +
           '<span class="line-qty"><button type="button" data-qty-dec="' + key + '" aria-label="One fewer">−</button>' +
           '<span>' + l.qty + '</span>' +
@@ -140,8 +156,8 @@
     var text = 'Hello ' + (STORE.store_name || 'Xomexo') + ',\n\n' + (order && order.ref ? 'Order request ' + order.ref + '\n\n' : '') +
       (order ? 'I would like to order:\n\n' : 'I have a question about:\n\n') +
       lines.map(function (l, i) {
-        var p = byId(l.id), pr = priceOf(p, l.opt);
-        return (i + 1) + '. ' + p.name + (optText(l.opt) ? ' (' + optText(l.opt) + ')' : '') + '  x ' + l.qty + (pr ? '  ' + money(pr[0] * l.qty) : '') + '\n   ' + location.origin + '/product.html?id=' + p.id;
+        var p = byId(l.id), lp = linePrice(lines, l);
+        return (i + 1) + '. ' + p.name + (optText(l.opt) ? ' (' + optText(l.opt) + ')' : '') + '  x ' + l.qty + (lp ? '  ' + money(lp.unit * l.qty) + (lp.bulk ? ' (bulk price)' : '') : '') + '\n   ' + location.origin + '/product.html?id=' + p.id;
       }).join('\n') + '\n';
     if (order && order.address) {
       var a = order.address;
@@ -254,6 +270,7 @@
         '<h3 class="card-name"><a href="' + href + '">' + esc(p.name) + '</a></h3>' +
         '<span class="card-spec">' + esc(p.details[0] ? p.details[0][1] : '') + '</span>' +
         '<span class="card-price">' + (p.prices ? '<span class="from">From</span> ' : '') + priceHTML(p.price, p.compareAt) + '</span>' +
+        (p.bulk ? '<span class="card-bulk">Bulk: ' + p.bulk.pct + '% off from ' + p.bulk.moq + ' pieces</span>' : '') +
         ratingLine(p) +
         '<span class="qc" title="Inspected before dispatch"><svg class="tick-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Quality checked</span>' +
         btn +
@@ -395,7 +412,8 @@
       return null;
     }
 
-    var c = cat(p.cat), qty = 1, chosen = {};
+    var c = cat(p.cat), qty = 1, chosen = {}, bulkMode = false;
+    var maxQty = p.fewLeft || 999;
     document.title = p.name + ' | ' + (STORE.store_name || 'Xomexo');
     $('[data-crumb-cat]').textContent = c.name;
     $('[data-crumb-cat]').href = '/products.html?c=' + c.id;
@@ -429,6 +447,10 @@
             }).join('') + '</div></div>';
         }).join('') +
         stock +
+        (p.bulk ? '<div class="buy-mode" role="radiogroup" aria-label="Retail or bulk">' +
+          '<button type="button" role="radio" aria-checked="true" data-buy-mode="retail"><b>Retail</b><small>Any quantity</small></button>' +
+          '<button type="button" role="radio" aria-checked="false" data-buy-mode="bulk"><b>Bulk</b><small>' + p.bulk.moq + '+ pieces, ' + p.bulk.pct + '% off</small></button></div>' +
+          '<p class="bulk-help" data-bulk-help hidden>Bulk price from ' + p.bulk.moq + ' pieces. Colours and sizes count together, so you can mix them. Need a larger order, your logo or gift wrap? <a class="link" href="/contact-us.html#bulk">Ask for a quote</a>.</p>' : '') +
         '<div class="buy">' +
           '<div class="qty"><button type="button" data-pdp-qty="-1" aria-label="One fewer">−</button><span data-pdp-qty-val>1</span><button type="button" data-pdp-qty="1" aria-label="One more">+</button></div>' +
           '<button class="btn btn--sun" type="button" data-pdp-add' + (p.inStock ? '' : ' disabled') + '>' + (p.inStock ? 'Add to bag' : 'Out of stock') + '</button>' +
@@ -448,8 +470,20 @@
 
     // the price for the size chosen ("From" until a size is picked), and the photos for the colour chosen
     function paintPrice() {
-      var pr = priceOf(p, chosen), el = $('[data-pdp-price]', root);
-      el.innerHTML = pr ? priceHTML(pr[0], pr[1]) : '<span class="from">From</span> ' + priceHTML(p.price, p.compareAt);
+      var pr = priceOf(p, chosen), el = $('[data-pdp-price]', root), bulk = p.bulk && (bulkMode || qty >= p.bulk.moq);
+      if (bulk) {
+        var base = pr || [p.price];
+        el.innerHTML = (pr ? '' : '<span class="from">From</span> ') + '<span class="price"><b>' + esc(money(bulkPrice(base[0], p.bulk.pct))) + '</b> <s>' + esc(money(base[0])) + '</s></span>' +
+          ' <span class="each">each, bulk price' + (pr ? ' &middot; ' + esc(money(bulkPrice(base[0], p.bulk.pct) * qty)) + ' for ' + qty : '') + '</span>';
+      } else el.innerHTML = pr ? priceHTML(pr[0], pr[1]) : '<span class="from">From</span> ' + priceHTML(p.price, p.compareAt);
+    }
+    function setMode(bulk) {
+      bulkMode = !!bulk;
+      $$('[data-buy-mode]', root).forEach(function (b) { b.setAttribute('aria-checked', String((b.getAttribute('data-buy-mode') === 'bulk') === bulkMode)); });
+      var help = $('[data-bulk-help]', root); if (help) help.hidden = !bulkMode;
+      qty = bulkMode ? Math.max(qty, Math.min(p.bulk.moq, maxQty)) : (qty >= (p.bulk ? p.bulk.moq : Infinity) ? 1 : qty);
+      $('[data-pdp-qty-val]', root).textContent = qty;
+      paintPrice();
     }
     function paintPhotos() {
       var c = chosen.Colour, list = p.images.map(function (src, i) { return { src: src, colour: (p.imageColours || [])[i] || '' }; });
@@ -468,7 +502,12 @@
 
     root.addEventListener('click', function (e) {
       var t;
-      if ((t = e.target.closest('[data-pdp-qty]'))) { qty = Math.max(1, Math.min(p.fewLeft || 99, qty + Number(t.getAttribute('data-pdp-qty')))); $('[data-pdp-qty-val]').textContent = qty; return; }
+      if ((t = e.target.closest('[data-buy-mode]'))) { setMode(t.getAttribute('data-buy-mode') === 'bulk'); return; }
+      if ((t = e.target.closest('[data-pdp-qty]'))) {
+        var step = Number(t.getAttribute('data-pdp-qty')), min = bulkMode ? p.bulk.moq : 1;
+        qty = Math.max(Math.min(min, maxQty), Math.min(maxQty, qty + step));
+        $('[data-pdp-qty-val]').textContent = qty;
+        paintPrice(); return; }
       if ((t = e.target.closest('[data-thumb]'))) {
         $('[data-main-img]', root).src = '/' + t.getAttribute('data-thumb');
         $$('[data-thumb]', root).forEach(function (b) { b.setAttribute('aria-current', b === t); });

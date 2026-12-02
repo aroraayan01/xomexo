@@ -155,7 +155,7 @@
       return '<div class="order-item">' +
         (i.img ? '<img src="/' + esc(i.img) + '" alt="" style="object-position:' + esc(i.imgPos) + '">' : '<span class="order-noimg"></span>') +
         '<div>' + (i.id ? '<a href="/product.html?id=' + esc(i.id) + '">' + esc(i.name) + '</a>' : '<span>' + esc(i.name) + '</span>') +
-        '<small>' + (i.option ? esc(i.option) + ' &middot; ' : '') + 'Qty ' + i.qty + (i.price != null ? ' &middot; ' + esc(money(i.price * i.qty, o.currency)) : '') + '</small>' +
+        '<small>' + (i.option ? esc(i.option) + ' &middot; ' : '') + 'Qty ' + i.qty + (i.price != null ? ' &middot; ' + esc(money(i.price * i.qty, o.currency)) + (i.bulk ? ' (bulk price)' : '') : '') + '</small>' +
         (i.reviewable ? '<button class="link-btn" type="button" data-review="' + esc(i.id) + '" data-review-name="' + esc(i.name) + '">Write a review</button>' : '') +
         '</div></div>';
     }).join('');

@@ -29,7 +29,7 @@ foreach (q('SELECT product_id, variant, price, compare_at FROM product_prices WH
 }
 
 $cats = q('SELECT id, name, tint FROM categories ORDER BY sort, name')->fetchAll();
-$rows = q("SELECT p.id, p.slug, p.cat, p.name, p.tag, p.img, p.img_colour, p.img_pos, p.blurb, p.description, p.highlights, p.details, p.options, p.origin,
+$rows = q("SELECT p.id, p.slug, p.cat, p.name, p.tag, p.img, p.img_colour, p.img_pos, p.bulk_moq, p.bulk_pct, p.blurb, p.description, p.highlights, p.details, p.options, p.origin,
                   p.in_stock, p.stock_qty, p.created_at, s.business_name, s.city seller_city, s.state seller_state,
                   (SELECT ROUND(AVG(rating), 1) FROM reviews r WHERE r.product_id = p.id AND r.status = 'approved') rating,
                   (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id AND r.status = 'approved') reviews
@@ -67,6 +67,7 @@ foreach ($rows as $r) {
         'options' => $options,
         'price' => $from[0], 'compareAt' => $from[1],
         'prices' => isset($pr['']) ? null : $pr,  // {Queen: [price, compareAt], ...} when the size changes the price
+        'bulk' => bulk_terms($r),               // {moq, pct}: the bulk price from moq pieces, or null
         'origin' => $r['origin'],
         'inStock' => $inStock,
         'fewLeft' => $inStock && $qty !== null && $qty <= 5 ? $qty : null,   // real count, only when it is low

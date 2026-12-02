@@ -40,7 +40,7 @@ function customer_addresses(int $cid, ?string $cc = null): array
 // Everything My Orders shows for one order.
 function order_out(array $o, bool $full = true): array
 {
-    $items = q('SELECT i.name, i.qty, i.option_text, i.unit_price, i.product_id, p.slug, p.img, p.img_pos FROM order_items i LEFT JOIN products p ON p.id = i.product_id WHERE i.order_id = ?', [$o['id']])->fetchAll();
+    $items = q('SELECT i.name, i.qty, i.option_text, i.unit_price, i.bulk, i.product_id, p.slug, p.img, p.img_pos FROM order_items i LEFT JOIN products p ON p.id = i.product_id WHERE i.order_id = ?', [$o['id']])->fetchAll();
     $events = q('SELECT status, note, created_at FROM order_events WHERE order_id = ? ORDER BY id', [$o['id']])->fetchAll();
     $req = q1('SELECT type, status, admin_note FROM order_requests WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$o['id']]);
     $cc = $o['country'] ?? 'in';
@@ -61,7 +61,7 @@ function order_out(array $o, bool $full = true): array
     ];
     if ($full) {
         $out['address'] = ['name' => $o['name'], 'line' => $o['line'], 'landmark' => $o['landmark'], 'city' => $o['city'], 'state' => $o['state'], 'pincode' => $o['pincode'], 'phone' => $o['phone']];
-        $out['items'] = array_map(fn($i) => ['name' => $i['name'], 'qty' => (int) $i['qty'], 'option' => $i['option_text'], 'price' => $i['unit_price'] !== null ? (int) $i['unit_price'] : null,
+        $out['items'] = array_map(fn($i) => ['name' => $i['name'], 'qty' => (int) $i['qty'], 'option' => $i['option_text'], 'price' => $i['unit_price'] !== null ? (int) $i['unit_price'] : null, 'bulk' => (bool) $i['bulk'],
             'id' => $i['slug'], 'img' => $i['img'], 'imgPos' => $i['img_pos'],
             'reviewable' => $o['status'] === 'delivered' && $i['product_id'] && !empty($o['customer_id']) &&
                 !qv('SELECT 1 FROM reviews WHERE product_id = ? AND customer_id = ?', [$i['product_id'], $o['customer_id']])], $items);

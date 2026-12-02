@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const V = 'p9';   // asset cache version: bump when CSS or JS changes
+const V = 'p11';   // asset cache version: bump when CSS or JS changes
 const YEAR = new Date().getFullYear();
 const UPDATED = '2 December 2026';
 // Each store's public address. AU_ON_BARE_DOMAIN = true would make xomexo.com
@@ -20,7 +20,7 @@ const hostFor = (cc) => (cc === 'au' && AU_ON_BARE_DOMAIN ? 'https://xomexo.com/
 // ------------------------------------------------------------ country copy
 const C = {
   au: {
-    lang: 'en-AU', flavour: 'neutral', area: 'AU', name: 'Australia', cur: 'AUD',
+    lang: 'en-AU', flavour: 'australia', area: 'AU', name: 'Australia', cur: 'AUD',
     tagline: 'Leather, bedding and towels',
     announce: 'Every piece checked by hand',
     announceTail: 'Australia-wide delivery',
@@ -76,7 +76,7 @@ const C = {
     returnsExtra: '',
   },
   us: {
-    lang: 'en-US', flavour: 'neutral', area: 'US', name: 'United States', cur: 'USD',
+    lang: 'en-US', flavour: 'america', area: 'US', name: 'United States', cur: 'USD',
     tagline: 'Leather, bedding and towels',
     announce: 'Every piece checked by hand',
     announceTail: 'Shipping across the US',
@@ -316,8 +316,8 @@ const PAGES = {
     </a>
   </section>
 
-${only(cc, 'in', `  <div class="buti" aria-hidden="true"></div>
-`)}  <section class="signup-band">
+  <div class="buti" aria-hidden="true"></div>
+  <section class="signup-band">
     <h2>Get on the list</h2>
     <p>New arrivals and restocks, once a week at most.</p>
     <form data-mail-subject="Please add me to the Xomexo list">

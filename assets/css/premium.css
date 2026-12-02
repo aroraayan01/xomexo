@@ -322,12 +322,19 @@ html[data-season] #festive { border-top: 0; }
 .pdp-highlights li { margin: .15rem 0; }
 .footer-bottom [data-stores] a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
-/* ---------- the neutral version (Australia, US) ----------
-   Same house style without the Indian touches: black instead of madder as
-   the accent, and no block-print border. Festival colours still apply. */
-html[data-flavour="neutral"] { --madder: var(--ink); }
-html[data-flavour="neutral"] .footer::before { display: none; }
-html[data-flavour="neutral"] .footer { padding-top: clamp(36px, 5vw, 56px); }
+/* ---------- each country's own touches ----------
+   One house style, three accents. India (above): madder red and a block-print
+   buti. Australia: eucalyptus green and a gum-leaf sprig, after the bush and
+   Australian linen and homewares shops. The US: heritage navy and a patchwork
+   quilt's sawtooth border, after American quilting and Americana homewares.
+   The accent colours the notice bar, the border, the bag count and the saved
+   heart; festival colours still take over during a festival or holiday. */
+html[data-flavour="australia"] { --madder: #3d5a4a; }
+html[data-flavour="australia"] .buti, html[data-flavour="australia"] .footer::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2736%27%20height%3D%2718%27%20viewBox%3D%270%200%2036%2018%27%3E%3Cg%20fill%3D%27%23000%27%3E%3Crect%20x%3D%270%27%20y%3D%278.6%27%20width%3D%2736%27%20height%3D%27.8%27%2F%3E%3Cpath%20d%3D%27M4%209c2.4-4.4%207.4-6.2%2011.6-5.2-2%203.8-7%206-11.6%205.2z%27%2F%3E%3Cpath%20d%3D%27M20%209c2.4%204.4%207.4%206.2%2011.6%205.2-2-3.8-7-6-11.6-5.2z%27%2F%3E%3Ccircle%20cx%3D%2718%27%20cy%3D%279%27%20r%3D%271.1%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") repeat-x center / 52px 26px; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2736%27%20height%3D%2718%27%20viewBox%3D%270%200%2036%2018%27%3E%3Cg%20fill%3D%27%23000%27%3E%3Crect%20x%3D%270%27%20y%3D%278.6%27%20width%3D%2736%27%20height%3D%27.8%27%2F%3E%3Cpath%20d%3D%27M4%209c2.4-4.4%207.4-6.2%2011.6-5.2-2%203.8-7%206-11.6%205.2z%27%2F%3E%3Cpath%20d%3D%27M20%209c2.4%204.4%207.4%206.2%2011.6%205.2-2-3.8-7-6-11.6-5.2z%27%2F%3E%3Ccircle%20cx%3D%2718%27%20cy%3D%279%27%20r%3D%271.1%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") repeat-x center / 52px 26px; opacity: .7; }
+html[data-flavour="america"] { --madder: #1f2c4b; }
+html[data-flavour="america"] .buti, html[data-flavour="america"] .footer::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2736%27%20height%3D%2718%27%20viewBox%3D%270%200%2036%2018%27%3E%3Cg%20fill%3D%27%23000%27%3E%3Crect%20x%3D%270%27%20y%3D%271%27%20width%3D%2736%27%20height%3D%271%27%2F%3E%3Crect%20x%3D%270%27%20y%3D%2716%27%20width%3D%2736%27%20height%3D%271%27%2F%3E%3Cpath%20d%3D%27M1%2014L6%204.5L11%2014z%20M13%2014L18%204.5L23%2014z%20M25%2014L30%204.5L35%2014z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") repeat-x center / 40px 20px; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2736%27%20height%3D%2718%27%20viewBox%3D%270%200%2036%2018%27%3E%3Cg%20fill%3D%27%23000%27%3E%3Crect%20x%3D%270%27%20y%3D%271%27%20width%3D%2736%27%20height%3D%271%27%2F%3E%3Crect%20x%3D%270%27%20y%3D%2716%27%20width%3D%2736%27%20height%3D%271%27%2F%3E%3Cpath%20d%3D%27M1%2014L6%204.5L11%2014z%20M13%2014L18%204.5L23%2014z%20M25%2014L30%204.5L35%2014z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") repeat-x center / 40px 20px; height: 20px; opacity: .75; }
 
 /* ---------- store chooser (country and currency) ---------- */
 .ctry-btn { border: 0; background: none; padding: 0; font: inherit; font-size: .74rem; letter-spacing: .08em; color: var(--ink); cursor: pointer; white-space: nowrap; }
@@ -350,3 +357,16 @@ html[data-flavour="neutral"] .footer { padding-top: clamp(36px, 5vw, 56px); }
 @media (max-width: 760px) { .hleft .ctry-btn { display: none; } }
 .ctry-act { text-align: right; }
 .ctry-list--after { margin-top: 1.1rem; }
+
+/* ---------- bulk buying ---------- */
+.card-bulk { display: block; font-size: .74rem; color: var(--muted); margin: 0 0 .2rem; }
+.buy-mode { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .4rem 0 .8rem; }
+.buy-mode button { display: grid; gap: .1rem; text-align: left; padding: .65rem .8rem; border: 1px solid var(--line); background: #fff; cursor: pointer; font: inherit; color: var(--ink); }
+.buy-mode button b { font-weight: 500; font-size: .86rem; }
+.buy-mode button small { font-size: .74rem; color: var(--muted); }
+.buy-mode button[aria-checked="true"] { border: 1px solid var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.bulk-help { margin: -.3rem 0 .9rem; font-size: .8rem; color: var(--muted); line-height: 1.55; }
+.pdp-price .each { font-size: .8rem; color: var(--muted); }
+.line-bulk { display: block; font-size: .74rem; color: var(--muted); margin: -.2rem 0 .35rem; }
+.line-bulk.is-on { color: var(--ink); font-weight: 500; }
+.line-price s { color: var(--muted); }

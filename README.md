@@ -109,6 +109,32 @@ customer's email app instead, so it is never lost.
 
 Seller prices (what a seller charges Xomexo) stay whole rupees and private.
 
+### Bulk buying
+
+Every product has a bulk price: from its MOQ (minimum order quantity) every
+piece is the retail price less a discount. Colours and sizes of the same
+product count together, so 12 white and 8 stone towels make 20. The store's
+terms are under Store settings, Bulk orders (starting at 20 pieces, 15% off;
+0% turns bulk off); each product can set its own under Prices, Bulk price.
+The product page has a Retail / Bulk choice, the bag switches lines to the
+bulk price as soon as a product reaches its MOQ (and says how many more are
+needed when it is close), and the order is charged the same way
+(`bulk_price()` in bootstrap.php and `bulkPrice()` in main.js round the
+same: cents, or whole rupees). Bulk lines are marked in the order, the admin
+email ("New BULK order") and My Orders. Larger or custom orders still go
+through the gifting form on the contact page.
+
+### Each country's look
+
+One house style with each country's own accent and border, after its
+culture (`html[data-flavour]` in `assets/css/premium.css`):
+
+- **India:** madder red, a block-print buti border, the pincode chip and WhatsApp.
+- **Australia:** eucalyptus green and a gum-leaf sprig border.
+- **United States:** heritage navy and a patchwork quilt's sawtooth border.
+
+Festival and holiday colours take over the accent while one is on.
+
 ## Back end: Seller Hub and Admin
 
 | Where | What |

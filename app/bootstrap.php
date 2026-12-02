@@ -66,7 +66,7 @@ function db(): PDO
 
 // Bump SCHEMA_VERSION when schema.sql gains tables; put column changes to
 // existing tables in $migrations under the version that introduces them.
-const SCHEMA_VERSION = 6;   // 3: festivals, 4: festival sales, 5: countries and prices, 6: India and US open
+const SCHEMA_VERSION = 7;   // 3: festivals, 4: festival sales, 5: countries and prices, 6: India and US open, 7: bulk prices
 function migrate(PDO $pdo): void
 {
     $v = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
@@ -87,6 +87,7 @@ function migrate(PDO $pdo): void
               'DELETE FROM festivals'],   // reseeded with a calendar per country
         // every country store opens (the owner's call, 2026-12-02); INR and USD prices are added below
         6 => ["UPDATE settings SET value = 'au,in,us' WHERE key = 'countries_active'"],
+        7 => ['ALTER TABLE products ADD COLUMN bulk_moq INTEGER', 'ALTER TABLE products ADD COLUMN bulk_pct INTEGER', 'ALTER TABLE order_items ADD COLUMN bulk INTEGER NOT NULL DEFAULT 0'],
     ];
     $pdo->exec((string) file_get_contents(__DIR__ . '/schema.sql'));
     for ($n = $v + 1; $n <= SCHEMA_VERSION; $n++) foreach ($migrations[$n] ?? [] as $sql) {
@@ -210,6 +211,26 @@ function current_sale_label(?string $cc = null): string
     return $h;
 }
 
+/* ------------------------------------------------------------------- bulk */
+
+// Bulk buying: a product bought in at least its MOQ (all its colours and sizes
+// together) is charged its bulk price, the retail price less its discount.
+// Each product can set its own MOQ and discount; otherwise the store's apply.
+// Returns ['moq' => int, 'pct' => int] or null when the product has no bulk price.
+function bulk_terms(array $product): ?array
+{
+    $moq = $product['bulk_moq'] !== null && $product['bulk_moq'] !== '' ? (int) $product['bulk_moq'] : (int) setting('bulk_moq');
+    $pct = $product['bulk_pct'] !== null && $product['bulk_pct'] !== '' ? (int) $product['bulk_pct'] : (int) setting('bulk_pct');
+    return $moq >= 2 && $pct > 0 && $pct < 100 ? ['moq' => $moq, 'pct' => $pct] : null;
+}
+// The bulk price of one unit, in minor units; rupees round to the whole rupee.
+// main.js does the same sum (bulkPrice), so the bag and the order agree.
+function bulk_price(int $price, int $pct, string $currency): int
+{
+    $v = $price * (100 - $pct) / 100;
+    return (int) ($currency === 'INR' ? round($v / 100) * 100 : round($v));
+}
+
 /* ---------------------------------------------------------------- settings */
 
 // Store details the admin edits under Settings. Defaults until they are saved.
@@ -230,6 +251,8 @@ const SETTING_DEFAULTS = [
     'blocked_pincodes'  => '',            // comma separated; a prefix like "744" blocks 744xxx
     'spin_enabled'      => '1',
     'countries_active'  => 'au,in,us',    // comma separated country codes (Admin > Countries)
+    'bulk_moq'          => '20',          // bulk price from this many of one product (colours and sizes together)
+    'bulk_pct'          => '15',          // bulk discount in %; 0 turns bulk prices off
 ];
 function setting(string $key): string
 {

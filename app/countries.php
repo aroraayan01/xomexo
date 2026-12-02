@@ -1,15 +1,15 @@
 <?php
 /* Countries Xomexo can sell in. Each runs on its own subdomain
    (au.xomexo.com, in.xomexo.com, us.xomexo.com) with its own currency,
-   address format, payment methods, festival calendar and "flavour" (India
-   keeps its Indian touches; others get the neutral version).
+   address format, payment methods, festival calendar and look (each
+   country's own accent and border, after its culture).
    Which countries are switched on is a setting (Admin > Countries); a
    country only makes sense once its prices are set. Money is stored in
    minor units (cents, paise). */
 
 const COUNTRIES = [
     'au' => [
-        'name' => 'Australia', 'currency' => 'AUD', 'symbol' => 'A$', 'locale' => 'en-AU', 'flavour' => 'neutral', 'tz' => 'Australia/Sydney',
+        'name' => 'Australia', 'currency' => 'AUD', 'symbol' => 'A$', 'locale' => 'en-AU', 'flavour' => 'australia', 'tz' => 'Australia/Sydney',
         'phone' => ['label' => 'Mobile number', 'pattern' => '0?4\d{8}', 'hint' => 'An Australian mobile, e.g. 0412 345 678', 'maxlength' => 10, 'dial' => '+61'],
         'postal' => ['label' => 'Postcode', 'pattern' => '\d{4}', 'hint' => 'A 4-digit postcode', 'maxlength' => 4, 'chip' => 'Deliver to'],
         'city_label' => 'Suburb', 'state_label' => 'State', 'landmark_label' => 'Unit, building or company (optional)', 'tax_label' => 'ABN',
@@ -34,7 +34,7 @@ const COUNTRIES = [
         'tagline' => 'Made for Indian homes',
     ],
     'us' => [
-        'name' => 'United States', 'currency' => 'USD', 'symbol' => 'US$', 'locale' => 'en-US', 'flavour' => 'neutral', 'tz' => 'America/New_York',
+        'name' => 'United States', 'currency' => 'USD', 'symbol' => 'US$', 'locale' => 'en-US', 'flavour' => 'america', 'tz' => 'America/New_York',
         'phone' => ['label' => 'Phone number', 'pattern' => '[2-9]\d{9}', 'hint' => 'A 10-digit US phone number', 'maxlength' => 10, 'dial' => '+1'],
         'postal' => ['label' => 'ZIP code', 'pattern' => '\d{5}', 'hint' => 'A 5-digit ZIP code', 'maxlength' => 5, 'chip' => 'Ship to'],
         'city_label' => 'City', 'state_label' => 'State', 'landmark_label' => 'Apartment, suite or company (optional)', 'tax_label' => 'EIN',
