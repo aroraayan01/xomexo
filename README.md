@@ -24,7 +24,7 @@ Each country is its own store on its own subdomain, in its own currency:
   (setting `countries_active`). A closed store sends visitors to an open one;
   signed-in admins can still look around it. Open a store only after its
   prices are set.
-- `xomexo.com` and `www` redirect (302) to au.xomexo.com.
+- **For now** `xomexo.com` itself serves the Australian store (`AU_ON_BARE_DOMAIN` in `bin/build-pages.js`, redirect commented out in `.htaccess`). Once au.xomexo.com exists, flip both and rebuild so xomexo.com redirects (302) there.
 - **Country config** is `app/countries.php`: currency, phone and postcode
   formats, states, payment methods (Australia: card link, PayID; India: COD,
   UPI, card or net banking; US: card link), tax note.

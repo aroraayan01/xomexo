@@ -12,6 +12,11 @@ const ROOT = path.join(__dirname, '..');
 const V = 'p6';   // asset cache version: bump when CSS or JS changes
 const YEAR = new Date().getFullYear();
 const UPDATED = '2 December 2026';
+// Each store's public address. Australia is served on xomexo.com itself until
+// au.xomexo.com exists; then set AU_ON_BARE_DOMAIN to false (and turn the
+// redirect in .htaccess back on).
+const AU_ON_BARE_DOMAIN = true;
+const hostFor = (cc) => (cc === 'au' && AU_ON_BARE_DOMAIN ? 'https://xomexo.com/' : 'https://' + cc + '.xomexo.com/');
 
 // ------------------------------------------------------------ country copy
 const C = {
@@ -106,7 +111,7 @@ const only = (cc, codes, html) => (codes.split(' ').includes(cc) ? html : '');
 
 // ------------------------------------------------------------------ chrome
 function head(cc, { title, desc, canonical, noindex, home }) {
-  const L = C[cc], host = `https://${cc}.xomexo.com/`;
+  const L = C[cc], host = hostFor(cc);
   return `<!DOCTYPE html>
 <html lang="${L.lang}" data-country="${cc}" data-flavour="${L.flavour}">
 <head>
@@ -630,7 +635,7 @@ for (const cc of ORDER) {
     n++;
   }
   // each store's own sitemap and robots.txt (served per subdomain like the pages)
-  const host = 'https://' + cc + '.xomexo.com/';
+  const host = hostFor(cc);
   const urls = [['', 'weekly', '1.0'], ['products.html', 'weekly', '0.9'], ['about-us.html', 'yearly', '0.5'], ['contact-us.html', 'yearly', '0.6'],
     ['returns.html', 'yearly', '0.3'], ['shipping.html', 'yearly', '0.3'], ['privacy.html', 'yearly', '0.3'], ['terms.html', 'yearly', '0.3']];
   fs.writeFileSync(path.join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

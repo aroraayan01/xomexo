@@ -4,4 +4,4 @@ Disallow: /admin/
 Disallow: /seller/
 Disallow: /api/
 
-Sitemap: https://au.xomexo.com/sitemap.xml
+Sitemap: https://xomexo.com/sitemap.xml
