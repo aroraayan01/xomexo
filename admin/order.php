@@ -68,7 +68,7 @@ portal_head('admin', 'Order ' . $o['ref'], 'orders', $u);
       <table class="p-table p-table--plain"><thead><tr><th></th><th>Product</th><th>Seller</th><th>Seller price</th><th>Qty</th><th>Price</th></tr></thead><tbody>
       <?php foreach ($items as $i): ?>
         <tr><td><?php if ($i['img']) echo '<img class="p-thumb" src="/' . h($i['img']) . '" alt="" style="object-position:' . h($i['img_pos']) . '">'; ?></td>
-          <td><?= $i['slug'] ? '<a class="p-link" href="/product.html?id=' . h($i['slug']) . '" target="_blank" rel="noopener">' . h($i['name']) . '</a>' : h($i['name']) ?>
+          <td><?= $i['slug'] ? '<a class="p-link" href="/product/' . h($i['slug']) . '" target="_blank" rel="noopener">' . h($i['name']) . '</a>' : h($i['name']) ?>
             <?= $i['option_text'] ? '<br><small>' . h($i['option_text']) . '</small>' : '' ?><?= $i['bulk'] ? ' <span class="badge badge--quoted">Bulk price</span>' : '' ?><?= $i['stock_qty'] !== null ? '<br><small>' . (int) $i['stock_qty'] . ' in stock</small>' : '' ?></td>
           <td><?= h($i['business_name'] ?? 'Xomexo') ?></td><td><?= rupees($i['seller_price'] === null ? null : (int) $i['seller_price']) ?></td><td><b><?= (int) $i['qty'] ?></b></td><td><?= $i['unit_price'] !== null ? h(money((int) $i['unit_price'] * (int) $i['qty'], $cur)) . ((int) $i['qty'] > 1 ? '<br><small>' . h(money((int) $i['unit_price'], $cur)) . ' each</small>' : '') : '' ?></td></tr>
       <?php endforeach; ?>

@@ -33,6 +33,13 @@ ErrorDocument 404 /404.html
   # the back end lives in app/ and bin/; neither is reachable from the web
   RewriteRule ^(app|bin)(/|$) - [F,L]
 
+  # one address per page for search engines: always https (the certificate
+  # checks under /.well-known stay reachable over http)
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
   # One store per country, each on its own subdomain: au.xomexo.com (pages at
   # the root), in.xomexo.com and us.xomexo.com (pages in c/in/ and c/us/,
   # built by bin/build-pages.js). The API, admin and assets are shared.
@@ -41,14 +48,23 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP_HOST} ^(www\.)?xomexo\.com$ [NC]
   RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteRule ^(.*)$ https://au.xomexo.com/$1 [R=302,L]
+  # Pages built on the server for search engines, in every store: product
+  # pages, the shop and its categories, the sitemap and robots.txt (product.php,
+  # shop.php, sitemap.php, robots.php). Old product.html?id= and
+  # products.html?c= links are moved permanently by those scripts.
+  RewriteRule ^product/([a-z0-9-]+)/?$ product.php?slug=$1 [L,QSA]
+  RewriteRule ^product\.html$ product.php [L,QSA]
+  RewriteRule ^category/([a-z0-9-]+)/?$ shop.php?c=$1 [L,QSA]
+  RewriteRule ^products(\.html)?$ shop.php [L,QSA]
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  RewriteRule ^robots\.txt$ robots.php [L]
+
   # India and the US: c/page.php serves the page if the store is open
   # (Admin > Countries), or its "Coming soon" page if not.
   RewriteCond %{HTTP_HOST} ^(in|us)\.
   RewriteRule ^(index\.html)?$ c/page.php?xo_page=index.html [L,QSA]
   RewriteCond %{HTTP_HOST} ^(in|us)\.
   RewriteRule ^([a-z0-9-]+\.html)$ c/page.php?xo_page=$1 [L,QSA]
-  RewriteCond %{HTTP_HOST} ^(in|us)\.
-  RewriteRule ^(sitemap\.xml|robots\.txt)$ c/%1/$1 [L]
 
   # URLs from the two sites that lived on this domain before (the handicrafts
   # shop, then Xavier Manteau). Browsers cache 301s permanently, and Xavier

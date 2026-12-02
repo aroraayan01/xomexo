@@ -89,7 +89,8 @@ function migrate(PDO $pdo): void
         6 => ["UPDATE settings SET value = 'au,in,us' WHERE key = 'countries_active'"],
         7 => ['ALTER TABLE products ADD COLUMN bulk_moq INTEGER', 'ALTER TABLE products ADD COLUMN bulk_pct INTEGER', 'ALTER TABLE order_items ADD COLUMN bulk INTEGER NOT NULL DEFAULT 0'],
         // Australia is the main store and the only one open (the owner's call, 2026-12-02); its calendar is reseeded with its own photos and four seasons
-        8 => ["UPDATE settings SET value = 'au' WHERE key = 'countries_active'", "DELETE FROM festivals WHERE country = 'au'"],
+        8 => ["UPDATE settings SET value = 'au' WHERE key = 'countries_active'", "DELETE FROM festivals WHERE country = 'au'",
+              "UPDATE products SET description = REPLACE(description, 'Our most popular towel. ', '') WHERE slug = 'everyday-bath-towel'"],   // a claim a new store cannot make
     ];
     $pdo->exec((string) file_get_contents(__DIR__ . '/schema.sql'));
     for ($n = $v + 1; $n <= SCHEMA_VERSION; $n++) foreach ($migrations[$n] ?? [] as $sql) {

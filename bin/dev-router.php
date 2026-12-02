@@ -11,6 +11,19 @@ $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
 if (preg_match('#^/(app|bin)(/|$)#', $path) || preg_match('#\.(sqlite|sql|md|json)$#', $path)) { http_response_code(403); exit('Forbidden'); }
 if (preg_match('#^/uploads/.*\.php#i', $path)) { http_response_code(403); exit('Forbidden'); }
 
+// the server-built pages, as .htaccess routes them
+$routes = ['#^/product/([a-z0-9-]+)/?$#' => ['product.php', 'slug'], '#^/product\.html$#' => ['product.php', null],
+           '#^/category/([a-z0-9-]+)/?$#' => ['shop.php', 'c'], '#^/products(\.html)?$#' => ['shop.php', null],
+           '#^/sitemap\.xml$#' => ['sitemap.php', null], '#^/robots\.txt$#' => ['robots.php', null]];
+foreach ($routes as $re => [$script, $param]) {
+    if (preg_match($re, $path, $m)) {
+        if ($param) $_GET[$param] = $m[1];
+        chdir($root);
+        require $root . '/' . $script;
+        return true;
+    }
+}
+
 $file = $root . $path;
 $mapped = false;
 if (is_dir($file)) {

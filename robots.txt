@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /seller/
-Disallow: /api/
-
-Sitemap: https://au.xomexo.com/sitemap.xml

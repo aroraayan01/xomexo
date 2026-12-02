@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const V = 'p13';   // asset cache version: bump when CSS or JS changes
+const V = 'p14';   // asset cache version: bump when CSS or JS changes
 const YEAR = new Date().getFullYear();
 const UPDATED = '2 December 2026';
 // MULTI_STORE: true once more than one store is open: puts back the early redirect
@@ -24,7 +24,7 @@ const hostFor = (cc) => (cc === 'au' && AU_ON_BARE_DOMAIN ? 'https://xomexo.com/
 // ------------------------------------------------------------ country copy
 const C = {
   au: {
-    lang: 'en-AU', flavour: 'australia', area: 'AU', name: 'Australia', cur: 'AUD',
+    lang: 'en-AU', ogLocale: 'en_AU', flavour: 'australia', area: 'AU', name: 'Australia', cur: 'AUD',
     tagline: 'Leather, bedding and towels',
     announce: 'Every piece checked by hand',
     announceTail: 'Australia-wide delivery',
@@ -52,7 +52,7 @@ const C = {
     returnsExtra: 'Change of mind: unused items in their original packing can be returned within the same window; we refund the item price once it is back with us, and the return postage is yours.',
   },
   in: {
-    lang: 'en-IN', flavour: 'india', area: 'IN', name: 'India', cur: 'INR',
+    lang: 'en-IN', ogLocale: 'en_IN', flavour: 'india', area: 'IN', name: 'India', cur: 'INR',
     tagline: 'Made for Indian homes',
     announce: 'Every piece checked by hand',
     announceTail: 'Cash on delivery across India',
@@ -80,7 +80,7 @@ const C = {
     returnsExtra: '',
   },
   us: {
-    lang: 'en-US', flavour: 'america', area: 'US', name: 'United States', cur: 'USD',
+    lang: 'en-US', ogLocale: 'en_US', flavour: 'america', area: 'US', name: 'United States', cur: 'USD',
     tagline: 'Leather, bedding and towels',
     announce: 'Every piece checked by hand',
     announceTail: 'Shipping across the US',
@@ -114,6 +114,7 @@ const only = (cc, codes, html) => (codes.split(' ').includes(cc) ? html : '');
 
 // ------------------------------------------------------------------ chrome
 function head(cc, { title, desc, canonical, noindex, home }) {
+  canonical = canonical || '';
   const L = C[cc], host = hostFor(cc);
   return `<!DOCTYPE html>
 <html lang="${L.lang}" data-country="${cc}" data-flavour="${L.flavour}">
@@ -123,12 +124,15 @@ function head(cc, { title, desc, canonical, noindex, home }) {
 <title>${title}</title>
 <meta name="description" content="${desc}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${host}${canonical}">`}
-${home ? `<meta property="og:title" content="Xomexo | ${L.tagline}">
-<meta property="og:description" content="${L.ogDesc}">
+<meta property="og:site_name" content="Xomexo">
+<meta property="og:locale" content="${L.ogLocale}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${home ? L.ogDesc : desc}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="${host}">
+<meta property="og:url" content="${host}${canonical || ''}">
 <meta property="og:image" content="${host}${L.heroImg}">
-` : ''}<meta name="theme-color" content="#ffffff">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/img/favicon.svg?v=${V}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,7 +183,7 @@ ${only(cc, 'in', `      <button class="pin-chip" type="button" data-pin-chip ari
     </div>
   </div>
   <nav class="catnav" aria-label="Categories"><div class="wrap catnav-row">
-${CATS.map(([id, n]) => `    <a href="products.html?c=${id}">${n}</a>`).join('\n')}
+${CATS.map(([id, n]) => `    <a href="/category/${id}">${n}</a>`).join('\n')}
     <a href="contact-us.html#bulk">${L.gifting}</a>
   </div></nav>
 </header>
@@ -201,7 +205,7 @@ function footer(cc) {
         <h4>Shop</h4>
         <ul>
           <li><a href="products.html?sort=new">New in</a></li>
-${CATS.map(([id, n]) => `          <li><a href="products.html?c=${id}">${n}</a></li>`).join('\n')}
+${CATS.map(([id, n]) => `          <li><a href="/category/${id}">${n}</a></li>`).join('\n')}
           <li><a href="contact-us.html#bulk">${cc === 'in' ? 'Gifting &amp; bulk orders' : 'Gifting and corporate orders'}</a></li>
         </ul>
       </div>
@@ -273,15 +277,15 @@ const pageHead = (name, h1, lede) => `  <section class="page-head">
 
 const PAGES = {
   'index.html': (cc, L) => ({
-    title: `Xomexo | ${L.tagline}`, desc: L.metaDesc, canonical: '', home: true,
+    title: `Leather Goods, Duvet Covers &amp; Towels | Xomexo ${L.name}`, desc: L.metaDesc, canonical: '', home: true,
     main: `
 <main class="home">
 
   <section class="hero" data-season-hero>
-    <img src="${L.heroImg}" alt="${L.heroAlt}" data-season-img>
+    <img src="${L.heroImg}" alt="${L.heroAlt}" data-season-img fetchpriority="high">
     <div class="hero-copy">
       <h1 data-season-headline>${L.heroHead}</h1>
-      <p class="hero-links" data-season-links><a href="products.html?c=duvet-covers">Shop duvet covers</a><a href="products.html?c=leather">Shop leather</a></p>
+      <p class="hero-links" data-season-links><a href="/category/duvet-covers">Shop duvet covers</a><a href="/category/leather">Shop leather</a></p>
     </div>
   </section>
 
@@ -310,11 +314,11 @@ const PAGES = {
   </section>
 
   <section class="wrap duo">
-    <a class="duo-tile" href="products.html?c=leather">
+    <a class="duo-tile" href="/category/leather">
       <img src="assets/img/cat/leather-weekender-2.jpg" alt="A tan leather weekender bag on a stone doorstep" loading="lazy">
       <span>Leather for travel</span>
     </a>
-    <a class="duo-tile" href="products.html?c=towels">
+    <a class="duo-tile" href="/category/towels">
       <img src="assets/img/cat/pool-stripe-beach-towel-1.jpg" alt="A blue and white striped towel on a sun lounger by a pool" loading="lazy">
       <span>${cc === 'in' ? 'Bath and pool towels' : 'Beach and pool towels'}</span>
     </a>
@@ -666,18 +670,13 @@ for (const cc of ORDER) {
     const p = make(cc, C[cc]);
     let out = head(cc, p) + header(cc) + '\n' + p.main.trim() + '\n' + footer(cc);
     out = out.replace(/\n{3,}/g, '\n\n');
-    // the 404 is served for any missing path, including nested ones, so its links must be root-absolute
-    if (p.noindex && file === '404.html') out = out.replace(/(href|src|action)="(?!https?:|mailto:|#|\/)/g, '$1="/');
+    // root-absolute links everywhere: the 404 is served for nested paths, and the shop and
+    // product pages are served from /category/<id> and /product/<slug>
+    out = out.replace(/(href|src|action)="(?!https?:|mailto:|#|\/|data:)/g, '$1="/');
     fs.writeFileSync(path.join(dir, file), out);
     n++;
   }
   if (cc !== 'au') { fs.writeFileSync(path.join(dir, 'coming-soon.html'), comingSoon(cc)); n++; }
-  // each store's own sitemap and robots.txt (served per subdomain like the pages)
-  const host = hostFor(cc);
-  const urls = [['', 'weekly', '1.0'], ['products.html', 'weekly', '0.9'], ['about-us.html', 'yearly', '0.5'], ['contact-us.html', 'yearly', '0.6'],
-    ['returns.html', 'yearly', '0.3'], ['shipping.html', 'yearly', '0.3'], ['privacy.html', 'yearly', '0.3'], ['terms.html', 'yearly', '0.3']];
-  fs.writeFileSync(path.join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    urls.map(([u, f, p]) => '  <url><loc>' + host + u + '</loc><changefreq>' + f + '</changefreq><priority>' + p + '</priority></url>').join('\n') + '\n</urlset>\n');
-  fs.writeFileSync(path.join(dir, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /seller/\nDisallow: /api/\n\nSitemap: ' + host + 'sitemap.xml\n');
+  // sitemap.xml and robots.txt come from sitemap.php and robots.php (live from the catalogue)
 }
 console.log('wrote ' + n + ' pages (' + ORDER.join(', ') + ')');

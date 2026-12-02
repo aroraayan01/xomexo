@@ -154,7 +154,7 @@
     var items = (o.items || []).map(function (i) {
       return '<div class="order-item">' +
         (i.img ? '<img src="/' + esc(i.img) + '" alt="" style="object-position:' + esc(i.imgPos) + '">' : '<span class="order-noimg"></span>') +
-        '<div>' + (i.id ? '<a href="/product.html?id=' + esc(i.id) + '">' + esc(i.name) + '</a>' : '<span>' + esc(i.name) + '</span>') +
+        '<div>' + (i.id ? '<a href="/product/' + esc(i.id) + '">' + esc(i.name) + '</a>' : '<span>' + esc(i.name) + '</span>') +
         '<small>' + (i.option ? esc(i.option) + ' &middot; ' : '') + 'Qty ' + i.qty + (i.price != null ? ' &middot; ' + esc(money(i.price * i.qty, o.currency)) + (i.bulk ? ' (bulk price)' : '') : '') + '</small>' +
         (i.reviewable ? '<button class="link-btn" type="button" data-review="' + esc(i.id) + '" data-review-name="' + esc(i.name) + '">Write a review</button>' : '') +
         '</div></div>';
@@ -364,8 +364,8 @@
         var items = state.wishlist.map(product).filter(Boolean);
         body.innerHTML = '<h2>Wishlist</h2>' + (items.length
           ? '<div class="wish-grid">' + items.map(function (p) {
-              return '<div class="wish-item"><a href="/product.html?id=' + esc(p.id) + '"><img src="/' + esc(p.img) + '" alt="" style="object-position:' + esc(p.imgPos) + '"><span>' + esc(p.name) + '</span></a>' +
-                (p.inStock ? (p.options && p.options.length ? '<a class="btn btn--sun btn--sm" href="/product.html?id=' + esc(p.id) + '">Choose options</a>' : '<button class="btn btn--sun btn--sm" type="button" data-wish-add="' + esc(p.id) + '">Add to list</button>') : '<span class="acct-note">Out of stock</span>') +
+              return '<div class="wish-item"><a href="/product/' + esc(p.id) + '"><img src="/' + esc(p.img) + '" alt="" style="object-position:' + esc(p.imgPos) + '"><span>' + esc(p.name) + '</span></a>' +
+                (p.inStock ? (p.options && p.options.length ? '<a class="btn btn--sun btn--sm" href="/product/' + esc(p.id) + '">Choose options</a>' : '<button class="btn btn--sun btn--sm" type="button" data-wish-add="' + esc(p.id) + '">Add to list</button>') : '<span class="acct-note">Out of stock</span>') +
                 '<button class="link-btn" type="button" data-wish-remove="' + esc(p.id) + '">Remove</button></div>';
             }).join('') + '</div>'
           : '<div class="acct-empty"><p><strong>Your wishlist is empty.</strong></p><p>Tap the heart on any product to save it for later.</p><a class="btn btn--blue btn--sm" href="/products.html">Browse products</a></div>');

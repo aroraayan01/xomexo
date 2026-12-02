@@ -155,6 +155,7 @@ main { padding-top: 0; }
 /* product page */
 .pdp { gap: clamp(20px, 5vw, 72px); }
 .pdp-media { border: 0; border-radius: 0; top: 140px; background: var(--tint); }
+@media (max-width: 860px) { .pdp-media { top: 0; } }   /* one column: the photo is not sticky, so no offset */
 .pdp-media img { aspect-ratio: 4 / 5; }
 .pdp-thumbs { padding: 10px 0 0; border: 0; background: #fff; }
 .pdp-thumbs button { border-radius: 0; flex-basis: 72px; height: 90px; border-color: transparent; }

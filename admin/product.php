@@ -27,6 +27,6 @@ if (is_post()) {
 portal_head('admin', $p ? 'Edit product' : 'Add product', 'products', $u);
 echo '<div class="p-head"><h1>' . ($p ? h($p['name']) : 'Add a Xomexo product') . '</h1>' . ($p ? badge($p['status'], PRODUCT_STATUSES) : '') . '</div>';
 if ($p) echo '<p class="p-hint">Seller: ' . ($p['seller_id'] ? '<a class="p-link" href="/admin/seller.php?id=' . (int) $p['seller_id'] . '">' . h($p['business_name']) . '</a>' : 'Xomexo stock') .
-    ($p['status'] === 'approved' ? ' &middot; <a class="p-link" href="/product.html?id=' . h($p['slug']) . '" target="_blank" rel="noopener">View on store</a>' : '') . '</p>';
+    ($p['status'] === 'approved' ? ' &middot; <a class="p-link" href="/product/' . h($p['slug']) . '" target="_blank" rel="noopener">View on store</a>' : '') . '</p>';
 product_form($p, 'admin');
 portal_foot($u);

@@ -135,6 +135,35 @@ same: cents, or whole rupees). Bulk lines are marked in the order, the admin
 email ("New BULK order") and My Orders. Larger or custom orders still go
 through the gifting form on the contact page.
 
+### Search engines
+
+- **Addresses:** products at `/product/<slug>`, categories at
+  `/category/<id>`, everything at `/products.html`. Old `product.html?id=`
+  and `products.html?c=` links move there permanently (301). Every page is
+  https only (301 from http), and xomexo.com sends visitors to au.xomexo.com.
+- **Built on the server:** `product.php` and `shop.php` take the built page
+  and fill in the title, description, canonical address, social card and the
+  content (name, price, description, details; the category's products), so
+  search engines and link previews see it all without running scripts.
+  main.js then takes over. Helpers are in `app/seo.php`; the catalogue they
+  share with the storefront script is `app/catalog.php`.
+- **Structured data:** Product with its price (or price range over sizes),
+  stock, condition, return policy, material and rating (once there are
+  reviews), and breadcrumbs on product pages; breadcrumbs and an item list on
+  category pages; Organization and WebSite (with search) on the homepage.
+- **Titles:** "Leather Goods, Duvet Covers & Towels | Xomexo Australia" on the
+  homepage; "<product> | <category> | Xomexo Australia";
+  "<category> | Xomexo Australia".
+- **`/sitemap.xml`** (`sitemap.php`) lists the live catalogue, so new
+  products appear by themselves; **`/robots.txt`** (`robots.php`) keeps out
+  the portals, the API, the account page and search results. A store that is
+  not open has an empty sitemap and robots.txt that keeps everything out.
+- **Search results** (`?q=`), unknown products and unknown categories are
+  noindex; the last two answer 404.
+- **After deploying, once:** add au.xomexo.com to Google Search Console and
+  Bing Webmaster Tools (an HTML tag or DNS record from each), and submit
+  `https://au.xomexo.com/sitemap.xml` in both.
+
 ### Each country's look
 
 One house style with each country's own accent and border, after its

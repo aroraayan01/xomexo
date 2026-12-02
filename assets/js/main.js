@@ -157,7 +157,7 @@
       (order ? 'I would like to order:\n\n' : 'I have a question about:\n\n') +
       lines.map(function (l, i) {
         var p = byId(l.id), lp = linePrice(lines, l);
-        return (i + 1) + '. ' + p.name + (optText(l.opt) ? ' (' + optText(l.opt) + ')' : '') + '  x ' + l.qty + (lp ? '  ' + money(lp.unit * l.qty) + (lp.bulk ? ' (bulk price)' : '') : '') + '\n   ' + location.origin + '/product.html?id=' + p.id;
+        return (i + 1) + '. ' + p.name + (optText(l.opt) ? ' (' + optText(l.opt) + ')' : '') + '  x ' + l.qty + (lp ? '  ' + money(lp.unit * l.qty) + (lp.bulk ? ' (bulk price)' : '') : '') + '\n   ' + location.origin + '/product/' + p.id;
       }).join('\n') + '\n';
     if (order && order.address) {
       var a = order.address;
@@ -257,7 +257,7 @@
   /* ---------------------------------------------------------------- cards */
 
   function cardHTML(p, withBtn) {
-    var href = '/product.html?id=' + p.id;
+    var href = '/product/' + p.id;
     var btn = !withBtn ? '' : !p.inStock ? '<button class="add-btn" type="button" disabled>Out of stock</button>'
       : p.options.length ? '<a class="add-btn add-btn--link" href="' + href + '">Choose ' + esc(p.options.map(function (o) { return o.name.toLowerCase(); }).join(' and ')) + '</a>'
       : '<button class="add-btn" type="button" data-add="' + p.id + '">Add to bag</button>';
@@ -297,7 +297,7 @@
     $$('[data-cats]').forEach(function (el) {
       el.innerHTML = CATS.map(function (c) {
         var items = PRODUCTS.filter(function (p) { return p.cat === c.id; }), lead = items[0];
-        return '<a class="cat" href="/products.html?c=' + c.id + '" style="background:' + c.tint + '">' +
+        return '<a class="cat" href="/category/' + c.id + '" style="background:' + c.tint + '">' +
           '<div class="cat-img"><img src="/' + esc(lead.img) + '" alt="" loading="lazy" style="object-position:' + esc(lead.imgPos) + '"></div>' +
           '<h3>' + esc(c.name) + '</h3><span>' + items.length + (items.length === 1 ? ' product' : ' products') + '</span></a>';
       }).join('');
@@ -310,7 +310,7 @@
     $$('[data-cat-strip]').forEach(function (el) {
       el.innerHTML = CATS.map(function (c) {
         var lead = PRODUCTS.filter(function (p) { return p.cat === c.id; })[0];
-        return '<a href="/products.html?c=' + c.id + '"><span class="arch" style="background:' + c.tint + '"><img src="/' + esc(CAT_PHOTO[c.id] || lead.img) + '" alt="" loading="lazy" style="object-position:' + esc(CAT_PHOTO[c.id] ? '50% 50%' : lead.imgPos) + '"></span>' + esc(c.name) + '</a>';
+        return '<a href="/category/' + c.id + '"><span class="arch" style="background:' + c.tint + '"><img src="/' + esc(CAT_PHOTO[c.id] || lead.img) + '" alt="" loading="lazy" style="object-position:' + esc(CAT_PHOTO[c.id] ? '50% 50%' : lead.imgPos) + '"></span>' + esc(c.name) + '</a>';
       }).join('');
     });
   }
@@ -321,7 +321,8 @@
     var grid = $('[data-listing]'); if (!grid) return;
     var pills = $('[data-pills]'), count = $('[data-results]'), note = $('[data-search-note]');
     var params = new URLSearchParams(location.search);
-    var state = { c: params.get('c') || 'all', q: (params.get('q') || '').trim(), sort: params.get('sort') || 'relevance', stock: params.get('stock') === '1', rated: params.get('rated') === '1' };
+    var pathCat = location.pathname.match(/^\/category\/([a-z0-9-]+)/);
+    var state = { c: params.get('c') || (pathCat ? pathCat[1] : 'all'), q: (params.get('q') || '').trim(), sort: params.get('sort') || 'relevance', stock: params.get('stock') === '1', rated: params.get('rated') === '1' };
     if (state.c !== 'all' && !CATS.some(function (c) { return c.id === state.c; })) state.c = 'all';
 
     pills.innerHTML = '<button class="pill" type="button" data-cat="all">All</button>' +
@@ -364,7 +365,7 @@
       list = list.map(function (x) { return x.p; });
       $$('button', pills).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cat') === state.c); });
       $$('.catnav a').forEach(function (a) {
-        var href = a.getAttribute('href'), m = href.match(/[?&]c=([a-z0-9-]+)/);
+        var href = a.getAttribute('href'), m = href.match(/[?&]c=([a-z0-9-]+)/) || href.match(/^\/category\/([a-z0-9-]+)/);
         var id = m ? m[1] : (/products\.html$/.test(href) ? 'all' : null);
         if (id === null) return;
         if (id === state.c && !state.q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -373,18 +374,18 @@
       note.hidden = !state.q;
       if (state.q) $('[data-search-term]').textContent = state.q;
       $('[data-listing-title]').textContent = state.q ? 'Search results' : (state.c === 'all' ? 'All products' : cat(state.c).name);
+      document.title = (state.q ? 'Search results' : state.c === 'all' ? 'All Products' : cat(state.c).name) + ' | Xomexo ' + (COUNTRY.name || '');
       if (list.length) render(grid, list, true);
       else grid.innerHTML = '<div class="empty"><h3>' + (state.q ? 'Nothing matched “' + esc(state.q) + '”' : 'No products match these filters') + '</h3>' +
         '<p>Try a simpler word or fewer filters, or tell us what you are looking for and we will try to find it.</p>' +
         '<a class="btn btn--blue btn--sm" href="/contact-us.html">Ask us to find it</a></div>';
       paintList();
       var qs = new URLSearchParams();
-      if (state.c !== 'all') qs.set('c', state.c);
       if (state.q) qs.set('q', state.q);
       if (state.sort !== 'relevance') qs.set('sort', state.sort);
       if (state.stock) qs.set('stock', '1');
       if (state.rated) qs.set('rated', '1');
-      history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : ''));
+      history.replaceState(null, '', (state.c !== 'all' ? '/category/' + state.c : '/products.html') + (qs.toString() ? '?' + qs : ''));
     }
     pills.addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (!b) return; state.c = b.getAttribute('data-cat'); apply(); });
     tools.addEventListener('change', function (e) {
@@ -402,7 +403,8 @@
 
   function initProduct() {
     var root = $('[data-pdp]'); if (!root) return null;
-    var p = byId(new URLSearchParams(location.search).get('id'));
+    var slugMatch = location.pathname.match(/^\/product\/([a-z0-9-]+)/);
+    var p = byId(slugMatch ? slugMatch[1] : new URLSearchParams(location.search).get('id'));
     if (!p) {
       document.title = 'Product not found | ' + (STORE.store_name || 'Xomexo');
       root.outerHTML = '<div class="empty"><h3>We could not find that product</h3>' +
@@ -414,9 +416,9 @@
 
     var c = cat(p.cat), qty = 1, chosen = {}, bulkMode = false;
     var maxQty = p.fewLeft || 999;
-    document.title = p.name + ' | ' + (STORE.store_name || 'Xomexo');
+    // the title, description and structured data come from the server (product.php)
     $('[data-crumb-cat]').textContent = c.name;
-    $('[data-crumb-cat]').href = '/products.html?c=' + c.id;
+    $('[data-crumb-cat]').href = '/category/' + c.id;
     $('[data-crumb-name]').textContent = p.name;
     var ask = mailto('Question about ' + p.name, 'Hello,\n\nI have a question about the ' + p.name + ':\n' + location.href + '\n\n\n\nMy ' + COUNTRY.postal.label.toLowerCase() + ': ');
 
@@ -431,7 +433,7 @@
         }).join('') + '</div>' : '') +
       '</div>' +
       '<div class="pdp-info">' +
-        '<a class="kicker" href="/products.html?c=' + c.id + '">' + esc(c.name) + '</a>' +
+        '<a class="kicker" href="/category/' + c.id + '">' + esc(c.name) + '</a>' +
         '<h1>' + esc(p.name) + '</h1>' +
         (p.reviews ? '<a class="pdp-rating" href="#reviews">' + ratingLine(p) + '</a>' : '') +
         '<p class="pdp-price" data-pdp-price></p>' +
@@ -546,13 +548,6 @@
     if (rel) render(rel, PRODUCTS.filter(function (x) { return x.cat === p.cat && x.id !== p.id; })
       .concat(PRODUCTS.filter(function (x) { return x.cat !== p.cat; })).slice(0, 6));
 
-    var ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(function (i) { return location.origin + '/' + i; }),
-      description: p.description || p.blurb, brand: { '@type': 'Brand', name: STORE.store_name || 'Xomexo' }, category: c.name,
-      offers: { '@type': 'Offer', price: (p.price / 100).toFixed(2), priceCurrency: COUNTRY.currency, url: location.href,
-        availability: p.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' } };
-    if (p.origin) ld.countryOfOrigin = p.origin;
-    if (p.reviews) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews };
-    var s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld); document.head.appendChild(s);
     return p;
   }
 

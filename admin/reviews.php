@@ -24,7 +24,7 @@ portal_head('admin', 'Reviews', 'reviews', $u);
 <?php if (!$rows): ?><div class="p-empty"><p>Nothing here.</p></div><?php endif; ?>
 <?php foreach ($rows as $r): ?>
   <div class="p-card">
-    <div class="p-head"><h2><span class="p-stars"><?= str_repeat('&#9733;', (int) $r['rating']) . '<span>' . str_repeat('&#9733;', 5 - (int) $r['rating']) . '</span>' ?></span> <?= h($r['title']) ?></h2><a class="p-link" href="/product.html?id=<?= h($r['slug']) ?>" target="_blank" rel="noopener"><?= h($r['product']) ?></a></div>
+    <div class="p-head"><h2><span class="p-stars"><?= str_repeat('&#9733;', (int) $r['rating']) . '<span>' . str_repeat('&#9733;', 5 - (int) $r['rating']) . '</span>' ?></span> <?= h($r['title']) ?></h2><a class="p-link" href="/product/<?= h($r['slug']) ?>" target="_blank" rel="noopener"><?= h($r['product']) ?></a></div>
     <p><?= nl2br(h($r['body'])) ?></p>
     <p class="p-hint"><?= h($r['name']) ?><?= $r['email'] ? ' (' . h($r['email']) . ')' : '' ?> &middot; <?= h(nice_date($r['created_at'])) ?> &middot; verified purchase</p>
     <form method="post" class="p-row-actions" style="text-align:left"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
