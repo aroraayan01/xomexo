@@ -36,17 +36,19 @@ ErrorDocument 404 /404.html
   # One store per country, each on its own subdomain: au.xomexo.com (pages at
   # the root), in.xomexo.com and us.xomexo.com (pages in c/in/ and c/us/,
   # built by bin/build-pages.js). The API, admin and assets are shared.
-  # The bare domain serves the Australian pages, and main.js sends each
-  # visitor on to their own store (guessed from the device time zone, or the
-  # store they chose before). A server redirect here would send everyone to
-  # one store first, so it stays off; kept for reference:
-  # RewriteCond %{HTTP_HOST} ^(www\.)?xomexo\.com$ [NC]
-  # RewriteCond %{REQUEST_URI} !^/\.well-known/
-  # RewriteRule ^(.*)$ https://au.xomexo.com/$1 [R=302,L]
+  # Australia is the main store: xomexo.com goes straight there. 302, not 301:
+  # browsers keep a 301 forever.
+  RewriteCond %{HTTP_HOST} ^(www\.)?xomexo\.com$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^(.*)$ https://au.xomexo.com/$1 [R=302,L]
+  # India and the US: c/page.php serves the page if the store is open
+  # (Admin > Countries), or its "Coming soon" page if not.
   RewriteCond %{HTTP_HOST} ^(in|us)\.
-  RewriteRule ^(index\.html)?$ c/%1/index.html [L]
+  RewriteRule ^(index\.html)?$ c/page.php?xo_page=index.html [L,QSA]
   RewriteCond %{HTTP_HOST} ^(in|us)\.
-  RewriteRule ^([a-z0-9-]+\.html|sitemap\.xml|robots\.txt)$ c/%1/$1 [L]
+  RewriteRule ^([a-z0-9-]+\.html)$ c/page.php?xo_page=$1 [L,QSA]
+  RewriteCond %{HTTP_HOST} ^(in|us)\.
+  RewriteRule ^(sitemap\.xml|robots\.txt)$ c/%1/$1 [L]
 
   # URLs from the two sites that lived on this domain before (the handicrafts
   # shop, then Xavier Manteau). Browsers cache 301s permanently, and Xavier

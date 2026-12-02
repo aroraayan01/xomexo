@@ -7,38 +7,15 @@
 <meta name="description" content="Shop leather goods and accessories, duvet covers and towels at Xomexo. Cash on delivery across India.">
 <link rel="canonical" href="https://in.xomexo.com/products.html">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="assets/img/favicon.svg?v=p12" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon.svg?v=p13" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=p12">
-<link rel="stylesheet" href="assets/css/fun.css?v=p12">
-<link rel="stylesheet" href="assets/css/premium.css?v=p12">
+<link rel="stylesheet" href="assets/css/style.css?v=p13">
+<link rel="stylesheet" href="assets/css/fun.css?v=p13">
+<link rel="stylesheet" href="assets/css/premium.css?v=p13">
 <script>document.documentElement.className += ' js';</script>
-<script>/* send the visitor to their own country store before anything is drawn (see initStoreChooser in main.js) */
-(function () {
-  var h = location.hostname.toLowerCase(), sub = h.match(/^(au|in|us)\.xomexo\.com$/), bare = /^(www\.)?xomexo\.com$/.test(h);
-  if (!sub && !bare) return;
-  var q = new URLSearchParams(location.search);
-  if (q.has('xo-moved')) return;
-  var STORES = ['au', 'in', 'us'], forced = q.get('xo-detect');
-  var pick = forced ? null : (document.cookie.match(/(?:^|; )xo_pick=([a-z]{2})/) || [])[1];
-  if (STORES.indexOf(pick) < 0) pick = null;
-  var g = forced;
-  if (!g) {
-    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    g = /^Asia\/(Kolkata|Calcutta)$/.test(tz) ? 'in' : /^Australia\//.test(tz) ? 'au'
-      : /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Adak|Boise|Detroit|Juneau|Sitka|Yakutat|Nome|Metlakatla|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/.test(tz) ? 'us' : 'other';
-  }
-  var to = null, why = '';
-  if (bare) { to = pick || (STORES.indexOf(g) > -1 ? g : 'au'); why = pick ? '' : (STORES.indexOf(g) > -1 ? 'auto' : 'other'); }
-  else if (!pick && STORES.indexOf(g) > -1 && g !== sub[1]) { to = g; why = 'auto'; }
-  if (!to) return;
-  q.delete('xo-detect'); q.delete('country');
-  if (why) q.set('xo-moved', why);
-  document.documentElement.style.visibility = 'hidden';
-  location.replace('https://' + to + '.xomexo.com' + location.pathname + (q.toString() ? '?' + q : '') + location.hash);
-})();</script>
+
 </head>
 <body>
 
@@ -47,7 +24,6 @@
   <div class="wrap header-row">
     <div class="hleft">
       <button class="pin-chip" type="button" data-pin-chip aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Deliver to <b data-pin-label>your pincode</b></span></button>
-      <button class="ctry-btn" type="button" data-store-chooser aria-haspopup="dialog" title="Change country">IN <span>INR</span></button>
       <nav class="hnav" aria-label="Main">
         <a href="products.html">Shop all</a>
         <a href="products.html?sort=new">New in</a>
@@ -130,7 +106,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>&copy; <span data-year>2026</span> Xomexo &middot; Proudly Indian &middot; <button class="ctry-link" type="button" data-store-chooser>India (INR): change</button></span>
+      <span>&copy; <span data-year>2026</span> Xomexo &middot; Proudly Indian</span>
       <div class="pay"><span>UPI</span><span>Cards</span><span>Net Banking</span><span>Cash on Delivery</span></div>
     </div>
   </div>
@@ -154,8 +130,8 @@
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 
 <script src="api/catalog.php"></script>
-<script src="assets/js/account.js?v=p12"></script>
-<script src="assets/js/main.js?v=p12"></script>
-<script src="assets/js/fun.js?v=p12"></script>
+<script src="assets/js/account.js?v=p13"></script>
+<script src="assets/js/main.js?v=p13"></script>
+<script src="assets/js/fun.js?v=p13"></script>
 </body>
 </html>

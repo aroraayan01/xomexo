@@ -20,14 +20,19 @@ Each country is its own store on its own subdomain, in its own currency:
 | India | in.xomexo.com | INR | Indian touches (madder red, block-print border, pincode chip, WhatsApp, shaadi season) | `c/in/` |
 | United States | us.xomexo.com | USD, sales tax added at confirmation | neutral | `c/us/` |
 
-- **All three stores are open** (schema v6). Admin > Countries can close one
-  (setting `countries_active`); a closed store sends visitors to an open one,
-  and signed-in admins can still look around it.
+- **Australia is the main store and the only one open** (schema v8). xomexo.com
+  goes straight to au.xomexo.com (a 302 in `.htaccess`), with no country
+  detection and no country switch. in.xomexo.com and us.xomexo.com show a plain
+  "Coming soon" page (`c/page.php` serves `c/<code>/coming-soon.html` while the
+  store is closed; signed-in admins see the real store).
+- **To open India or the US later:** set its prices, tick it in Admin > Countries,
+  and set `MULTI_STORE = true` in `bin/build-pages.js` and rebuild. That brings
+  back the visitor's-store detection, the "Stay in ...?" question and the
+  country switch in the header and footer (all still in the code).
 - **India and US prices** started from the Australian ones at the ECB rate of
   1 Dec 2026 (1 AUD = 61.507 INR = 0.66494 USD), rounded to shop prices
   (₹2,799, $29). They are starting points: set real ones per product in Admin.
-- **xomexo.com** serves the Australian pages, and main.js sends each visitor
-  straight on to their own store. There is deliberately no server redirect.
+
 - **Country config** is `app/countries.php`: currency, phone and postcode
   formats, states, payment methods (Australia: card link, PayID; India: COD,
   UPI, card or net banking; US: card link), tax note.
@@ -39,9 +44,13 @@ Each country is its own store on its own subdomain, in its own currency:
   delivery time, blocked postcodes): Admin > Countries. Empty fields fall back
   to Store settings.
 - **Festivals per country:** each store has its own calendar
-  (`festivals.country`). Australia: summer and winter, Christmas, the Boxing
-  Day sale, Valentine's, Easter, Mother's and Father's Day, the EOFY sale,
-  Black Friday. US: New Year, Valentine's, Easter, Mother's Day, the Memorial
+  (`festivals.country`). Australia: all four seasons (summer, autumn, winter,
+  spring, so something always shows), Christmas, the Boxing Day sale, New
+  Year's Day, Valentine's, Easter, Mother's and Father's Day, the EOFY sale and
+  Black Friday, each with its own banner photo (`assets/img/fest/au-*.jpg`,
+  Unsplash License: photo-1701220313406, 1608755728617, 1704230100753,
+  1623362036080, 1774533818422, 1645428996445, 1577217534079, 1644258676710,
+  1780307456082, 1574376407492, 1674475762960, 1753319775952). US: New Year, Valentine's, Easter, Mother's Day, the Memorial
   Day sale, Father's Day, the Fourth of July sale, the Labor Day sale,
   Thanksgiving, Black Friday, Christmas. India keeps its calendar.
 - **Finding the right store:** the browser guesses the country from the device time zone (no location service, nothing sent anywhere).

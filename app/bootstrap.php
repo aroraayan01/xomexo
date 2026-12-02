@@ -66,7 +66,7 @@ function db(): PDO
 
 // Bump SCHEMA_VERSION when schema.sql gains tables; put column changes to
 // existing tables in $migrations under the version that introduces them.
-const SCHEMA_VERSION = 7;   // 3: festivals, 4: festival sales, 5: countries and prices, 6: India and US open, 7: bulk prices
+const SCHEMA_VERSION = 8;   // 3: festivals, 4: festival sales, 5: countries and prices, 6: India and US open, 7: bulk prices, 8: Australia only, its own festival photos
 function migrate(PDO $pdo): void
 {
     $v = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
@@ -88,6 +88,8 @@ function migrate(PDO $pdo): void
         // every country store opens (the owner's call, 2026-12-02); INR and USD prices are added below
         6 => ["UPDATE settings SET value = 'au,in,us' WHERE key = 'countries_active'"],
         7 => ['ALTER TABLE products ADD COLUMN bulk_moq INTEGER', 'ALTER TABLE products ADD COLUMN bulk_pct INTEGER', 'ALTER TABLE order_items ADD COLUMN bulk INTEGER NOT NULL DEFAULT 0'],
+        // Australia is the main store and the only one open (the owner's call, 2026-12-02); its calendar is reseeded with its own photos and four seasons
+        8 => ["UPDATE settings SET value = 'au' WHERE key = 'countries_active'", "DELETE FROM festivals WHERE country = 'au'"],
     ];
     $pdo->exec((string) file_get_contents(__DIR__ . '/schema.sql'));
     for ($n = $v + 1; $n <= SCHEMA_VERSION; $n++) foreach ($migrations[$n] ?? [] as $sql) {
@@ -96,23 +98,29 @@ function migrate(PDO $pdo): void
     }
     seed_db($pdo);
     if ($v < 6) seed_missing_prices($pdo);
+    if ($v > 0 && $v < 8) seed_festivals($pdo, 'au');
     $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
 }
 
 // First run (and the move to countries): the festival calendars and the catalogue.
 function seed_db(PDO $pdo): void
 {
-    if ((int) $pdo->query('SELECT COUNT(*) FROM festivals')->fetchColumn() === 0) {
-        $f = $pdo->prepare('INSERT INTO festivals (slug, country, type, name, kind, priority, show_from, day, show_until, headline, announce, edit_title,
-                              link1_label, link1_url, link2_label, link2_url, image, products, starts, sale_from, sale_until, sale_headline, sale_announce)
-                              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
-        foreach (json_decode((string) file_get_contents(__DIR__ . '/seed/festivals.json'), true) as $x) {
-            $f->execute([$x['slug'], $x['country'], $x['type'], $x['name'], $x['kind'], $x['priority'], $x['show_from'], $x['day'], $x['show_until'], $x['headline'],
-                         $x['announce'], $x['edit_title'], $x['link1_label'], $x['link1_url'], $x['link2_label'], $x['link2_url'], $x['image'], $x['products'],
-                         $x['starts'], $x['sale_from'], $x['sale_until'], $x['sale_headline'], $x['sale_announce']]);
-        }
-    }
+    if ((int) $pdo->query('SELECT COUNT(*) FROM festivals')->fetchColumn() === 0) seed_festivals($pdo);
     if ((int) $pdo->query('SELECT COUNT(*) FROM product_prices')->fetchColumn() === 0) seed_catalogue($pdo);
+}
+
+// The festival calendars from seed/festivals.json: every country, or one.
+function seed_festivals(PDO $pdo, ?string $only = null): void
+{
+    $f = $pdo->prepare('INSERT INTO festivals (slug, country, type, name, kind, priority, show_from, day, show_until, headline, announce, edit_title,
+                          link1_label, link1_url, link2_label, link2_url, image, products, starts, sale_from, sale_until, sale_headline, sale_announce)
+                          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    foreach (json_decode((string) file_get_contents(__DIR__ . '/seed/festivals.json'), true) as $x) {
+        if ($only !== null && $x['country'] !== $only) continue;
+        $f->execute([$x['slug'], $x['country'], $x['type'], $x['name'], $x['kind'], $x['priority'], $x['show_from'], $x['day'], $x['show_until'], $x['headline'],
+                     $x['announce'], $x['edit_title'], $x['link1_label'], $x['link1_url'], $x['link2_label'], $x['link2_url'], $x['image'], $x['products'],
+                     $x['starts'], $x['sale_from'], $x['sale_until'], $x['sale_headline'], $x['sale_announce']]);
+    }
 }
 
 // Prices from seed/catalogue.json that a product does not have yet (a new
@@ -250,7 +258,7 @@ const SETTING_DEFAULTS = [
     'return_days'       => '7',
     'blocked_pincodes'  => '',            // comma separated; a prefix like "744" blocks 744xxx
     'spin_enabled'      => '1',
-    'countries_active'  => 'au,in,us',    // comma separated country codes (Admin > Countries)
+    'countries_active'  => 'au',          // comma separated country codes (Admin > Countries); Australia is the main store
     'bulk_moq'          => '20',          // bulk price from this many of one product (colours and sizes together)
     'bulk_pct'          => '15',          // bulk discount in %; 0 turns bulk prices off
 ];

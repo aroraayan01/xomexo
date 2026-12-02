@@ -987,7 +987,7 @@
   "show_until": "2027-02-28",
   "sale_from": null,
   "sale_until": null,
-  "headline": "Summer towels",
+  "headline": "Beach and pool towels",
   "announce": "Beach towels for summer",
   "edit_title": "For summer",
   "sale_headline": "",
@@ -996,7 +996,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/pool-stripe-beach-towel-1.jpg",
+  "image": "assets/img/fest/au-summer.jpg",
   "products": "pool-stripe-beach-towel,flat-weave-beach-towel,turkish-towel,stripe-bath-towel,waffle-towel,cotton-percale-duvet-cover-set,leather-tote,face-washer-set"
  },
  {
@@ -1021,7 +1021,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/fest/christmas.jpg",
+  "image": "assets/img/fest/au-christmas.jpg",
   "products": "leather-card-holder,leather-zip-wallet,leather-bifold-wallet,leather-tote,french-linen-duvet-cover-set,turkish-towel,leather-dopp-kit,leather-desk-tray"
  },
  {
@@ -1046,8 +1046,33 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/fest/blackfriday.jpg",
+  "image": "assets/img/fest/au-boxingday.jpg",
   "products": "leather-weekender,french-linen-duvet-cover-set,everyday-bath-towel,leather-satchel,washed-cotton-duvet-cover-set,turkish-towel,leather-tote,leather-card-holder"
+ },
+ {
+  "slug": "au-newyear-2027",
+  "country": "au",
+  "type": "newyear",
+  "name": "New Year",
+  "kind": "festival",
+  "priority": 70,
+  "show_from": "2027-01-01",
+  "starts": "2027-01-01",
+  "day": "2027-01-01",
+  "show_until": "2027-01-01",
+  "sale_from": null,
+  "sale_until": null,
+  "headline": "Happy New Year",
+  "announce": "Happy New Year from Xomexo",
+  "edit_title": "For the new year",
+  "sale_headline": "",
+  "sale_announce": "",
+  "link1_label": "Shop the edit",
+  "link1_url": "#festive",
+  "link2_label": "Corporate gifting",
+  "link2_url": "contact-us.html#bulk",
+  "image": "assets/img/fest/au-newyear.jpg",
+  "products": "french-linen-duvet-cover-set,washed-cotton-duvet-cover-set,everyday-bath-towel,waffle-towel,leather-pouf,leather-oak-stool,hand-towel-pair,leather-desk-tray"
  },
  {
   "slug": "au-valentines-2027",
@@ -1071,8 +1096,33 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/leather-card-holder-1.jpg",
+  "image": "assets/img/fest/au-valentines.jpg",
   "products": "leather-card-holder,leather-zip-wallet,leather-bifold-wallet,leather-tote,french-linen-duvet-cover-set,turkish-towel,leather-dopp-kit,leather-desk-tray"
+ },
+ {
+  "slug": "au-autumn-2027-03",
+  "country": "au",
+  "type": "autumn",
+  "name": "Autumn",
+  "kind": "season",
+  "priority": 10,
+  "show_from": "2027-03-01",
+  "starts": null,
+  "day": null,
+  "show_until": "2027-05-31",
+  "sale_from": null,
+  "sale_until": null,
+  "headline": "Autumn at home",
+  "announce": "Softer bedding for cooler nights",
+  "edit_title": "For autumn",
+  "sale_headline": "",
+  "sale_announce": "",
+  "link1_label": "Shop the edit",
+  "link1_url": "#festive",
+  "link2_label": "Corporate gifting",
+  "link2_url": "contact-us.html#bulk",
+  "image": "assets/img/fest/au-autumn.jpg",
+  "products": "french-linen-duvet-cover-set,washed-cotton-duvet-cover-set,everyday-bath-towel,waffle-towel,leather-pouf,leather-oak-stool,hand-towel-pair,leather-desk-tray"
  },
  {
   "slug": "au-easter-2027",
@@ -1096,7 +1146,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/waffle-towel-1.jpg",
+  "image": "assets/img/fest/au-easter.jpg",
   "products": "everyday-bath-towel,hand-towel-pair,face-washer-set,waffle-towel,french-linen-duvet-cover-set,cotton-percale-duvet-cover-set,leather-desk-tray,leather-pouf"
  },
  {
@@ -1121,7 +1171,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/french-linen-duvet-cover-set-1.jpg",
+  "image": "assets/img/fest/au-mothers.jpg",
   "products": "leather-tote,leather-satchel,leather-zip-wallet,french-linen-duvet-cover-set,waffle-towel,leather-card-holder,turkish-towel,leather-dopp-kit"
  },
  {
@@ -1146,7 +1196,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/fest/blackfriday.jpg",
+  "image": "assets/img/fest/au-eofy.jpg",
   "products": "leather-weekender,french-linen-duvet-cover-set,everyday-bath-towel,leather-satchel,washed-cotton-duvet-cover-set,turkish-towel,leather-tote,leather-card-holder"
  },
  {
@@ -1171,7 +1221,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/french-linen-duvet-cover-set-2.jpg",
+  "image": "assets/img/fest/au-winter.jpg",
   "products": "french-linen-duvet-cover-set,washed-cotton-duvet-cover-set,everyday-bath-towel,leather-pouf,waffle-towel,leather-weekender,hand-towel-pair,leather-satchel"
  },
  {
@@ -1196,8 +1246,33 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/leather-weekender-1.jpg",
+  "image": "assets/img/fest/au-fathers.jpg",
   "products": "leather-weekender,leather-bifold-wallet,leather-belt,leather-dopp-kit,leather-card-holder,leather-satchel,leather-desk-tray,turkish-towel"
+ },
+ {
+  "slug": "au-spring-2027-09",
+  "country": "au",
+  "type": "spring",
+  "name": "Spring",
+  "kind": "season",
+  "priority": 10,
+  "show_from": "2027-09-01",
+  "starts": null,
+  "day": null,
+  "show_until": "2027-11-30",
+  "sale_from": null,
+  "sale_until": null,
+  "headline": "Spring refresh",
+  "announce": "Fresh linen and towels for spring",
+  "edit_title": "For spring",
+  "sale_headline": "",
+  "sale_announce": "",
+  "link1_label": "Shop the edit",
+  "link1_url": "#festive",
+  "link2_label": "Corporate gifting",
+  "link2_url": "contact-us.html#bulk",
+  "image": "assets/img/fest/au-spring.jpg",
+  "products": "everyday-bath-towel,hand-towel-pair,face-washer-set,waffle-towel,french-linen-duvet-cover-set,cotton-percale-duvet-cover-set,leather-desk-tray,leather-pouf"
  },
  {
   "slug": "au-blackfriday-2027",
@@ -1237,7 +1312,7 @@
   "show_until": "2028-02-29",
   "sale_from": null,
   "sale_until": null,
-  "headline": "Summer towels",
+  "headline": "Beach and pool towels",
   "announce": "Beach towels for summer",
   "edit_title": "For summer",
   "sale_headline": "",
@@ -1246,7 +1321,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/pool-stripe-beach-towel-1.jpg",
+  "image": "assets/img/fest/au-summer.jpg",
   "products": "pool-stripe-beach-towel,flat-weave-beach-towel,turkish-towel,stripe-bath-towel,waffle-towel,cotton-percale-duvet-cover-set,leather-tote,face-washer-set"
  },
  {
@@ -1271,7 +1346,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/fest/christmas.jpg",
+  "image": "assets/img/fest/au-christmas.jpg",
   "products": "leather-card-holder,leather-zip-wallet,leather-bifold-wallet,leather-tote,french-linen-duvet-cover-set,turkish-towel,leather-dopp-kit,leather-desk-tray"
  },
  {
@@ -1296,8 +1371,33 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/fest/blackfriday.jpg",
+  "image": "assets/img/fest/au-boxingday.jpg",
   "products": "leather-weekender,french-linen-duvet-cover-set,everyday-bath-towel,leather-satchel,washed-cotton-duvet-cover-set,turkish-towel,leather-tote,leather-card-holder"
+ },
+ {
+  "slug": "au-newyear-2028",
+  "country": "au",
+  "type": "newyear",
+  "name": "New Year",
+  "kind": "festival",
+  "priority": 70,
+  "show_from": "2028-01-01",
+  "starts": "2028-01-01",
+  "day": "2028-01-01",
+  "show_until": "2028-01-01",
+  "sale_from": null,
+  "sale_until": null,
+  "headline": "Happy New Year",
+  "announce": "Happy New Year from Xomexo",
+  "edit_title": "For the new year",
+  "sale_headline": "",
+  "sale_announce": "",
+  "link1_label": "Shop the edit",
+  "link1_url": "#festive",
+  "link2_label": "Corporate gifting",
+  "link2_url": "contact-us.html#bulk",
+  "image": "assets/img/fest/au-newyear.jpg",
+  "products": "french-linen-duvet-cover-set,washed-cotton-duvet-cover-set,everyday-bath-towel,waffle-towel,leather-pouf,leather-oak-stool,hand-towel-pair,leather-desk-tray"
  },
  {
   "slug": "au-valentines-2028",
@@ -1321,8 +1421,33 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/leather-card-holder-1.jpg",
+  "image": "assets/img/fest/au-valentines.jpg",
   "products": "leather-card-holder,leather-zip-wallet,leather-bifold-wallet,leather-tote,french-linen-duvet-cover-set,turkish-towel,leather-dopp-kit,leather-desk-tray"
+ },
+ {
+  "slug": "au-autumn-2028-03",
+  "country": "au",
+  "type": "autumn",
+  "name": "Autumn",
+  "kind": "season",
+  "priority": 10,
+  "show_from": "2028-03-01",
+  "starts": null,
+  "day": null,
+  "show_until": "2028-05-31",
+  "sale_from": null,
+  "sale_until": null,
+  "headline": "Autumn at home",
+  "announce": "Softer bedding for cooler nights",
+  "edit_title": "For autumn",
+  "sale_headline": "",
+  "sale_announce": "",
+  "link1_label": "Shop the edit",
+  "link1_url": "#festive",
+  "link2_label": "Corporate gifting",
+  "link2_url": "contact-us.html#bulk",
+  "image": "assets/img/fest/au-autumn.jpg",
+  "products": "french-linen-duvet-cover-set,washed-cotton-duvet-cover-set,everyday-bath-towel,waffle-towel,leather-pouf,leather-oak-stool,hand-towel-pair,leather-desk-tray"
  },
  {
   "slug": "au-easter-2028",
@@ -1346,7 +1471,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/waffle-towel-1.jpg",
+  "image": "assets/img/fest/au-easter.jpg",
   "products": "everyday-bath-towel,hand-towel-pair,face-washer-set,waffle-towel,french-linen-duvet-cover-set,cotton-percale-duvet-cover-set,leather-desk-tray,leather-pouf"
  },
  {
@@ -1371,7 +1496,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/french-linen-duvet-cover-set-1.jpg",
+  "image": "assets/img/fest/au-mothers.jpg",
   "products": "leather-tote,leather-satchel,leather-zip-wallet,french-linen-duvet-cover-set,waffle-towel,leather-card-holder,turkish-towel,leather-dopp-kit"
  },
  {
@@ -1396,7 +1521,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/fest/blackfriday.jpg",
+  "image": "assets/img/fest/au-eofy.jpg",
   "products": "leather-weekender,french-linen-duvet-cover-set,everyday-bath-towel,leather-satchel,washed-cotton-duvet-cover-set,turkish-towel,leather-tote,leather-card-holder"
  },
  {
@@ -1421,7 +1546,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/french-linen-duvet-cover-set-2.jpg",
+  "image": "assets/img/fest/au-winter.jpg",
   "products": "french-linen-duvet-cover-set,washed-cotton-duvet-cover-set,everyday-bath-towel,leather-pouf,waffle-towel,leather-weekender,hand-towel-pair,leather-satchel"
  },
  {
@@ -1446,8 +1571,33 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/leather-weekender-1.jpg",
+  "image": "assets/img/fest/au-fathers.jpg",
   "products": "leather-weekender,leather-bifold-wallet,leather-belt,leather-dopp-kit,leather-card-holder,leather-satchel,leather-desk-tray,turkish-towel"
+ },
+ {
+  "slug": "au-spring-2028-09",
+  "country": "au",
+  "type": "spring",
+  "name": "Spring",
+  "kind": "season",
+  "priority": 10,
+  "show_from": "2028-09-01",
+  "starts": null,
+  "day": null,
+  "show_until": "2028-11-30",
+  "sale_from": null,
+  "sale_until": null,
+  "headline": "Spring refresh",
+  "announce": "Fresh linen and towels for spring",
+  "edit_title": "For spring",
+  "sale_headline": "",
+  "sale_announce": "",
+  "link1_label": "Shop the edit",
+  "link1_url": "#festive",
+  "link2_label": "Corporate gifting",
+  "link2_url": "contact-us.html#bulk",
+  "image": "assets/img/fest/au-spring.jpg",
+  "products": "everyday-bath-towel,hand-towel-pair,face-washer-set,waffle-towel,french-linen-duvet-cover-set,cotton-percale-duvet-cover-set,leather-desk-tray,leather-pouf"
  },
  {
   "slug": "au-blackfriday-2028",
@@ -1487,7 +1637,7 @@
   "show_until": "2029-02-28",
   "sale_from": null,
   "sale_until": null,
-  "headline": "Summer towels",
+  "headline": "Beach and pool towels",
   "announce": "Beach towels for summer",
   "edit_title": "For summer",
   "sale_headline": "",
@@ -1496,7 +1646,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/cat/pool-stripe-beach-towel-1.jpg",
+  "image": "assets/img/fest/au-summer.jpg",
   "products": "pool-stripe-beach-towel,flat-weave-beach-towel,turkish-towel,stripe-bath-towel,waffle-towel,cotton-percale-duvet-cover-set,leather-tote,face-washer-set"
  },
  {
@@ -1521,7 +1671,7 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/fest/christmas.jpg",
+  "image": "assets/img/fest/au-christmas.jpg",
   "products": "leather-card-holder,leather-zip-wallet,leather-bifold-wallet,leather-tote,french-linen-duvet-cover-set,turkish-towel,leather-dopp-kit,leather-desk-tray"
  },
  {
@@ -1546,8 +1696,33 @@
   "link1_url": "#festive",
   "link2_label": "Corporate gifting",
   "link2_url": "contact-us.html#bulk",
-  "image": "assets/img/fest/blackfriday.jpg",
+  "image": "assets/img/fest/au-boxingday.jpg",
   "products": "leather-weekender,french-linen-duvet-cover-set,everyday-bath-towel,leather-satchel,washed-cotton-duvet-cover-set,turkish-towel,leather-tote,leather-card-holder"
+ },
+ {
+  "slug": "au-newyear-2029",
+  "country": "au",
+  "type": "newyear",
+  "name": "New Year",
+  "kind": "festival",
+  "priority": 70,
+  "show_from": "2029-01-01",
+  "starts": "2029-01-01",
+  "day": "2029-01-01",
+  "show_until": "2029-01-01",
+  "sale_from": null,
+  "sale_until": null,
+  "headline": "Happy New Year",
+  "announce": "Happy New Year from Xomexo",
+  "edit_title": "For the new year",
+  "sale_headline": "",
+  "sale_announce": "",
+  "link1_label": "Shop the edit",
+  "link1_url": "#festive",
+  "link2_label": "Corporate gifting",
+  "link2_url": "contact-us.html#bulk",
+  "image": "assets/img/fest/au-newyear.jpg",
+  "products": "french-linen-duvet-cover-set,washed-cotton-duvet-cover-set,everyday-bath-towel,waffle-towel,leather-pouf,leather-oak-stool,hand-towel-pair,leather-desk-tray"
  },
  {
   "slug": "us-christmas-2026",

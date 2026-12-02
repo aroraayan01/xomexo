@@ -9,9 +9,12 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const V = 'p12';   // asset cache version: bump when CSS or JS changes
+const V = 'p13';   // asset cache version: bump when CSS or JS changes
 const YEAR = new Date().getFullYear();
 const UPDATED = '2 December 2026';
+// MULTI_STORE: true once more than one store is open: puts back the early redirect
+// to the visitor's store and the country switch in the header and footer.
+const MULTI_STORE = false;
 const EARLY = "<script>/* send the visitor to their own country store before anything is drawn (see initStoreChooser in main.js) */\n(function () {\n  var h = location.hostname.toLowerCase(), sub = h.match(/^(au|in|us)\\.xomexo\\.com$/), bare = /^(www\\.)?xomexo\\.com$/.test(h);\n  if (!sub && !bare) return;\n  var q = new URLSearchParams(location.search);\n  if (q.has('xo-moved')) return;\n  var STORES = ['au', 'in', 'us'], forced = q.get('xo-detect');\n  var pick = forced ? null : (document.cookie.match(/(?:^|; )xo_pick=([a-z]{2})/) || [])[1];\n  if (STORES.indexOf(pick) < 0) pick = null;\n  var g = forced;\n  if (!g) {\n    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}\n    g = /^Asia\\/(Kolkata|Calcutta)$/.test(tz) ? 'in' : /^Australia\\//.test(tz) ? 'au'\n      : /^(America\\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Adak|Boise|Detroit|Juneau|Sitka|Yakutat|Nome|Metlakatla|Menominee|Indiana\\/.+|Kentucky\\/.+|North_Dakota\\/.+)|Pacific\\/Honolulu|US\\/.+)$/.test(tz) ? 'us' : 'other';\n  }\n  var to = null, why = '';\n  if (bare) { to = pick || (STORES.indexOf(g) > -1 ? g : 'au'); why = pick ? '' : (STORES.indexOf(g) > -1 ? 'auto' : 'other'); }\n  else if (!pick && STORES.indexOf(g) > -1 && g !== sub[1]) { to = g; why = 'auto'; }\n  if (!to) return;\n  q.delete('xo-detect'); q.delete('country');\n  if (why) q.set('xo-moved', why);\n  document.documentElement.style.visibility = 'hidden';\n  location.replace('https://' + to + '.xomexo.com' + location.pathname + (q.toString() ? '?' + q : '') + location.hash);\n})();</script>";
 // Each store's public address. AU_ON_BARE_DOMAIN = true would make xomexo.com
 // itself the Australian store's address (it was, before the subdomains existed).
@@ -134,7 +137,7 @@ ${home ? `<meta property="og:title" content="Xomexo | ${L.tagline}">
 <link rel="stylesheet" href="assets/css/fun.css?v=${V}">
 <link rel="stylesheet" href="assets/css/premium.css?v=${V}">
 <script>document.documentElement.className += ' js';</script>
-${EARLY}
+${MULTI_STORE ? EARLY : ''}
 ${home ? `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -160,8 +163,7 @@ function header(cc) {
   <div class="wrap header-row">
     <div class="hleft">
 ${only(cc, 'in', `      <button class="pin-chip" type="button" data-pin-chip aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Deliver to <b data-pin-label>your pincode</b></span></button>
-`)}      <button class="ctry-btn" type="button" data-store-chooser aria-haspopup="dialog" title="Change country">${L.area} <span>${L.cur}</span></button>
-      <nav class="hnav" aria-label="Main">
+`)}${MULTI_STORE ? `      <button class="ctry-btn" type="button" data-store-chooser aria-haspopup="dialog" title="Change country">${L.area} <span>${L.cur}</span></button>\n` : ''}      <nav class="hnav" aria-label="Main">
         <a href="products.html">Shop all</a>
         <a href="products.html?sort=new">New in</a>
       </nav>
@@ -227,7 +229,7 @@ ${only(cc, 'in', `          <li><a href="seller/register.php">Sell on Xomexo</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>&copy; <span data-year>${YEAR}</span> Xomexo &middot; ${L.footerPlace} &middot; <button class="ctry-link" type="button" data-store-chooser>${L.name} (${L.cur}): change</button></span>
+      <span>&copy; <span data-year>${YEAR}</span> Xomexo &middot; ${L.footerPlace}${MULTI_STORE ? ` &middot; <button class="ctry-link" type="button" data-store-chooser>${L.name} (${L.cur}): change</button>` : ''}</span>
       <div class="pay">${L.pay.map((p) => `<span>${p}</span>`).join('')}</div>
     </div>
   </div>
@@ -622,6 +624,39 @@ ${only(cc, 'in', `<h2>Cash on delivery</h2>
   }),
 };
 
+// "Coming soon" for a store that is not open yet (served by c/page.php)
+function comingSoon(cc) {
+  const L = C[cc];
+  return `<!DOCTYPE html>
+<html lang="${L.lang}" data-country="${cc}" data-flavour="${L.flavour}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xomexo ${L.name} | Coming soon</title>
+<meta name="description" content="Xomexo ${L.name} is coming soon: leather goods, duvet covers and towels, checked by hand.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/img/favicon.svg?v=${V}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=${V}">
+<link rel="stylesheet" href="/assets/css/premium.css?v=${V}">
+</head>
+<body class="soon-page">
+<main class="soon">
+  <p class="logo">Xomexo<small>${L.tagline}</small></p>
+  <h1>Xomexo ${L.name} is coming soon</h1>
+  <p class="soon-lede">Leather goods, duvet covers and towels, each one checked by hand before it ships. We are getting the ${L.name} store ready.</p>
+  <a class="btn btn--blue" href="mailto:hello@xomexo.com?subject=${encodeURIComponent('Tell me when Xomexo ' + L.name + ' opens')}">Tell me when it opens</a>
+  <div class="buti" aria-hidden="true"></div>
+  <p class="soon-foot">&copy; ${YEAR} Xomexo &middot; <a href="mailto:hello@xomexo.com">hello@xomexo.com</a></p>
+</main>
+</body>
+</html>
+`;
+}
+
 // ------------------------------------------------------------------- write
 let n = 0;
 for (const cc of ORDER) {
@@ -636,6 +671,7 @@ for (const cc of ORDER) {
     fs.writeFileSync(path.join(dir, file), out);
     n++;
   }
+  if (cc !== 'au') { fs.writeFileSync(path.join(dir, 'coming-soon.html'), comingSoon(cc)); n++; }
   // each store's own sitemap and robots.txt (served per subdomain like the pages)
   const host = hostFor(cc);
   const urls = [['', 'weekly', '1.0'], ['products.html', 'weekly', '0.9'], ['about-us.html', 'yearly', '0.5'], ['contact-us.html', 'yearly', '0.6'],

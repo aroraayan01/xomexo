@@ -22,7 +22,12 @@ if (isset($_GET['country']) && preg_match('/^[a-z]{2}$/', $cc)) setcookie('xo_co
 $byCountry = fn(string $f) => $cc !== 'au' && preg_match('/^[a-z]{2}$/', $cc) && dirname($f) === $root && str_ends_with($f, '.html') && is_file($root . '/c/' . $cc . '/' . basename($f))
     ? $root . '/c/' . $cc . '/' . basename($f) : $f;
 if (!is_file($file)) { http_response_code(404); readfile($byCountry($root . '/404.html')); exit; }
-if (str_ends_with($file, '.html') && $byCountry($file) !== $file) { $file = $byCountry($file); $mapped = true; }
+if (str_ends_with($file, '.html') && $byCountry($file) !== $file) {   // like .htaccess: through c/page.php (coming soon when the store is closed)
+    $_GET['xo_page'] = basename($file);
+    chdir($root . '/c');
+    require $root . '/c/page.php';
+    return true;
+}
 
 if (str_ends_with($file, '.php')) {
     $_SERVER['SCRIPT_FILENAME'] = $file;

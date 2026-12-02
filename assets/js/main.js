@@ -792,7 +792,7 @@
   function initStoreChooser() {
     document.addEventListener('click', function (e) { if (e.target.closest('[data-store-chooser]')) { e.preventDefault(); openChooser(guessCountry()); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeChooser(); });
-    if (!COUNTRY.all) return;
+    if (!COUNTRY.all || (COUNTRY.stores || []).length < 2) return;   // one store open: nothing to choose
     var params = new URLSearchParams(location.search), forced = params.has('xo-detect');
     if (params.has('xo-moved')) {   // we brought them here: ask (nothing is remembered until they answer)
       var why = params.get('xo-moved');

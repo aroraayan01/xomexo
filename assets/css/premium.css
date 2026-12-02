@@ -370,3 +370,13 @@ html[data-flavour="america"] .buti, html[data-flavour="america"] .footer::before
 .line-bulk { display: block; font-size: .74rem; color: var(--muted); margin: -.2rem 0 .35rem; }
 .line-bulk.is-on { color: var(--ink); font-weight: 500; }
 .line-price s { color: var(--muted); }
+
+/* "Coming soon" page of a store that is not open yet */
+.soon-page { background: #fff; }
+.soon { min-height: 100svh; display: grid; place-content: center; justify-items: center; text-align: center; gap: 1.1rem; padding: 48px 16px; max-width: 640px; margin: 0 auto; }
+.soon .logo { margin: 0 0 1.4rem; }
+.soon h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; margin: 0; }
+.soon-lede { margin: 0; color: var(--text); line-height: 1.7; max-width: 30rem; }
+.soon .buti { width: min(420px, 80vw); margin: 2rem 0 0; }
+.soon-foot { font-size: .8rem; color: var(--muted); margin: 0; }
+.soon-foot a { color: inherit; }
