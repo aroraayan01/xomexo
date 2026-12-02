@@ -349,3 +349,11 @@ html[data-flavour="neutral"] .footer { padding-top: clamp(36px, 5vw, 56px); }
 .ctry-pop .btn--block + .btn--block { margin-top: .5rem; }
 @media (max-width: 760px) { .hleft .ctry-btn { display: none; } }
 .ctry-act { text-align: right; }
+
+/* "You are in Xomexo India" after the store chooser moved someone */
+.ctry-note { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 85; width: min(560px, calc(100% - 32px));
+  display: flex; align-items: center; gap: 1rem; background: #fff; border: 1px solid var(--line); box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
+  padding: 12px 14px 12px 18px; font-size: .86rem; transition: opacity .8s; }
+.ctry-note p { margin: 0; flex: 1; line-height: 1.5; }
+.ctry-note .drawer-close { position: static; }
+.ctry-note.is-fading { opacity: 0; }

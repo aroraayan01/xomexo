@@ -9,13 +9,12 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const V = 'p7';   // asset cache version: bump when CSS or JS changes
+const V = 'p8';   // asset cache version: bump when CSS or JS changes
 const YEAR = new Date().getFullYear();
 const UPDATED = '2 December 2026';
-// Each store's public address. Australia is served on xomexo.com itself until
-// au.xomexo.com exists; then set AU_ON_BARE_DOMAIN to false (and turn the
-// redirect in .htaccess back on).
-const AU_ON_BARE_DOMAIN = true;
+// Each store's public address. AU_ON_BARE_DOMAIN = true would make xomexo.com
+// itself the Australian store's address (it was, before the subdomains existed).
+const AU_ON_BARE_DOMAIN = false;
 const hostFor = (cc) => (cc === 'au' && AU_ON_BARE_DOMAIN ? 'https://xomexo.com/' : 'https://' + cc + '.xomexo.com/');
 
 // ------------------------------------------------------------ country copy

@@ -36,11 +36,10 @@ ErrorDocument 404 /404.html
   # One store per country, each on its own subdomain: au.xomexo.com (pages at
   # the root), in.xomexo.com and us.xomexo.com (pages in c/in/ and c/us/,
   # built by bin/build-pages.js). The API, admin and assets are shared.
-  # The bare domain goes to the default store. 302, not 301: browsers keep a
-  # 301 forever, and the default store may change.
-  # OFF FOR NOW: until au.xomexo.com exists (cPanel subdomain + DNS + AutoSSL),
-  # xomexo.com itself serves the Australian store (the pages at the root).
-  # Remove the # from the next three lines once au.xomexo.com opens.
+  # The bare domain serves the Australian pages, and main.js sends each
+  # visitor on to their own store (guessed from the device time zone, or the
+  # store they chose before). A server redirect here would send everyone to
+  # one store first, so it stays off; kept for reference:
   # RewriteCond %{HTTP_HOST} ^(www\.)?xomexo\.com$ [NC]
   # RewriteCond %{REQUEST_URI} !^/\.well-known/
   # RewriteRule ^(.*)$ https://au.xomexo.com/$1 [R=302,L]

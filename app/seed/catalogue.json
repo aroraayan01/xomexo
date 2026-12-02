@@ -121,6 +121,34 @@
       "price": 5900,
       "compare": null
      }
+    },
+    "INR": {
+     "Hand towel 50 × 90cm": {
+      "price": 139900,
+      "compare": null
+     },
+     "Bath towel 70 × 140cm": {
+      "price": 279900,
+      "compare": null
+     },
+     "Bath sheet 90 × 165cm": {
+      "price": 359900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "Hand towel 50 × 90cm": {
+      "price": 1400,
+      "compare": null
+     },
+     "Bath towel 70 × 140cm": {
+      "price": 2900,
+      "compare": null
+     },
+     "Bath sheet 90 × 165cm": {
+      "price": 3900,
+      "compare": null
+     }
     }
    }
   },
@@ -180,6 +208,34 @@
      },
      "Bath sheet 90 × 165cm": {
       "price": 6500,
+      "compare": null
+     }
+    },
+    "INR": {
+     "Hand towel 50 × 90cm": {
+      "price": 149900,
+      "compare": null
+     },
+     "Bath towel 70 × 140cm": {
+      "price": 299900,
+      "compare": null
+     },
+     "Bath sheet 90 × 165cm": {
+      "price": 399900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "Hand towel 50 × 90cm": {
+      "price": 1400,
+      "compare": null
+     },
+     "Bath towel 70 × 140cm": {
+      "price": 3400,
+      "compare": null
+     },
+     "Bath sheet 90 × 165cm": {
+      "price": 4400,
       "compare": null
      }
     }
@@ -255,6 +311,26 @@
       "price": 5500,
       "compare": null
      }
+    },
+    "INR": {
+     "Bath towel 70 × 140cm": {
+      "price": 259900,
+      "compare": null
+     },
+     "Bath sheet 90 × 165cm": {
+      "price": 339900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "Bath towel 70 × 140cm": {
+      "price": 2900,
+      "compare": null
+     },
+     "Bath sheet 90 × 165cm": {
+      "price": 3400,
+      "compare": null
+     }
     }
    }
   },
@@ -315,6 +391,18 @@
       "price": 3500,
       "compare": 4400
      }
+    },
+    "INR": {
+     "": {
+      "price": 219900,
+      "compare": 269900
+     }
+    },
+    "USD": {
+     "": {
+      "price": 2400,
+      "compare": 2900
+     }
     }
    }
   },
@@ -356,6 +444,18 @@
     "AUD": {
      "": {
       "price": 2400,
+      "compare": null
+     }
+    },
+    "INR": {
+     "": {
+      "price": 149900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 1400,
       "compare": null
      }
     }
@@ -406,6 +506,18 @@
       "price": 5900,
       "compare": null
      }
+    },
+    "INR": {
+     "": {
+      "price": 359900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 3900,
+      "compare": null
+     }
     }
    }
   },
@@ -453,6 +565,18 @@
     "AUD": {
      "": {
       "price": 5500,
+      "compare": null
+     }
+    },
+    "INR": {
+     "": {
+      "price": 339900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 3400,
       "compare": null
      }
     }
@@ -526,6 +650,18 @@
       "price": 4900,
       "compare": null
      }
+    },
+    "INR": {
+     "": {
+      "price": 299900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 3400,
+      "compare": null
+     }
     }
    }
   },
@@ -582,6 +718,18 @@
     "AUD": {
      "": {
       "price": 44900,
+      "compare": null
+     }
+    },
+    "INR": {
+     "": {
+      "price": 2759900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 29900,
       "compare": null
      }
     }
@@ -649,6 +797,18 @@
       "price": 38900,
       "compare": null
      }
+    },
+    "INR": {
+     "": {
+      "price": 2389900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 25900,
+      "compare": null
+     }
     }
    }
   },
@@ -687,6 +847,18 @@
     "AUD": {
      "": {
       "price": 29900,
+      "compare": null
+     }
+    },
+    "INR": {
+     "": {
+      "price": 1839900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 19900,
       "compare": null
      }
     }
@@ -744,6 +916,18 @@
     "AUD": {
      "": {
       "price": 12900,
+      "compare": null
+     }
+    },
+    "INR": {
+     "": {
+      "price": 789900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 8400,
       "compare": null
      }
     }
@@ -810,6 +994,18 @@
       "price": 6900,
       "compare": null
      }
+    },
+    "INR": {
+     "": {
+      "price": 419900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 4400,
+      "compare": null
+     }
     }
    }
   },
@@ -853,6 +1049,18 @@
     "AUD": {
      "": {
       "price": 11900,
+      "compare": null
+     }
+    },
+    "INR": {
+     "": {
+      "price": 729900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 7900,
       "compare": null
      }
     }
@@ -912,6 +1120,18 @@
       "price": 9900,
       "compare": null
      }
+    },
+    "INR": {
+     "": {
+      "price": 609900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 6400,
+      "compare": null
+     }
     }
    }
   },
@@ -969,6 +1189,34 @@
       "price": 12900,
       "compare": null
      }
+    },
+    "INR": {
+     "80cm": {
+      "price": 789900,
+      "compare": null
+     },
+     "90cm": {
+      "price": 789900,
+      "compare": null
+     },
+     "100cm": {
+      "price": 789900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "80cm": {
+      "price": 8400,
+      "compare": null
+     },
+     "90cm": {
+      "price": 8400,
+      "compare": null
+     },
+     "100cm": {
+      "price": 8400,
+      "compare": null
+     }
     }
    }
   },
@@ -1017,6 +1265,18 @@
       "price": 54900,
       "compare": null
      }
+    },
+    "INR": {
+     "": {
+      "price": 3379900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 36400,
+      "compare": null
+     }
     }
    }
   },
@@ -1054,6 +1314,18 @@
     "AUD": {
      "": {
       "price": 38900,
+      "compare": null
+     }
+    },
+    "INR": {
+     "": {
+      "price": 2389900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 25900,
       "compare": null
      }
     }
@@ -1097,6 +1369,18 @@
     "AUD": {
      "": {
       "price": 8900,
+      "compare": null
+     }
+    },
+    "INR": {
+     "": {
+      "price": 549900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "": {
+      "price": 5900,
       "compare": null
      }
     }
@@ -1202,6 +1486,34 @@
       "price": 35900,
       "compare": null
      }
+    },
+    "INR": {
+     "Queen": {
+      "price": 1779900,
+      "compare": null
+     },
+     "King": {
+      "price": 2019900,
+      "compare": null
+     },
+     "Super King": {
+      "price": 2209900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "Queen": {
+      "price": 18900,
+      "compare": null
+     },
+     "King": {
+      "price": 21900,
+      "compare": null
+     },
+     "Super King": {
+      "price": 23900,
+      "compare": null
+     }
     }
    }
   },
@@ -1285,6 +1597,34 @@
       "price": 25900,
       "compare": null
      }
+    },
+    "INR": {
+     "Queen": {
+      "price": 1219900,
+      "compare": null
+     },
+     "King": {
+      "price": 1409900,
+      "compare": null
+     },
+     "Super King": {
+      "price": 1589900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "Queen": {
+      "price": 12900,
+      "compare": null
+     },
+     "King": {
+      "price": 14900,
+      "compare": null
+     },
+     "Super King": {
+      "price": 16900,
+      "compare": null
+     }
     }
    }
   },
@@ -1356,8 +1696,37 @@
       "price": 21900,
       "compare": null
      }
+    },
+    "INR": {
+     "Queen": {
+      "price": 1039900,
+      "compare": null
+     },
+     "King": {
+      "price": 1159900,
+      "compare": null
+     },
+     "Super King": {
+      "price": 1349900,
+      "compare": null
+     }
+    },
+    "USD": {
+     "Queen": {
+      "price": 10900,
+      "compare": null
+     },
+     "King": {
+      "price": 12400,
+      "compare": null
+     },
+     "Super King": {
+      "price": 14400,
+      "compare": null
+     }
     }
    }
   }
- ]
+ ],
+ "priceNote": "INR and USD prices started from AUD at the ECB rate of 1 Dec 2026 (1 AUD = 61.507 INR = 0.66494 USD), rounded; set real prices in Admin."
 }

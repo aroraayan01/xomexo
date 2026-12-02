@@ -20,11 +20,14 @@ Each country is its own store on its own subdomain, in its own currency:
 | India | in.xomexo.com | INR | Indian touches (madder red, block-print border, pincode chip, WhatsApp, shaadi season) | `c/in/` |
 | United States | us.xomexo.com | USD, sales tax added at confirmation | neutral | `c/us/` |
 
-- **Only Australia is open.** Admin > Countries opens or closes a store
-  (setting `countries_active`). A closed store sends visitors to an open one;
-  signed-in admins can still look around it. Open a store only after its
-  prices are set.
-- **For now** `xomexo.com` itself serves the Australian store (`AU_ON_BARE_DOMAIN` in `bin/build-pages.js`, redirect commented out in `.htaccess`). Once au.xomexo.com exists, flip both and rebuild so xomexo.com redirects (302) there.
+- **All three stores are open** (schema v6). Admin > Countries can close one
+  (setting `countries_active`); a closed store sends visitors to an open one,
+  and signed-in admins can still look around it.
+- **India and US prices** started from the Australian ones at the ECB rate of
+  1 Dec 2026 (1 AUD = 61.507 INR = 0.66494 USD), rounded to shop prices
+  (₹2,799, $29). They are starting points: set real ones per product in Admin.
+- **xomexo.com** serves the Australian pages, and main.js sends each visitor
+  straight on to their own store. There is deliberately no server redirect.
 - **Country config** is `app/countries.php`: currency, phone and postcode
   formats, states, payment methods (Australia: card link, PayID; India: COD,
   UPI, card or net banking; US: card link), tax note.
@@ -41,7 +44,12 @@ Each country is its own store on its own subdomain, in its own currency:
   Black Friday. US: New Year, Valentine's, Easter, Mother's Day, the Memorial
   Day sale, Father's Day, the Fourth of July sale, the Labor Day sale,
   Thanksgiving, Black Friday, Christmas. India keeps its calendar.
-- **Store chooser:** on a first visit the browser guesses the country from the device time zone (no location service). A visitor already in the right store sees nothing; anyone else gets "Choose your store" (closed stores show as opening soon, with a "Tell me when it opens" email link). The choice is kept a year in the `xo_store` cookie on `.xomexo.com`. The header (`AU AUD`) and footer reopen it. Test with `?xo-detect=in`.
+- **Finding the right store:** the browser guesses the country from the device time zone (no location service, nothing sent anywhere).
+  - xomexo.com sends everyone to their store (Australia when we do not deliver to their country).
+  - On a first visit to a store, a visitor from another store's country is taken to theirs, on the same page, with a note ("You are in Xomexo India ... Change country").
+  - A visitor from a country we do not deliver to sees "Choose your store".
+  - The choice is kept a year in the `xo_store` cookie on `.xomexo.com`, and is then respected everywhere. The header (`AU AUD`) and footer reopen the chooser.
+  - Test with `?xo-detect=in` (or `us`, `au`, `gb`).
 - **Locally** add `?country=in` once (it is remembered in a cookie);
   `bin/dev-router.php` then serves `c/in/`, the way `.htaccess` does for
   in.xomexo.com.

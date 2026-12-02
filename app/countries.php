@@ -50,9 +50,9 @@ const COUNTRIES = [
     ],
 ];
 const DEFAULT_COUNTRY = 'au';
-// The store the bare domain (xomexo.com, www) serves itself. Australia, until
-// au.xomexo.com exists; then set it to '' and turn the redirect in .htaccess
-// back on (and AU_ON_BARE_DOMAIN in bin/build-pages.js off).
+// What the bare domain (xomexo.com, www) answers as: its pages are the
+// Australian ones, and main.js sends every visitor on to their own store
+// (au., in. or us.xomexo.com) from there.
 const BARE_DOMAIN_COUNTRY = 'au';
 
 function active_countries(): array
@@ -105,7 +105,7 @@ function country_url(string $cc, string $path = '/'): string
 {
     $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
     if (preg_match('/^(?:[a-z]{2}\.|www\.)?([a-z0-9-]+\.[a-z.]+)$/', $host, $m) && !preg_match('/^(localhost|127\.|\d+\.)/', $m[1])) {
-        return 'https://' . ($cc === BARE_DOMAIN_COUNTRY ? '' : $cc . '.') . $m[1] . $path;
+        return 'https://' . $cc . '.' . $m[1] . $path;
     }
     return $path . (str_contains($path, '?') ? '&' : '?') . 'country=' . $cc;
 }

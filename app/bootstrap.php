@@ -66,7 +66,7 @@ function db(): PDO
 
 // Bump SCHEMA_VERSION when schema.sql gains tables; put column changes to
 // existing tables in $migrations under the version that introduces them.
-const SCHEMA_VERSION = 5;   // 3: festivals, 4: festival sales, 5: countries and prices
+const SCHEMA_VERSION = 6;   // 3: festivals, 4: festival sales, 5: countries and prices, 6: India and US open
 function migrate(PDO $pdo): void
 {
     $v = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
@@ -85,6 +85,8 @@ function migrate(PDO $pdo): void
               "ALTER TABLE festivals ADD COLUMN country TEXT NOT NULL DEFAULT 'in'",
               'UPDATE orders SET quote_total = quote_total * 100 WHERE quote_total IS NOT NULL',   // whole rupees -> paise, like every other amount now
               'DELETE FROM festivals'],   // reseeded with a calendar per country
+        // every country store opens (the owner's call, 2026-12-02); INR and USD prices are added below
+        6 => ["UPDATE settings SET value = 'au,in,us' WHERE key = 'countries_active'"],
     ];
     $pdo->exec((string) file_get_contents(__DIR__ . '/schema.sql'));
     for ($n = $v + 1; $n <= SCHEMA_VERSION; $n++) foreach ($migrations[$n] ?? [] as $sql) {
@@ -92,6 +94,7 @@ function migrate(PDO $pdo): void
         try { $pdo->exec($sql); } catch (PDOException $e) { if (stripos($e->getMessage(), 'duplicate column') === false) throw $e; }
     }
     seed_db($pdo);
+    if ($v < 6) seed_missing_prices($pdo);
     $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
 }
 
@@ -111,8 +114,20 @@ function seed_db(PDO $pdo): void
     if ((int) $pdo->query('SELECT COUNT(*) FROM product_prices')->fetchColumn() === 0) seed_catalogue($pdo);
 }
 
+// Prices from seed/catalogue.json that a product does not have yet (a new
+// currency). Never overwrites a price set in Admin.
+function seed_missing_prices(PDO $pdo): void
+{
+    $data = json_decode((string) file_get_contents(__DIR__ . '/seed/catalogue.json'), true);
+    $price = $pdo->prepare('INSERT OR IGNORE INTO product_prices (product_id, currency, variant, price, compare_at) SELECT id, ?, ?, ?, ? FROM products WHERE slug = ?');
+    foreach ($data['products'] as $x) foreach ($x['prices'] as $currency => $byVariant) {
+        if ((int) $pdo->query('SELECT COUNT(*) FROM product_prices pp JOIN products p ON p.id = pp.product_id WHERE p.slug = ' . $pdo->quote($x['slug']) . ' AND pp.currency = ' . $pdo->quote($currency))->fetchColumn()) continue;
+        foreach ($byVariant as $variant => $pr) $price->execute([$currency, $variant, $pr['price'], $pr['compare'], $x['slug']]);
+    }
+}
+
 // The three-category range (leather goods, duvet covers, towels) from
-// seed/catalogue.json, with Australian prices. Xomexo's own products from the
+// seed/catalogue.json, with prices in every currency. Xomexo's own products from the
 // earlier range are hidden, not deleted, so old orders still show them; seller
 // products stay as they are but only appear in a country once they have a
 // price in its currency. Safe to run again: products are matched by slug.
@@ -214,7 +229,7 @@ const SETTING_DEFAULTS = [
     'return_days'       => '7',
     'blocked_pincodes'  => '',            // comma separated; a prefix like "744" blocks 744xxx
     'spin_enabled'      => '1',
-    'countries_active'  => 'au',          // comma separated country codes (Admin > Countries)
+    'countries_active'  => 'au,in,us',    // comma separated country codes (Admin > Countries)
 ];
 function setting(string $key): string
 {
