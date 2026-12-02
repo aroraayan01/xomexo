@@ -12,7 +12,8 @@ $status = q("SELECT status, COUNT(*) n FROM orders WHERE created_at > $since GRO
 $total = array_sum($status);
 $top = q("SELECT i.name, SUM(i.qty) units, COUNT(DISTINCT i.order_id) orders FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.created_at > $since AND o.status <> 'cancelled' GROUP BY i.product_id, i.name ORDER BY units DESC LIMIT 10")->fetchAll();
 $sellers = q("SELECT COALESCE(s.business_name, 'Xomexo') seller, SUM(i.qty) units, SUM(i.qty * COALESCE(i.seller_price, 0)) cost FROM order_items i JOIN orders o ON o.id = i.order_id LEFT JOIN sellers s ON s.user_id = i.seller_id WHERE o.created_at > $since AND o.status <> 'cancelled' GROUP BY i.seller_id ORDER BY units DESC LIMIT 10")->fetchAll();
-$quoted = (int) qv("SELECT COALESCE(SUM(quote_total), 0) FROM orders WHERE created_at > $since AND status IN ('confirmed', 'shipped', 'delivered')");
+// by currency: an AUD order and an INR order do not add up
+$quoted = q("SELECT currency, SUM(COALESCE(quote_total, subtotal, 0)) total FROM orders WHERE created_at > $since AND status IN ('confirmed', 'shipped', 'delivered') GROUP BY currency")->fetchAll(PDO::FETCH_KEY_PAIR);
 $newCustomers = (int) qv("SELECT COUNT(*) FROM customers WHERE created_at > $since");
 $pins = q("SELECT substr(pincode, 1, 3) zone, MAX(city) city, COUNT(*) n FROM orders WHERE created_at > $since GROUP BY zone ORDER BY n DESC LIMIT 8")->fetchAll();
 $conv = $total ? round(100 * (($status['confirmed'] ?? 0) + ($status['shipped'] ?? 0) + ($status['delivered'] ?? 0)) / $total) : 0;
@@ -25,7 +26,7 @@ portal_head('admin', 'Reports', 'reports', $u);
 <div class="p-stats">
   <div class="p-stat"><b><?= $total ?></b><span>Orders</span></div>
   <div class="p-stat"><b><?= $conv ?>%</b><span>Confirmed after quote</span></div>
-  <div class="p-stat"><b><?= rupees($quoted) ?: '&#8377;0' ?></b><span>Quoted value of confirmed orders</span></div>
+  <div class="p-stat"><b><?= $quoted ? h(implode(' + ', array_map(fn($c, $t) => money((int) $t, $c), array_keys($quoted), $quoted))) : '0' ?></b><span>Value of confirmed orders</span></div>
   <div class="p-stat"><b><?= $newCustomers ?></b><span>New accounts</span></div>
 </div>
 <div class="p-card"><div class="p-head"><h2>Orders per day</h2><a class="p-link" href="/admin/export.php?what=orders&amp;days=<?= $days ?>">Download orders (CSV)</a></div>
@@ -54,7 +55,7 @@ portal_head('admin', 'Reports', 'reports', $u);
   </div>
   <div class="p-card"><h2>Where orders come from</h2>
     <?php if (!$pins): ?><p class="p-hint">No orders in this period.</p><?php else: ?>
-    <table class="p-table p-table--plain"><thead><tr><th>Pincode area</th><th>Orders</th></tr></thead><tbody>
+    <table class="p-table p-table--plain"><thead><tr><th>Postcode area</th><th>Orders</th></tr></thead><tbody>
     <?php foreach ($pins as $p) echo '<tr><td>' . h($p['zone']) . 'xxx &middot; ' . h($p['city']) . '</td><td>' . (int) $p['n'] . '</td></tr>'; ?>
     </tbody></table><?php endif; ?>
   </div>

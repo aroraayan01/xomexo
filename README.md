@@ -1,8 +1,49 @@
-# Xomexo — everyday essentials, delivered across India
+# Xomexo — leather goods, duvet covers and towels, one store per country
 
 Storefront, **Seller Hub** and **Admin** for **xomexo.com**. The shop pages are
 plain HTML, CSS and vanilla JS; the back end is plain PHP 8.2 with SQLite. No
-framework, no Composer, no build step.
+framework and no Composer. The only build step is `node bin/build-pages.js`,
+which writes each country's version of the pages.
+
+**Three categories only:** leather goods and accessories, duvet covers, towels.
+The catalogue (22 products, `app/seed/catalogue.json`, photos in
+`assets/img/cat/`) comes from the Wattle & Weave project, without its
+made-up reviews.
+
+## Countries
+
+Each country is its own store on its own subdomain, in its own currency:
+
+| Store | Address | Currency | Look | Pages |
+|---|---|---|---|---|
+| Australia (default) | au.xomexo.com | AUD, GST included | neutral | site root |
+| India | in.xomexo.com | INR | Indian touches (madder red, block-print border, pincode chip, WhatsApp, shaadi season) | `c/in/` |
+| United States | us.xomexo.com | USD, sales tax added at confirmation | neutral | `c/us/` |
+
+- **Only Australia is open.** Admin > Countries opens or closes a store
+  (setting `countries_active`). A closed store sends visitors to an open one;
+  signed-in admins can still look around it. Open a store only after its
+  prices are set.
+- `xomexo.com` and `www` redirect (302) to au.xomexo.com.
+- **Country config** is `app/countries.php`: currency, phone and postcode
+  formats, states, payment methods (Australia: card link, PayID; India: COD,
+  UPI, card or net banking; US: card link), tax note.
+- **Words and layout per country** are in `bin/build-pages.js` (the `C`
+  table and the page templates). Edit it, not the generated `.html`, and run
+  `node bin/build-pages.js`. It also writes each store's `sitemap.xml` and
+  `robots.txt`.
+- **Store details per country** (phone, registered business, tax number,
+  delivery time, blocked postcodes): Admin > Countries. Empty fields fall back
+  to Store settings.
+- **Festivals per country:** each store has its own calendar
+  (`festivals.country`). Australia: summer and winter, Christmas, the Boxing
+  Day sale, Valentine's, Easter, Mother's and Father's Day, the EOFY sale,
+  Black Friday. US: New Year, Valentine's, Easter, Mother's Day, the Memorial
+  Day sale, Father's Day, the Fourth of July sale, the Labor Day sale,
+  Thanksgiving, Black Friday, Christmas. India keeps its calendar.
+- **Locally** add `?country=in` once (it is remembered in a cookie);
+  `bin/dev-router.php` then serves `c/in/`, the way `.htaccess` does for
+  in.xomexo.com.
 
 Xomexo is the value brand. The luxury leather house that used to live on this
 domain is **Xavier Manteau**, now in its own repo, `aroraayan01/xavier-manteau`.
@@ -39,18 +80,25 @@ usually leave out.
 
 Brand colours stay Xomexo's own blue, deliberately not Meesho's purple.
 
-## No prices, by design
+## Prices and ordering
 
-The site never shows a price. Customers add products to **My List**, add a
-delivery address and tap **Place order**. The order goes to the server
-(`api/order.php`), an email goes to `hello@xomexo.com`, and we call or
-WhatsApp the customer with the price and delivery date. Nothing is charged
-until they say yes. If the server cannot be reached, the order opens in the
-customer's email app instead, so it is never lost. "Copy list for WhatsApp"
-copies the list to ask about; it does not place an order.
+Prices are shown, in each store's currency. They live in `product_prices`
+(minor units: cents, paise), one per currency, or one per size when the size
+changes the price (towels, duvet covers). Set them on each product in Admin;
+a product appears in a country only once it has a price there, for every size.
+"Was" prices show struck through.
 
-Seller prices (what a seller charges Xomexo) and the quoted total live only in
-the admin portal.
+Customers fill the **bag** (colour and size where there are any; choosing a
+colour shows that colour's photos) and tap **Place order**. The order is saved
+at the prices shown (`orders.subtotal`, `order_items.unit_price`), an email
+goes to `hello@xomexo.com`, and we confirm it within one working day: in
+Australia and the US by email with delivery and a payment link, in India by
+call or WhatsApp. Nothing is charged until the customer says yes. Admin enters
+the final **Total to pay** (items plus delivery, less any reward); the customer
+sees it in My Orders. If the server cannot be reached, the order opens in the
+customer's email app instead, so it is never lost.
+
+Seller prices (what a seller charges Xomexo) stay whole rupees and private.
 
 ## Back end: Seller Hub and Admin
 
@@ -216,17 +264,17 @@ them** (`api/spin.php`, `api/order.php`; prize lists and odds in `WHEEL` and
   Avoid small labels above every heading, clever taglines, pastel bento tiles
   and essay-style copy. **No emoji anywhere**, in copy or as icons: the owner
   reads them as an AI tell. Icons are small inline SVG line drawings.
-- **Header, footer and the list drawer** are identical on all eleven pages. They
-  are copied from `index.html` into the other pages, so a change to any of
-  them must be made on every page.
+- **Header, footer, the bag drawer and every page's words** come from
+  `bin/build-pages.js`. Change them there and rebuild; hand edits to the
+  `.html` files are lost on the next build.
 - **Photos** — `assets/img/p/`.
 
 ## Caching: bump the version when you change CSS or JS
 
 `.htaccess` caches CSS and JS for 7 days. Every page links them as
-`?v=x13` (style.css, fun.css, main.js, fun.js, account.js, favicon). When you
-change one of those files, bump it to `x14` in all eleven pages, or returning visitors keep
-the old file.
+`?v=p6` (style.css, fun.css, premium.css, main.js, fun.js, account.js,
+favicon). When you change one of those files, bump `V` at the top of
+`bin/build-pages.js` and rebuild, or returning visitors keep the old file.
 
 This matters more than usual here: Xavier Manteau used the same paths, so the
 version tag is what stops yesterday's visitors loading its cached stylesheet
@@ -270,6 +318,14 @@ su - grapme -c 'cd ~/public_html/xomexo.com && /opt/cpanel/ea-php82/root/usr/bin
 The last command prints a one-time admin password. The PHP build needs
 `pdo_sqlite`, `gd`, `mbstring` and `fileinfo`, which ea-php82 normally has
 (check with `/opt/cpanel/ea-php82/root/usr/bin/php -m`).
+
+**Country subdomains, once.** In cPanel (Domains), add `au.xomexo.com`,
+`in.xomexo.com` and `us.xomexo.com` with the **same document root** as
+xomexo.com (`public_html/xomexo.com`), point their DNS at the server, and run
+AutoSSL. `.htaccess` does the rest. The database moves itself to version 5
+on the first request: existing orders, addresses and festivals become India's,
+the old house products are hidden (not deleted), and the three-category
+catalogue is added with Australian prices.
 
 **Every deploy after that:**
 

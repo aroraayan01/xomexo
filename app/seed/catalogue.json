@@ -1,0 +1,1363 @@
+{
+ "categories": [
+  {
+   "id": "leather",
+   "name": "Leather goods & accessories",
+   "tint": "#efe7df"
+  },
+  {
+   "id": "duvet-covers",
+   "name": "Duvet covers",
+   "tint": "#eceae6"
+  },
+  {
+   "id": "towels",
+   "name": "Towels",
+   "tint": "#e9edf0"
+  }
+ ],
+ "products": [
+  {
+   "slug": "everyday-bath-towel",
+   "cat": "towels",
+   "name": "Everyday Bath Towel",
+   "blurb": "Heavy cotton terry. Soft from the first wash and still soft years later.",
+   "description": "Our most popular towel. 600gsm long-loop cotton, woven with a flat dobby border so it hangs straight on the rail. It's absorbent without being so thick that it never dries.",
+   "highlights": [
+    "600gsm cotton terry",
+    "Flat dobby border",
+    "Hanging loop",
+    "Pre-washed to reduce lint"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% cotton, 600gsm"
+    ],
+    [
+     "Care",
+     "Wash warm (40°C) with similar colours. Use half the usual detergent and skip fabric softener, which makes towels less absorbent. Line dry in the shade or tumble dry low."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "White",
+      "Stone",
+      "Mocha",
+      "Rust"
+     ],
+     "swatches": {
+      "White": "#F3F1EC",
+      "Stone": "#B8B4AD",
+      "Mocha": "#6D5646",
+      "Rust": "#A1472B"
+     }
+    },
+    {
+     "name": "Size",
+     "values": [
+      "Hand towel 50 × 90cm",
+      "Bath towel 70 × 140cm",
+      "Bath sheet 90 × 165cm"
+     ]
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/everyday-bath-towel-1.jpg",
+     "colour": "White",
+     "alt": "Stack of white bath towels"
+    },
+    {
+     "src": "assets/img/cat/everyday-bath-towel-2.jpg",
+     "colour": "White",
+     "alt": "White towels folded on a rack"
+    },
+    {
+     "src": "assets/img/cat/everyday-bath-towel-3.jpg",
+     "colour": "White",
+     "alt": "White towel hanging in morning light"
+    },
+    {
+     "src": "assets/img/cat/everyday-bath-towel-4.jpg",
+     "colour": "Stone",
+     "alt": "Folded stone grey towels"
+    },
+    {
+     "src": "assets/img/cat/everyday-bath-towel-5.jpg",
+     "colour": "Stone",
+     "alt": "Rolled grey towel showing the terry loops"
+    },
+    {
+     "src": "assets/img/cat/everyday-bath-towel-6.jpg",
+     "colour": "Mocha",
+     "alt": "Mocha and stone towels on a timber stool"
+    },
+    {
+     "src": "assets/img/cat/everyday-bath-towel-7.jpg",
+     "colour": "Mocha",
+     "alt": "Mocha towel on a heated rail"
+    },
+    {
+     "src": "assets/img/cat/everyday-bath-towel-8.jpg",
+     "colour": "Rust",
+     "alt": "Rust towels rolled on a rail"
+    }
+   ],
+   "tag": "Trending",
+   "prices": {
+    "AUD": {
+     "Hand towel 50 × 90cm": {
+      "price": 2200,
+      "compare": null
+     },
+     "Bath towel 70 × 140cm": {
+      "price": 4500,
+      "compare": null
+     },
+     "Bath sheet 90 × 165cm": {
+      "price": 5900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "stripe-bath-towel",
+   "cat": "towels",
+   "name": "Stripe Bath Towel",
+   "blurb": "A wide navy stripe, woven in rather than printed.",
+   "description": "Same weight and feel as our Everyday towel, with a yarn-dyed stripe that won't fade on the line. Works in a white bathroom, a beach house or a kid's room.",
+   "highlights": [
+    "600gsm cotton terry",
+    "Yarn-dyed stripe",
+    "Hanging loop"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% cotton, 600gsm"
+    ],
+    [
+     "Care",
+     "Wash warm (40°C) with similar colours. Use half the usual detergent and skip fabric softener, which makes towels less absorbent. Line dry in the shade or tumble dry low."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Size",
+     "values": [
+      "Hand towel 50 × 90cm",
+      "Bath towel 70 × 140cm",
+      "Bath sheet 90 × 165cm"
+     ]
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/stripe-bath-towel-1.jpg",
+     "colour": "",
+     "alt": "Folded navy and white striped towels"
+    },
+    {
+     "src": "assets/img/cat/stripe-bath-towel-2.jpg",
+     "colour": "",
+     "alt": "Rolled navy stripe towels"
+    }
+   ],
+   "tag": "Trending",
+   "prices": {
+    "AUD": {
+     "Hand towel 50 × 90cm": {
+      "price": 2500,
+      "compare": null
+     },
+     "Bath towel 70 × 140cm": {
+      "price": 4900,
+      "compare": null
+     },
+     "Bath sheet 90 × 165cm": {
+      "price": 6500,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "waffle-towel",
+   "cat": "towels",
+   "name": "Waffle Towel",
+   "blurb": "Lightweight waffle weave that dries fast in humid bathrooms.",
+   "description": "Less fabric against your skin and more air in the weave, so it dries in a few hours instead of a day. Good for small bathrooms without a window, the gym bag, and travel.",
+   "highlights": [
+    "Deep waffle weave",
+    "Dries much faster than terry",
+    "Packs down small",
+    "Shrinks slightly on first wash, which tightens the weave"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% cotton waffle"
+    ],
+    [
+     "Care",
+     "Wash warm. Tumble dry low or line dry. Expect around 3% shrinkage on the first wash."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Oat",
+      "Blush"
+     ],
+     "swatches": {
+      "Oat": "#D6C4A6",
+      "Blush": "#E8C8C1"
+     }
+    },
+    {
+     "name": "Size",
+     "values": [
+      "Bath towel 70 × 140cm",
+      "Bath sheet 90 × 165cm"
+     ]
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/waffle-towel-1.jpg",
+     "colour": "Oat",
+     "alt": "Oat waffle towel hanging on a tiled wall"
+    },
+    {
+     "src": "assets/img/cat/waffle-towel-2.jpg",
+     "colour": "Oat",
+     "alt": "Oat waffle towel on a timber hanger"
+    },
+    {
+     "src": "assets/img/cat/waffle-towel-3.jpg",
+     "colour": "Blush",
+     "alt": "Two folded blush waffle towels"
+    }
+   ],
+   "tag": "New",
+   "prices": {
+    "AUD": {
+     "Bath towel 70 × 140cm": {
+      "price": 4200,
+      "compare": null
+     },
+     "Bath sheet 90 × 165cm": {
+      "price": 5500,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "hand-towel-pair",
+   "cat": "towels",
+   "name": "Hand Towel Pair",
+   "blurb": "Two hand towels for the basin or the guest bathroom.",
+   "description": "Cut from the same 600gsm cotton as our Everyday towel, sold as a pair.",
+   "highlights": [
+    "Set of two",
+    "50 × 90cm each",
+    "600gsm cotton"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% cotton, 600gsm"
+    ],
+    [
+     "Size",
+     "Pair · 50 × 90cm"
+    ],
+    [
+     "Care",
+     "Wash warm (40°C) with similar colours. Use half the usual detergent and skip fabric softener, which makes towels less absorbent. Line dry in the shade or tumble dry low."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "White",
+      "Charcoal"
+     ],
+     "swatches": {
+      "White": "#F3F1EC",
+      "Charcoal": "#3B3B3D"
+     }
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/hand-towel-pair-1.jpg",
+     "colour": "White",
+     "alt": "White hand towel on a ring against stone"
+    },
+    {
+     "src": "assets/img/cat/hand-towel-pair-2.jpg",
+     "colour": "Charcoal",
+     "alt": "Charcoal and white towels hanging by a bath"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 3500,
+      "compare": 4400
+     }
+    }
+   }
+  },
+  {
+   "slug": "face-washer-set",
+   "cat": "towels",
+   "name": "Face Washer Set",
+   "blurb": "Four face washers with hanging loops.",
+   "description": "Small, soft, and the towel that gets used most. Four 30 × 30cm washers in one colour.",
+   "highlights": [
+    "Set of four",
+    "30 × 30cm each",
+    "Hanging loop on each"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% cotton, 600gsm"
+    ],
+    [
+     "Size",
+     "Set of 4 · 30 × 30cm"
+    ],
+    [
+     "Care",
+     "Wash warm (40°C) with similar colours. Use half the usual detergent and skip fabric softener, which makes towels less absorbent. Line dry in the shade or tumble dry low."
+    ]
+   ],
+   "options": [],
+   "images": [
+    {
+     "src": "assets/img/cat/face-washer-set-1.jpg",
+     "colour": "",
+     "alt": "Forest green and white face washers folded"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 2400,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "pool-stripe-beach-towel",
+   "cat": "towels",
+   "name": "Pool Stripe Beach Towel",
+   "blurb": "Thick cabana-stripe terry, long enough for a banana lounge.",
+   "description": "A proper plush beach towel at 90 × 180cm with a wide woven stripe. Heavier than our flat-weave, so better for the pool than a long beach walk.",
+   "highlights": [
+    "500gsm cotton terry",
+    "90 × 180cm",
+    "Woven cabana stripe"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% cotton terry, 500gsm"
+    ],
+    [
+     "Size",
+     "90 × 180cm"
+    ],
+    [
+     "Care",
+     "Rinse in fresh water after salt or chlorine. Wash warm, line dry in the shade."
+    ]
+   ],
+   "options": [],
+   "images": [
+    {
+     "src": "assets/img/cat/pool-stripe-beach-towel-1.jpg",
+     "colour": "",
+     "alt": "Sky blue striped towel on a pool lounger"
+    },
+    {
+     "src": "assets/img/cat/pool-stripe-beach-towel-2.jpg",
+     "colour": "",
+     "alt": "Striped towel on the sand"
+    }
+   ],
+   "tag": "Trending",
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 5900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "flat-weave-beach-towel",
+   "cat": "towels",
+   "name": "Flat-Weave Beach Towel",
+   "blurb": "Light, quick-drying, and sand shakes straight off.",
+   "description": "No loops for sand to get stuck in. It folds down to nothing, dries in an hour in the sun, and doubles as a picnic rug.",
+   "highlights": [
+    "Flat cotton weave",
+    "Sand shakes off",
+    "Dries in about an hour in the sun",
+    "Knotted fringe"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% cotton flat weave"
+    ],
+    [
+     "Size",
+     "90 × 170cm"
+    ],
+    [
+     "Care",
+     "Wash cold and line dry. Gets softer with every wash."
+    ]
+   ],
+   "options": [],
+   "images": [
+    {
+     "src": "assets/img/cat/flat-weave-beach-towel-1.jpg",
+     "colour": "",
+     "alt": "White towel with indigo stripes on coastal rocks"
+    },
+    {
+     "src": "assets/img/cat/flat-weave-beach-towel-2.jpg",
+     "colour": "",
+     "alt": "Towel laid out on an empty beach"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 5500,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "turkish-towel",
+   "cat": "towels",
+   "name": "Turkish Towel",
+   "blurb": "Hand-loomed peshtemal. Beach towel, sarong or throw.",
+   "description": "Thin, strong and quick to dry, with a hand-knotted fringe. It takes up almost no room in a bag, and it gets softer and more absorbent the more you wash it.",
+   "highlights": [
+    "Hand-loomed",
+    "Hand-knotted fringe",
+    "100 × 180cm",
+    "Packs very small"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% Turkish cotton"
+    ],
+    [
+     "Size",
+     "100 × 180cm"
+    ],
+    [
+     "Care",
+     "Wash cold on a gentle cycle. Line dry. Don't tumble dry, which frays the fringe."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Natural",
+      "Rose Stripe"
+     ],
+     "swatches": {
+      "Natural": "#E4DAC7",
+      "Rose Stripe": "#E0B3AE"
+     }
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/turkish-towel-1.jpg",
+     "colour": "Natural",
+     "alt": "Rolled natural Turkish towels with fringe"
+    },
+    {
+     "src": "assets/img/cat/turkish-towel-2.jpg",
+     "colour": "Natural",
+     "alt": "Stack of natural Turkish towels"
+    },
+    {
+     "src": "assets/img/cat/turkish-towel-3.jpg",
+     "colour": "Rose Stripe",
+     "alt": "Rose striped Turkish towel with flowers on the sand"
+    },
+    {
+     "src": "assets/img/cat/turkish-towel-4.jpg",
+     "colour": "",
+     "alt": "Turkish towels hanging on a rack"
+    }
+   ],
+   "tag": "New",
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 4900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-weekender",
+   "cat": "leather",
+   "name": "The Weekender",
+   "blurb": "A full-grain leather duffel sized for two or three nights away.",
+   "description": "Cut from thick full-grain leather that darkens and softens with use. Solid brass hardware, a cotton-lined interior with a zip pocket, and a detachable shoulder strap. It fits in most overhead lockers.",
+   "highlights": [
+    "Full-grain cowhide leather",
+    "Solid brass hardware",
+    "Cotton canvas lining, internal zip pocket",
+    "Detachable padded shoulder strap",
+    "50 × 26 × 28cm, about 36 litres"
+   ],
+   "details": [
+    [
+     "Material",
+     "Full-grain cowhide, brass, cotton canvas lining"
+    ],
+    [
+     "Care",
+     "Wipe with a dry cloth. Condition with a leather balm every few months. Keep out of prolonged direct sun. Marks and creases are part of how full-grain leather ages."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Espresso",
+      "Tan"
+     ],
+     "swatches": {
+      "Espresso": "#3E2419",
+      "Tan": "#9A5F32"
+     }
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-weekender-1.jpg",
+     "colour": "Espresso",
+     "alt": "Espresso leather weekender on an open road"
+    },
+    {
+     "src": "assets/img/cat/leather-weekender-2.jpg",
+     "colour": "Tan",
+     "alt": "Tan leather weekender on stone steps"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 44900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-satchel",
+   "cat": "leather",
+   "name": "Leather Satchel",
+   "blurb": "Buckled flap satchel that fits a 14-inch laptop.",
+   "description": "A classic two-buckle satchel in full-grain leather with a padded laptop sleeve, two front pockets and an adjustable strap.",
+   "highlights": [
+    "Full-grain leather",
+    "Fits a 14-inch laptop",
+    "Two front pockets",
+    "Adjustable shoulder strap",
+    "38 × 28 × 10cm"
+   ],
+   "details": [
+    [
+     "Material",
+     "Full-grain cowhide, brass buckles"
+    ],
+    [
+     "Care",
+     "Wipe with a dry cloth and condition every few months."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Tan",
+      "Chestnut",
+      "Dark Brown"
+     ],
+     "swatches": {
+      "Tan": "#A5652F",
+      "Chestnut": "#6B3A22",
+      "Dark Brown": "#3A2419"
+     }
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-satchel-1.jpg",
+     "colour": "Tan",
+     "alt": "Tan leather satchel close up"
+    },
+    {
+     "src": "assets/img/cat/leather-satchel-2.jpg",
+     "colour": "Chestnut",
+     "alt": "Chestnut leather satchel on stone"
+    },
+    {
+     "src": "assets/img/cat/leather-satchel-3.jpg",
+     "colour": "Dark Brown",
+     "alt": "Dark brown leather satchel on a timber stool"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 38900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-tote",
+   "cat": "leather",
+   "name": "Leather Tote",
+   "blurb": "An unlined, everyday tote in soft tan leather.",
+   "description": "A simple open tote with long handles that sit comfortably on the shoulder. Unlined, so it stays light and shows the natural back of the hide.",
+   "highlights": [
+    "Full-grain leather",
+    "Unlined",
+    "Internal slip pocket",
+    "36 × 40 × 12cm"
+   ],
+   "details": [
+    [
+     "Material",
+     "Full-grain cowhide"
+    ],
+    [
+     "Care",
+     "Wipe with a dry cloth and condition every few months."
+    ]
+   ],
+   "options": [],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-tote-1.jpg",
+     "colour": "",
+     "alt": "Tan leather tote hanging on a wall"
+    }
+   ],
+   "tag": "New",
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 29900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-dopp-kit",
+   "cat": "leather",
+   "name": "Leather Toiletry Bag",
+   "blurb": "A zip-top toiletry bag with a water-resistant lining.",
+   "description": "Wide enough to see everything at a glance, with a wipe-clean lining for the inevitable leaking bottle.",
+   "highlights": [
+    "Full-grain leather",
+    "Water-resistant lining",
+    "Brass zip",
+    "25 × 13 × 14cm"
+   ],
+   "details": [
+    [
+     "Material",
+     "Full-grain cowhide, nylon lining"
+    ],
+    [
+     "Care",
+     "Wipe the lining clean. Condition the leather occasionally."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Chestnut",
+      "Black"
+     ],
+     "swatches": {
+      "Chestnut": "#7A3F22",
+      "Black": "#1E1C1B"
+     }
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-dopp-kit-1.jpg",
+     "colour": "Chestnut",
+     "alt": "Chestnut leather toiletry bag with shaving brush"
+    },
+    {
+     "src": "assets/img/cat/leather-dopp-kit-2.jpg",
+     "colour": "Black",
+     "alt": "Black leather toiletry bag"
+    }
+   ],
+   "tag": "Trending",
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 12900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-card-holder",
+   "cat": "leather",
+   "name": "Card Holder",
+   "blurb": "Four card slots and a centre pocket. Hand-stitched edges.",
+   "description": "Slim enough for a front pocket. Vegetable-tanned leather that develops a rich patina over time.",
+   "highlights": [
+    "Vegetable-tanned leather",
+    "Four card slots, one centre pocket",
+    "Hand-stitched",
+    "10 × 7cm"
+   ],
+   "details": [
+    [
+     "Material",
+     "Vegetable-tanned cowhide, waxed linen thread"
+    ],
+    [
+     "Care",
+     "Keep dry. Condition occasionally."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Tan",
+      "Oxblood",
+      "Black"
+     ],
+     "swatches": {
+      "Tan": "#B06A33",
+      "Oxblood": "#5A1E1C",
+      "Black": "#1C1B1A"
+     }
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-card-holder-1.jpg",
+     "colour": "Tan",
+     "alt": "Tan leather card holder on a workbench"
+    },
+    {
+     "src": "assets/img/cat/leather-card-holder-2.jpg",
+     "colour": "Oxblood",
+     "alt": "Oxblood leather card holder on concrete"
+    },
+    {
+     "src": "assets/img/cat/leather-card-holder-3.jpg",
+     "colour": "Black",
+     "alt": "Black leather card wallet, open"
+    }
+   ],
+   "tag": "Trending",
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 6900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-bifold-wallet",
+   "cat": "leather",
+   "name": "Bifold Wallet",
+   "blurb": "A slim bifold with six card slots and a note pocket.",
+   "description": "Classic, slim and built to last years in a back pocket.",
+   "highlights": [
+    "Full-grain leather",
+    "Six card slots",
+    "Full-length note pocket",
+    "11 × 9cm closed"
+   ],
+   "details": [
+    [
+     "Material",
+     "Full-grain cowhide"
+    ],
+    [
+     "Care",
+     "Keep dry. Condition occasionally."
+    ]
+   ],
+   "options": [],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-bifold-wallet-1.jpg",
+     "colour": "",
+     "alt": "Chestnut leather bifold wallet with an awl"
+    },
+    {
+     "src": "assets/img/cat/leather-bifold-wallet-2.jpg",
+     "colour": "",
+     "alt": "Chestnut bifold wallet in mid-air"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 11900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-zip-wallet",
+   "cat": "leather",
+   "name": "Zip Wallet & Key Fob",
+   "blurb": "A compact zip wallet with a matching key fob.",
+   "description": "Room for cards, notes and coins behind a smooth metal zip, plus a leather key fob in the same hide.",
+   "highlights": [
+    "Full-grain leather",
+    "L-shaped zip",
+    "Matching key fob",
+    "11 × 9cm"
+   ],
+   "details": [
+    [
+     "Material",
+     "Full-grain cowhide"
+    ],
+    [
+     "Care",
+     "Keep dry. Condition occasionally."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Tan",
+      "Black"
+     ],
+     "swatches": {
+      "Tan": "#B36C35",
+      "Black": "#1C1B1A"
+     }
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-zip-wallet-1.jpg",
+     "colour": "Tan",
+     "alt": "Tan zip wallet and key fob"
+    },
+    {
+     "src": "assets/img/cat/leather-zip-wallet-2.jpg",
+     "colour": "Black",
+     "alt": "Black zip wallet and key strap"
+    }
+   ],
+   "tag": "New",
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 9900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-belt",
+   "cat": "leather",
+   "name": "Leather Belt",
+   "blurb": "A 35mm belt cut from a single strip of bridle leather.",
+   "description": "No layers glued together, so it won't split or peel. Solid brass buckle, held with screws so it can be replaced.",
+   "highlights": [
+    "Single-piece leather",
+    "Solid brass buckle",
+    "35mm wide",
+    "Sizes 80 to 100cm"
+   ],
+   "details": [
+    [
+     "Material",
+     "Cowhide, solid brass"
+    ],
+    [
+     "Care",
+     "Condition occasionally."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Size",
+     "values": [
+      "80cm",
+      "90cm",
+      "100cm"
+     ]
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-belt-1.jpg",
+     "colour": "",
+     "alt": "Tan leather belt with brass buckle"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "80cm": {
+      "price": 12900,
+      "compare": null
+     },
+     "90cm": {
+      "price": 12900,
+      "compare": null
+     },
+     "100cm": {
+      "price": 12900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-pouf",
+   "cat": "leather",
+   "name": "Leather Pouf",
+   "blurb": "A stitched leather pouf with a firm, supportive fill.",
+   "description": "Extra seating, a footrest or a side table. Real leather rather than PU, so it wears in rather than cracking.",
+   "highlights": [
+    "Genuine leather cover",
+    "Firm foam and fibre fill",
+    "45cm diameter, 45cm high"
+   ],
+   "details": [
+    [
+     "Material",
+     "Cowhide leather cover, foam fill"
+    ],
+    [
+     "Size",
+     "45 × 45cm"
+    ],
+    [
+     "Care",
+     "Wipe with a dry cloth. Condition every six months."
+    ]
+   ],
+   "options": [],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-pouf-1.jpg",
+     "colour": "",
+     "alt": "Cognac leather pouf on a concrete floor"
+    },
+    {
+     "src": "assets/img/cat/leather-pouf-2.jpg",
+     "colour": "",
+     "alt": "Cognac leather pouf from above"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 54900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-oak-stool",
+   "cat": "leather",
+   "name": "Leather & Oak Stool",
+   "blurb": "A padded leather seat on turned oak legs.",
+   "description": "A small stool for the end of the bed, the entry or the dressing table.",
+   "highlights": [
+    "Leather seat",
+    "Solid oak legs",
+    "40cm diameter, 45cm high"
+   ],
+   "details": [
+    [
+     "Material",
+     "Cowhide leather, solid oak"
+    ],
+    [
+     "Care",
+     "Wipe the leather with a dry cloth. Condition every six months."
+    ]
+   ],
+   "options": [],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-oak-stool-1.jpg",
+     "colour": "",
+     "alt": "Leather stool with oak legs and a book"
+    }
+   ],
+   "tag": "New",
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 38900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "leather-desk-tray",
+   "cat": "leather",
+   "name": "Leather Desk Tray",
+   "blurb": "A stitched leather tray for keys, notebooks and the things you lose.",
+   "description": "Made from a single piece of vegetable-tanned leather, folded and stitched at the corners.",
+   "highlights": [
+    "Vegetable-tanned leather",
+    "Hand-stitched corners",
+    "28 × 19 × 5cm"
+   ],
+   "details": [
+    [
+     "Material",
+     "Vegetable-tanned cowhide"
+    ],
+    [
+     "Size",
+     "28 × 19cm"
+    ],
+    [
+     "Care",
+     "Wipe with a dry cloth. Condition occasionally."
+    ]
+   ],
+   "options": [],
+   "images": [
+    {
+     "src": "assets/img/cat/leather-desk-tray-1.jpg",
+     "colour": "",
+     "alt": "Tan leather tray holding notebooks"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "": {
+      "price": 8900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "french-linen-duvet-cover-set",
+   "cat": "duvet-covers",
+   "name": "French Linen Duvet Cover Set",
+   "blurb": "Stonewashed French flax linen. Soft from day one, and it only gets better.",
+   "description": "Woven from French-grown flax and stonewashed for a soft, lived-in feel. Linen is breathable in summer and holds warmth in winter. The set includes a duvet cover with hidden button closure and two matching standard pillowcases.",
+   "highlights": [
+    "100% French flax linen",
+    "Stonewashed",
+    "Duvet cover with hidden coconut-button closure",
+    "Two standard pillowcases (48 × 73cm)",
+    "Inner corner ties"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% linen from French flax"
+    ],
+    [
+     "Care",
+     "Machine wash cold or warm on a gentle cycle. Line dry or tumble dry low. Linen is meant to look relaxed; no ironing needed."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "White",
+      "Stone",
+      "Sage",
+      "Mocha"
+     ],
+     "swatches": {
+      "White": "#F3F1EB",
+      "Stone": "#B8B2A8",
+      "Sage": "#7E8C74",
+      "Mocha": "#8A7765"
+     }
+    },
+    {
+     "name": "Size",
+     "values": [
+      "Queen",
+      "King",
+      "Super King"
+     ]
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/french-linen-duvet-cover-set-1.jpg",
+     "colour": "White",
+     "alt": "White linen quilt cover in a bright bedroom"
+    },
+    {
+     "src": "assets/img/cat/french-linen-duvet-cover-set-2.jpg",
+     "colour": "White",
+     "alt": "Close-up of white linen pillowcases"
+    },
+    {
+     "src": "assets/img/cat/french-linen-duvet-cover-set-3.jpg",
+     "colour": "Stone",
+     "alt": "Stone grey linen bedding, unmade"
+    },
+    {
+     "src": "assets/img/cat/french-linen-duvet-cover-set-4.jpg",
+     "colour": "Stone",
+     "alt": "Stone linen in low morning light"
+    },
+    {
+     "src": "assets/img/cat/french-linen-duvet-cover-set-5.jpg",
+     "colour": "Sage",
+     "alt": "Sage linen bedding on a timber bed"
+    },
+    {
+     "src": "assets/img/cat/french-linen-duvet-cover-set-6.jpg",
+     "colour": "Sage",
+     "alt": "Sage linen quilt cover and pillows"
+    },
+    {
+     "src": "assets/img/cat/french-linen-duvet-cover-set-7.jpg",
+     "colour": "Mocha",
+     "alt": "Mocha linen quilt cover, rumpled"
+    }
+   ],
+   "tag": "Trending",
+   "prices": {
+    "AUD": {
+     "Queen": {
+      "price": 28900,
+      "compare": null
+     },
+     "King": {
+      "price": 32900,
+      "compare": null
+     },
+     "Super King": {
+      "price": 35900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "washed-cotton-duvet-cover-set",
+   "cat": "duvet-covers",
+   "name": "Washed Cotton Duvet Cover Set",
+   "blurb": "Garment-washed cotton with a soft, slightly crumpled finish.",
+   "description": "Long-staple cotton, garment-washed after sewing so it arrives soft and does not need ironing. The set is a duvet cover with a hidden button closure and two matching standard pillowcases.",
+   "highlights": [
+    "100% long-staple cotton",
+    "Garment washed",
+    "Hidden button closure and inner corner ties",
+    "Two standard pillowcases (48 × 73cm)"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% cotton"
+    ],
+    [
+     "Care",
+     "Machine wash warm. Tumble dry low or line dry. No ironing needed."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "White",
+      "Oat"
+     ],
+     "swatches": {
+      "White": "#F3F1EB",
+      "Oat": "#E6DCC6"
+     }
+    },
+    {
+     "name": "Size",
+     "values": [
+      "Queen",
+      "King",
+      "Super King"
+     ]
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/washed-cotton-duvet-cover-set-1.jpg",
+     "colour": "White",
+     "alt": "White linen sheets on a timber bed with cushions"
+    },
+    {
+     "src": "assets/img/cat/washed-cotton-duvet-cover-set-2.jpg",
+     "colour": "White",
+     "alt": "White linen bed in a bright room"
+    },
+    {
+     "src": "assets/img/cat/washed-cotton-duvet-cover-set-3.jpg",
+     "colour": "Oat",
+     "alt": "Close-up of oat linen sheet"
+    },
+    {
+     "src": "assets/img/cat/washed-cotton-duvet-cover-set-4.jpg",
+     "colour": "Oat",
+     "alt": "Oat linen pillowcases by the window"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "Queen": {
+      "price": 19900,
+      "compare": null
+     },
+     "King": {
+      "price": 22900,
+      "compare": null
+     },
+     "Super King": {
+      "price": 25900,
+      "compare": null
+     }
+    }
+   }
+  },
+  {
+   "slug": "cotton-percale-duvet-cover-set",
+   "cat": "duvet-covers",
+   "name": "Cotton Percale Duvet Cover Set",
+   "blurb": "Crisp, cool 300-thread-count percale for warm nights.",
+   "description": "A matte, crisp percale weave that stays cool against the skin, like a well-pressed shirt. The set is a duvet cover with a hidden button closure and two matching standard pillowcases.",
+   "highlights": [
+    "100% cotton percale, 300 thread count",
+    "Hidden button closure and inner corner ties",
+    "Two standard pillowcases (48 × 73cm)"
+   ],
+   "details": [
+    [
+     "Material",
+     "100% cotton percale"
+    ],
+    [
+     "Care",
+     "Machine wash warm. Line dry or tumble dry low. Iron warm for a crisp finish."
+    ]
+   ],
+   "options": [
+    {
+     "name": "Size",
+     "values": [
+      "Queen",
+      "King",
+      "Super King"
+     ]
+    }
+   ],
+   "images": [
+    {
+     "src": "assets/img/cat/cotton-percale-duvet-cover-set-1.jpg",
+     "colour": "",
+     "alt": "Light bamboo quilt on a timber bed"
+    },
+    {
+     "src": "assets/img/cat/cotton-percale-duvet-cover-set-2.jpg",
+     "colour": "",
+     "alt": "Summer quilt in afternoon sun"
+    },
+    {
+     "src": "assets/img/cat/cotton-percale-duvet-cover-set-3.jpg",
+     "colour": "",
+     "alt": "White wool quilt on a low bed by the window"
+    },
+    {
+     "src": "assets/img/cat/cotton-percale-duvet-cover-set-4.jpg",
+     "colour": "",
+     "alt": "Wool quilt on a timber bed in soft light"
+    }
+   ],
+   "tag": null,
+   "prices": {
+    "AUD": {
+     "Queen": {
+      "price": 16900,
+      "compare": null
+     },
+     "King": {
+      "price": 18900,
+      "compare": null
+     },
+     "Super King": {
+      "price": 21900,
+      "compare": null
+     }
+    }
+   }
+  }
+ ]
+}

@@ -31,7 +31,9 @@ if (cfg('production')) {
     ini_set('display_errors', '1');
     error_reporting(E_ALL);
 }
-date_default_timezone_set('Asia/Kolkata');
+require __DIR__ . '/countries.php';
+// dates (order refs, "today" for festivals) follow the country this request is for
+date_default_timezone_set(COUNTRIES[current_country()]['tz']);
 
 /* ---------------------------------------------------------------- database */
 
@@ -64,7 +66,7 @@ function db(): PDO
 
 // Bump SCHEMA_VERSION when schema.sql gains tables; put column changes to
 // existing tables in $migrations under the version that introduces them.
-const SCHEMA_VERSION = 4;   // 3: festivals, 4: festival sales
+const SCHEMA_VERSION = 5;   // 3: festivals, 4: festival sales, 5: countries and prices
 function migrate(PDO $pdo): void
 {
     $v = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
@@ -74,6 +76,15 @@ function migrate(PDO $pdo): void
               "ALTER TABLE festivals ADD COLUMN sale_headline TEXT NOT NULL DEFAULT ''", "ALTER TABLE festivals ADD COLUMN sale_announce TEXT NOT NULL DEFAULT ''",
               "ALTER TABLE orders ADD COLUMN sale TEXT NOT NULL DEFAULT ''",
               'DELETE FROM festivals'],   // the calendar was rebuilt with sales; it had never been deployed, so reseed
+        // Countries: everything before this was the India store, so existing rows default to India.
+        5 => ["ALTER TABLE products ADD COLUMN description TEXT NOT NULL DEFAULT ''", "ALTER TABLE products ADD COLUMN highlights TEXT NOT NULL DEFAULT '[]'",
+              "ALTER TABLE products ADD COLUMN img_colour TEXT NOT NULL DEFAULT ''", "ALTER TABLE product_images ADD COLUMN colour TEXT NOT NULL DEFAULT ''",
+              "ALTER TABLE addresses ADD COLUMN country TEXT NOT NULL DEFAULT 'in'",
+              "ALTER TABLE orders ADD COLUMN country TEXT NOT NULL DEFAULT 'in'", "ALTER TABLE orders ADD COLUMN currency TEXT NOT NULL DEFAULT 'INR'",
+              'ALTER TABLE orders ADD COLUMN subtotal INTEGER', 'ALTER TABLE order_items ADD COLUMN unit_price INTEGER',
+              "ALTER TABLE festivals ADD COLUMN country TEXT NOT NULL DEFAULT 'in'",
+              'UPDATE orders SET quote_total = quote_total * 100 WHERE quote_total IS NOT NULL',   // whole rupees -> paise, like every other amount now
+              'DELETE FROM festivals'],   // reseeded with a calendar per country
     ];
     $pdo->exec((string) file_get_contents(__DIR__ . '/schema.sql'));
     for ($n = $v + 1; $n <= SCHEMA_VERSION; $n++) foreach ($migrations[$n] ?? [] as $sql) {
@@ -84,56 +95,79 @@ function migrate(PDO $pdo): void
     $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
 }
 
-// First run: the categories, products and festival calendar the storefront started with.
+// First run (and the move to countries): the festival calendars and the catalogue.
 function seed_db(PDO $pdo): void
 {
     if ((int) $pdo->query('SELECT COUNT(*) FROM festivals')->fetchColumn() === 0) {
-        $f = $pdo->prepare('INSERT INTO festivals (slug, type, name, kind, priority, show_from, day, show_until, headline, announce, edit_title,
+        $f = $pdo->prepare('INSERT INTO festivals (slug, country, type, name, kind, priority, show_from, day, show_until, headline, announce, edit_title,
                               link1_label, link1_url, link2_label, link2_url, image, products, starts, sale_from, sale_until, sale_headline, sale_announce)
-                              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+                              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
         foreach (json_decode((string) file_get_contents(__DIR__ . '/seed/festivals.json'), true) as $x) {
-            $f->execute([$x['slug'], $x['type'], $x['name'], $x['kind'], $x['priority'], $x['show_from'], $x['day'], $x['show_until'], $x['headline'],
+            $f->execute([$x['slug'], $x['country'], $x['type'], $x['name'], $x['kind'], $x['priority'], $x['show_from'], $x['day'], $x['show_until'], $x['headline'],
                          $x['announce'], $x['edit_title'], $x['link1_label'], $x['link1_url'], $x['link2_label'], $x['link2_url'], $x['image'], $x['products'],
                          $x['starts'], $x['sale_from'], $x['sale_until'], $x['sale_headline'], $x['sale_announce']]);
         }
     }
-    if ((int) $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn() > 0) return;
-    $cats = json_decode((string) file_get_contents(__DIR__ . '/seed/categories.json'), true);
-    $prods = json_decode((string) file_get_contents(__DIR__ . '/seed/products.json'), true);
+    if ((int) $pdo->query('SELECT COUNT(*) FROM product_prices')->fetchColumn() === 0) seed_catalogue($pdo);
+}
+
+// The three-category range (leather goods, duvet covers, towels) from
+// seed/catalogue.json, with Australian prices. Xomexo's own products from the
+// earlier range are hidden, not deleted, so old orders still show them; seller
+// products stay as they are but only appear in a country once they have a
+// price in its currency. Safe to run again: products are matched by slug.
+function seed_catalogue(PDO $pdo): void
+{
+    $data = json_decode((string) file_get_contents(__DIR__ . '/seed/catalogue.json'), true);
     $pdo->beginTransaction();
-    $c = $pdo->prepare('INSERT INTO categories (id, name, tint, sort) VALUES (?, ?, ?, ?)');
-    foreach ($cats as $i => $cat) $c->execute([$cat['id'], $cat['name'], $cat['tint'], $i]);
-    $p = $pdo->prepare('INSERT INTO products (slug, seller_id, cat, name, blurb, details, img, img_pos, tag, status, sort)
-                        VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, \'approved\', ?)');
-    foreach ($prods as $i => $x) {
-        $p->execute([$x['id'], $x['cat'], $x['name'], $x['blurb'], json_encode($x['details']), $x['img'], $x['imgPos'], $x['tag'] ?: null, $i]);
+    $pdo->exec('UPDATE categories SET sort = sort + 100 WHERE sort < 100');
+    $c = $pdo->prepare('INSERT INTO categories (id, name, tint, sort) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, tint = excluded.tint, sort = excluded.sort');
+    foreach ($data['categories'] as $i => $cat) $c->execute([$cat['id'], $cat['name'], $cat['tint'], $i]);
+    $pdo->exec('UPDATE products SET active = 0 WHERE seller_id IS NULL');
+    $p = $pdo->prepare("INSERT INTO products (slug, seller_id, cat, name, blurb, description, highlights, details, options, img, img_colour, origin, tag, status, active, sort)
+                        VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 'approved', 1, ?)
+                        ON CONFLICT(slug) DO UPDATE SET cat = excluded.cat, name = excluded.name, blurb = excluded.blurb, description = excluded.description,
+                          highlights = excluded.highlights, details = excluded.details, options = excluded.options, img = excluded.img, img_colour = excluded.img_colour,
+                          origin = excluded.origin, tag = excluded.tag, status = 'approved', active = 1, sort = excluded.sort, updated_at = datetime('now')");
+    $img = $pdo->prepare('INSERT INTO product_images (product_id, img, colour, sort) VALUES (?, ?, ?, ?)');
+    $price = $pdo->prepare('INSERT OR REPLACE INTO product_prices (product_id, currency, variant, price, compare_at) VALUES (?, ?, ?, ?, ?)');
+    foreach ($data['products'] as $i => $x) {
+        $first = $x['images'][0];
+        $p->execute([$x['slug'], $x['cat'], $x['name'], $x['blurb'], $x['description'], json_encode($x['highlights']), json_encode($x['details']),
+                     json_encode($x['options']), $first['src'], $first['colour'], $x['tag'], $i]);
+        $id = (int) $pdo->query('SELECT id FROM products WHERE slug = ' . $pdo->quote($x['slug']))->fetchColumn();
+        $pdo->exec('DELETE FROM product_images WHERE product_id = ' . $id);
+        foreach (array_slice($x['images'], 1) as $n => $im) $img->execute([$id, $im['src'], $im['colour'], $n]);
+        foreach ($x['prices'] as $currency => $byVariant) foreach ($byVariant as $variant => $pr) $price->execute([$id, $currency, $variant, $pr['price'], $pr['compare']]);
     }
     $pdo->commit();
 }
 
 /* --------------------------------------------------------------- festivals */
 
-// The festival or season the store should dress up for on a given India date.
+// The festival or season a country's store should dress up for on a given
+// local date (each country has its own calendar).
 // Each festival runs a sale for the 15 days before it starts (sale_from to
 // sale_until), then its own days (starts to show_until). When two collide:
-//   1. a festival beats the shaadi season;
+//   1. a festival beats a season (shaadi season, summer);
 //   1b. the festival whose own day it is always shows that day, and only it;
 //   2. a festival on its own days beats another festival's sale, so a Holi
 //      sale never covers Eid itself;
 //   3. otherwise the bigger festival (higher priority) gets the spot;
 //   4. then the one whose day is nearest.
 // Returns null on ordinary days. The row gains 'mode': 'sale' or 'festival'.
-function season_for(?string $date = null): ?array
+function season_for(?string $date = null, ?string $cc = null): ?array
 {
-    $date = $date ?: (new DateTime('now', new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');
+    $cc = $cc ?? current_country();
+    $date = $date ?: (new DateTime('now', new DateTimeZone(COUNTRIES[$cc]['tz'])))->format('Y-m-d');
     $row = q("SELECT f.*, CASE WHEN f.sale_from IS NOT NULL AND ? BETWEEN f.sale_from AND f.sale_until THEN 'sale' ELSE 'festival' END mode
-              FROM festivals f WHERE f.active = 1 AND f.show_from <= ? AND f.show_until >= ?
+              FROM festivals f WHERE f.active = 1 AND f.country = ? AND f.show_from <= ? AND f.show_until >= ?
               ORDER BY CASE f.kind WHEN 'festival' THEN 0 ELSE 1 END,
                        CASE WHEN ? IN (f.day, f.starts) AND NOT (f.sale_from IS NOT NULL AND ? BETWEEN f.sale_from AND f.sale_until) THEN 0 ELSE 1 END,
                        CASE WHEN f.sale_from IS NOT NULL AND ? BETWEEN f.sale_from AND f.sale_until THEN 1 ELSE 0 END,
                        f.priority DESC,
                        CASE WHEN f.day IS NULL THEN 99999 ELSE ABS(julianday(f.day) - julianday(?)) END, f.id
-              LIMIT 1", [$date, $date, $date, $date, $date, $date, $date])->fetch();
+              LIMIT 1", [$date, $cc, $date, $date, $date, $date, $date, $date])->fetch();
     return $row ?: null;
 }
 function season_out(?array $f): ?array
@@ -153,9 +187,9 @@ function season_out(?array $f): ?array
     return $out;
 }
 // What to record on an order placed today: "Diwali sale" while one runs.
-function current_sale_label(): string
+function current_sale_label(?string $cc = null): string
 {
-    $s = season_for();
+    $s = season_for(null, $cc);
     if (!$s || $s['mode'] !== 'sale') return '';
     $h = $s['sale_headline'] !== '' ? preg_replace('/^The /', '', $s['sale_headline']) : $s['name'] . ' sale';
     return $h;
@@ -180,6 +214,7 @@ const SETTING_DEFAULTS = [
     'return_days'       => '7',
     'blocked_pincodes'  => '',            // comma separated; a prefix like "744" blocks 744xxx
     'spin_enabled'      => '1',
+    'countries_active'  => 'au',          // comma separated country codes (Admin > Countries)
 ];
 function setting(string $key): string
 {
@@ -189,14 +224,22 @@ function setting(string $key): string
     if ($v === null && $key === 'warehouse_address') $v = (string) cfg('warehouse_address');
     return (string) ($v ?? SETTING_DEFAULTS[$key] ?? '');
 }
+// A store detail for one country: its own value (Admin > Countries) if set, else the shared one.
+const COUNTRY_SETTINGS = ['support_phone', 'support_hours', 'business_name', 'business_address', 'gstin', 'grievance_name', 'grievance_email', 'grievance_phone',
+                          'warehouse_address', 'delivery_days', 'return_days', 'blocked_pincodes'];
+function csetting(string $key, ?string $cc = null): string
+{
+    $own = setting($key . '@' . ($cc ?? current_country()));
+    return $own !== '' ? $own : setting($key);
+}
 function set_setting(string $key, string $value): void
 {
     q('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [$key, $value]);
 }
 // true when we do not deliver to this pincode
-function pincode_blocked(string $pin): bool
+function pincode_blocked(string $pin, ?string $cc = null): bool
 {
-    foreach (array_filter(array_map('trim', explode(',', setting('blocked_pincodes')))) as $prefix) {
+    foreach (array_filter(array_map('trim', explode(',', csetting('blocked_pincodes', $cc)))) as $prefix) {
         if ($prefix !== '' && str_starts_with($pin, $prefix)) return true;
     }
     return false;
@@ -227,7 +270,7 @@ function is_post(): bool { return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 function redirect(string $url): never { header('Location: ' . $url); exit; }
 function client_ip(): string { return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45); }
 function nice_date(?string $sql): string { return $sql ? date('j M Y, g:i a', strtotime($sql . ' UTC')) : ''; }
-function rupees(?int $n): string { return $n === null ? '' : '&#8377;' . number_format($n); }
+function rupees(?int $n): string { return $n === null ? '' : '&#8377;' . number_format($n); }   // seller prices and payouts
 
 function json_out($data, int $code = 200): never
 {
@@ -263,10 +306,12 @@ const ORDER_STATUSES = [
     'delivered' => 'Delivered',
     'cancelled' => 'Cancelled',
 ];
-const PAYMENTS = ['cod' => 'Cash on Delivery', 'upi' => 'UPI', 'link' => 'Card or Net Banking'];
+// every payment method's label, for orders from any country (each country offers its own: COUNTRIES[..]['payments'])
+const PAYMENTS = COUNTRIES['in']['payments'] + COUNTRIES['au']['payments'] + COUNTRIES['us']['payments'];
 const PRODUCT_STATUSES = ['draft' => 'Draft', 'pending' => 'Waiting for review', 'approved' => 'Live', 'rejected' => 'Changes needed'];
 const TAGS = ['New', 'Trending', 'Gift pick'];
-const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh',
+const STATES = [   // India: seller addresses
+    'Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh',
     'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
     'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra',
     'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
@@ -507,7 +552,7 @@ function portal_head(string $area, string $title, string $active = '', ?array $u
     $nav = $area === 'admin'
         ? ['index' => 'Dashboard', 'orders' => 'Orders', 'requests' => 'Returns & cancellations', 'products' => 'Products', 'reviews' => 'Reviews',
            'sellers' => 'Sellers', 'payouts' => 'Seller payouts', 'customers' => 'Customers', 'rewards' => 'Rewards', 'reports' => 'Reports',
-           'categories' => 'Categories', 'festivals' => 'Festivals & seasons', 'settings' => 'Store settings', 'account' => 'Admins & password']
+           'categories' => 'Categories', 'festivals' => 'Festivals & seasons', 'countries' => 'Countries', 'settings' => 'Store settings', 'account' => 'Admins & password']
         : ['index' => 'Dashboard', 'products' => 'My Products', 'upload' => 'Bulk upload', 'orders' => 'Orders', 'sales' => 'Sales & payouts', 'account' => 'Business Profile'];
     $label = $area === 'admin' ? 'Admin' : 'Seller Hub';
     header('X-Frame-Options: DENY');

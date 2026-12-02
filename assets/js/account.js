@@ -3,7 +3,7 @@
    Customers sign in with a one-time code sent to their email (no passwords).
    Signed in, their addresses, orders, wishlist and rewards live on the server
    and follow them to any device. Guests can still order, and can track an
-   order with its number and the mobile number used on it.
+   order with its number and the phone number used on it.
 
    Payment is a preference, not a stored card: this site never asks for card
    numbers, UPI PINs or bank details. */
@@ -14,20 +14,37 @@
   var LAST_ADDR_KEY = 'xomexo.lastaddr.v1';     // a guest's last address, to save retyping
   var GUEST_ORDERS_KEY = 'xomexo.guestorders.v1';
 
-  var STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh',
-    'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
-    'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra',
-    'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
-    'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
-  var PAYMENTS = [
-    { id: 'cod',  label: 'Cash on Delivery',    note: 'Pay in cash when your parcel arrives.' },
-    { id: 'upi',  label: 'UPI',                 note: 'We send a UPI payment request after you accept the price. Pay from any UPI app.' },
-    { id: 'link', label: 'Card or Net Banking', note: 'We send a secure payment link after you accept the price.' }
-  ];
+  // This store's country (api/catalog.php): its states, payment methods and phone and postcode formats.
+  var COUNTRY = window.XOMEXO_COUNTRY || { code: 'au', currency: 'AUD', locale: 'en-AU', states: [], payments: { card: 'Card' },
+    phone: { label: 'Mobile number', pattern: '0?4\\d{8}', hint: 'An Australian mobile', maxlength: 10 }, postal: { label: 'Postcode', pattern: '\\d{4}', hint: 'A 4-digit postcode', maxlength: 4 },
+    cityLabel: 'Suburb', stateLabel: 'State', landmarkLabel: 'Unit, building or company (optional)' };
+  var INDIA = COUNTRY.code === 'in';
+  var STATES = COUNTRY.states;
+  var PAY_NOTES = {
+    cod: 'Pay in cash when your parcel arrives.',
+    upi: 'We send a UPI payment request once we confirm your order. Pay from any UPI app.',
+    link: 'We send a secure payment link once we confirm your order.',
+    card: 'We email you a secure payment link once we confirm your order, with delivery and the total.',
+    payid: 'We email you our PayID and bank details once we confirm your order.'
+  };
+  var PAYMENTS = Object.keys(COUNTRY.payments).map(function (id) { return { id: id, label: COUNTRY.payments[id], note: PAY_NOTES[id] || '' }; });
   var CANCEL_REASONS = ['Ordered by mistake', 'Found it cheaper elsewhere', 'Delivery takes too long', 'Want to change the items', 'Other'];
-  var RETURN_REASONS = ['Damaged or broken', 'Not as shown in the photo', 'Wrong item or size', 'Quality not as expected', 'Other'];
-  var PHONE = 'inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" title="A 10-digit Indian mobile number"';
-  var PIN = 'inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" title="A 6-digit Indian pincode"';
+  var RETURN_REASONS = ['Damaged or faulty', 'Not as shown in the photo', 'Wrong item or size', 'Quality not as expected', 'Changed my mind', 'Other'];
+  // phone numbers may be typed with spaces or a country code; the server tidies them
+  var PHONE = 'inputmode="tel" maxlength="16" title="' + COUNTRY.phone.hint + '"';
+  var PIN = 'inputmode="numeric" pattern="' + COUNTRY.postal.pattern.replace(/\\d/g, '[0-9]') + '" maxlength="' + COUNTRY.postal.maxlength + '" title="' + COUNTRY.postal.hint + '"';
+  var PHONE_LABEL = COUNTRY.phone.label;
+
+  // A price in this store's currency: minor units (cents, paise) to "A$45" / "₹1,299"
+  function money(minor, currency) {
+    if (minor == null) return '';
+    currency = currency || COUNTRY.currency;
+    var whole = minor % 100 === 0;
+    try {
+      return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : currency === 'USD' ? 'en-US' : 'en-AU', { style: 'currency', currency: currency,
+        currencyDisplay: currency === COUNTRY.currency ? 'narrowSymbol' : 'symbol', minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }).format(minor / 100);
+    } catch (e) { return currency + ' ' + (minor / 100).toFixed(whole ? 0 : 2); }
+  }
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -78,7 +95,7 @@
   }
 
   function addrLine(x) {
-    return [x.line, x.landmark ? 'near ' + x.landmark : '', x.city, (x.state || '') + ' ' + x.pincode].filter(function (s) { return String(s).trim(); }).join(', ');
+    return [x.line, x.landmark ? (INDIA ? 'near ' : '') + x.landmark : '', x.city, (x.state || '') + ' ' + x.pincode].filter(function (s) { return String(s).trim(); }).join(', ');
   }
   function paymentLabel(id) { return (PAYMENTS.filter(function (p) { return p.id === id; })[0] || PAYMENTS[0]).label; }
 
@@ -91,12 +108,12 @@
     }
     return '<div class="form-grid addr-fields">' +
       f('name', 'Full name', 'autocomplete="name" required maxlength="80"', false, v.name) +
-      f('phone', 'Mobile number', PHONE + ' autocomplete="tel-national" required', false, v.phone) +
-      f('line', 'Flat, house no., building, street', 'autocomplete="address-line1" required maxlength="200"', true, v.line) +
-      f('landmark', 'Landmark (optional)', 'autocomplete="address-line2" maxlength="120"', true, v.landmark) +
-      f('pincode', 'Pincode', PIN + ' autocomplete="postal-code" required', false, v.pincode) +
-      f('city', 'Town or city', 'autocomplete="address-level2" required maxlength="80"', false, v.city) +
-      '<div class="field-wrap"><label for="' + prefix + '-state">State</label><select class="field" id="' + prefix + '-state" name="state" autocomplete="address-level1" required>' +
+      f('phone', PHONE_LABEL, PHONE + ' autocomplete="tel" required', false, v.phone) +
+      f('line', INDIA ? 'Flat, house no., building, street' : 'Street address', 'autocomplete="address-line1" required maxlength="200"', true, v.line) +
+      f('landmark', COUNTRY.landmarkLabel, 'autocomplete="address-line2" maxlength="120"', true, v.landmark) +
+      f('pincode', COUNTRY.postal.label, PIN + ' autocomplete="postal-code" required', false, v.pincode) +
+      f('city', COUNTRY.cityLabel, 'autocomplete="address-level2" required maxlength="80"', false, v.city) +
+      '<div class="field-wrap"><label for="' + prefix + '-state">' + COUNTRY.stateLabel + '</label><select class="field" id="' + prefix + '-state" name="state" autocomplete="address-level1" required>' +
         '<option value="">Select</option>' + STATES.map(function (s) { return '<option' + (s === v.state ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
       '<div class="field-wrap"><span class="label">Address type</span><div class="kind">' +
         ['Home', 'Work'].map(function (k) { return '<label><input type="radio" name="kind" value="' + k + '"' + ((v.kind || 'Home') === k ? ' checked' : '') + '> ' + k + '</label>'; }).join('') +
@@ -120,7 +137,7 @@
   window.XOMEXO_ACCOUNT = {
     state: state, api: api, device: device, refresh: refresh, setState: setState,
     addressFields: addressFields, readAddress: readAddress, addrLine: addrLine,
-    PAYMENTS: PAYMENTS, paymentLabel: paymentLabel, toggleWish: toggleWish, esc: esc,
+    PAYMENTS: PAYMENTS, paymentLabel: paymentLabel, money: money, COUNTRY: COUNTRY, toggleWish: toggleWish, esc: esc,
     lastAddress: function () { return load(LAST_ADDR_KEY, null); },
     saveLastAddress: function (a) { save(LAST_ADDR_KEY, a); },
     rememberGuestOrder: function (ref, phone) { var l = load(GUEST_ORDERS_KEY, []); l.unshift({ ref: ref, phone: phone }); save(GUEST_ORDERS_KEY, l.slice(0, 20)); }
@@ -138,7 +155,7 @@
       return '<div class="order-item">' +
         (i.img ? '<img src="/' + esc(i.img) + '" alt="" style="object-position:' + esc(i.imgPos) + '">' : '<span class="order-noimg"></span>') +
         '<div>' + (i.id ? '<a href="/product.html?id=' + esc(i.id) + '">' + esc(i.name) + '</a>' : '<span>' + esc(i.name) + '</span>') +
-        '<small>' + (i.option ? esc(i.option) + ' &middot; ' : '') + 'Qty ' + i.qty + '</small>' +
+        '<small>' + (i.option ? esc(i.option) + ' &middot; ' : '') + 'Qty ' + i.qty + (i.price != null ? ' &middot; ' + esc(money(i.price * i.qty, o.currency)) : '') + '</small>' +
         (i.reviewable ? '<button class="link-btn" type="button" data-review="' + esc(i.id) + '" data-review-name="' + esc(i.name) + '">Write a review</button>' : '') +
         '</div></div>';
     }).join('');
@@ -149,9 +166,10 @@
     return '<article class="order" data-order="' + esc(o.ref) + '"' + (guestPhone ? ' data-guest-phone="' + esc(guestPhone) + '"' : '') + '>' +
       '<header class="order-head"><div><span>Order placed</span><b>' + esc(o.placed) + '</b></div>' +
         '<div><span>Payment</span><b>' + esc(o.payment) + '</b></div>' +
+        (o.total != null || o.subtotal != null ? '<div><span>' + (o.total != null ? 'Total' : 'Items') + '</span><b>' + esc(money(o.total != null ? o.total : o.subtotal, o.currency)) + '</b></div>' : '') +
         (o.address ? '<div><span>Deliver to</span><b>' + esc(o.address.name) + ', ' + esc(o.address.pincode) + '</b></div>' : '') +
         '<div class="order-ref"><span>Order no.</span><b>' + esc(o.ref) + '</b></div></header>' +
-      (o.sale ? '<p class="order-sale">Placed during the ' + esc(o.sale) + ': sale prices apply</p>' : '') +
+      (o.sale ? '<p class="order-sale">Placed during the ' + esc(o.sale) + '</p>' : '') +
       '<div class="order-status"><span class="status status--' + esc(o.status) + '">' + esc(o.label) + '</span>' +
         (last.note ? '<span class="status-note">' + esc(last.note) + '</span>' : '') + '</div>' +
       (o.tracking ? '<p class="order-track">Shipped with <b>' + esc(o.tracking.courier || 'our courier') + '</b> &middot; Tracking no. <b>' + esc(o.tracking.awb) + '</b>' +
@@ -260,9 +278,9 @@
           '<label class="field-wrap"><span class="label">6-digit code</span><input class="field code-field" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>' +
           '<button class="btn btn--blue btn--block" type="submit">Sign in</button>' +
           '<button class="link-btn" type="button" data-code-back>Use a different email</button></form></section>' +
-        '<section class="acct-box"><h2>Track an order</h2><p class="acct-note">No account? Use your order number and the mobile number you ordered with.</p>' +
+        '<section class="acct-box"><h2>Track an order</h2><p class="acct-note">No account? Use your order number and the ' + PHONE_LABEL.toLowerCase() + ' you ordered with.</p>' +
           '<form data-track class="mini-form"><label class="field-wrap"><span class="label">Order number</span><input class="field" name="ref" placeholder="XO-261128-ABCD" required pattern="[Xx][Oo]-[0-9]{6}-[A-Za-z0-9]{4}"></label>' +
-          '<label class="field-wrap"><span class="label">Mobile number</span><input class="field" name="phone" ' + PHONE + ' required></label>' +
+          '<label class="field-wrap"><span class="label">' + PHONE_LABEL + '</span><input class="field" name="phone" ' + PHONE + ' required></label>' +
           '<button class="btn btn--line btn--block" type="submit">Track order</button></form>' +
           (guest.length ? '<p class="acct-note">Orders placed on this device:</p><div class="guest-orders">' + guest.map(function (g) {
             return '<button class="link-btn" type="button" data-track-ref="' + esc(g.ref) + '" data-track-phone="' + esc(g.phone) + '">' + esc(g.ref) + '</button>';
@@ -309,7 +327,7 @@
       if (lede) lede.textContent = 'Signed in as ' + state.customer.email + '.';
       root.innerHTML = '<section class="acct-box acct-box--narrow"><h2>Tell us your name</h2>' +
         '<form class="mini-form" data-welcome><label class="field-wrap"><span class="label">Full name</span><input class="field" name="name" autocomplete="name" required maxlength="80"></label>' +
-        '<label class="field-wrap"><span class="label">Mobile number (for delivery calls)</span><input class="field" name="phone" ' + PHONE + ' autocomplete="tel-national"></label>' +
+        '<label class="field-wrap"><span class="label">' + PHONE_LABEL + ' (for delivery)</span><input class="field" name="phone" ' + PHONE + ' autocomplete="tel"></label>' +
         '<button class="btn btn--blue btn--block" type="submit">Continue</button></form></section>';
       var f = $('[data-welcome]', root); f.elements.name.focus();
       f.addEventListener('submit', function (e) {
@@ -358,7 +376,7 @@
           '<button class="addr-card addr-card--add" type="button" data-addr-edit=""><span class="plus">+</span>Add address</button>' +
           state.addresses.map(function (x) {
             return '<div class="addr-card">' + (x.is_default ? '<span class="addr-default">Default</span>' : '') +
-              '<p><b>' + esc(x.name) + '</b> <span class="addr-kind">' + esc(x.kind) + '</span></p><p>' + esc(addrLine(x)) + '</p><p>Mobile: ' + esc(x.phone) + '</p>' +
+              '<p><b>' + esc(x.name) + '</b> <span class="addr-kind">' + esc(x.kind) + '</span></p><p>' + esc(addrLine(x)) + '</p><p>' + PHONE_LABEL.replace(' number', '') + ': ' + esc(x.phone) + '</p>' +
               '<div class="addr-actions"><button type="button" data-addr-edit="' + x.id + '">Edit</button><button type="button" data-addr-remove="' + x.id + '">Remove</button>' +
               (x.is_default ? '' : '<button type="button" data-addr-default="' + x.id + '">Set as default</button>') + '</div></div>';
           }).join('') + '</div>';
@@ -366,10 +384,10 @@
 
       payments: function (body) {
         var cur = state.customer.payment;
-        body.innerHTML = '<h2>Payment Methods</h2><p class="acct-note">Choose how you would like to pay. It is filled in for you at checkout, and you pay only after you accept our price.</p>' +
+        body.innerHTML = '<h2>Payment Methods</h2><p class="acct-note">Choose how you would like to pay. It is filled in for you at checkout, and you pay only after we confirm your order.</p>' +
           '<form class="pay-list" data-pay-form>' + PAYMENTS.map(function (p) {
             return '<label class="pay-opt"><input type="radio" name="payment" value="' + p.id + '"' + (cur === p.id ? ' checked' : '') + '><span><b>' + p.label + '</b><small>' + p.note + '</small></span></label>';
-          }).join('') + '</form><p class="acct-safe">We never ask for card numbers, UPI PINs or bank passwords on this website.</p>';
+          }).join('') + '</form><p class="acct-safe">We never ask for card numbers' + (INDIA ? ', UPI PINs' : '') + ' or bank passwords on this website.</p>';
       },
 
       rewards: function (body) {
@@ -385,7 +403,7 @@
         var c = state.customer;
         body.innerHTML = '<h2>Profile</h2><form class="form-grid acct-form" data-profile-form>' +
           '<div class="field-wrap"><label for="pf-name">Full name</label><input class="field" id="pf-name" name="name" autocomplete="name" value="' + esc(c.name) + '" required maxlength="80"></div>' +
-          '<div class="field-wrap"><label for="pf-phone">Mobile number</label><input class="field" id="pf-phone" name="phone" ' + PHONE + ' autocomplete="tel-national" value="' + esc(c.phone) + '"></div>' +
+          '<div class="field-wrap"><label for="pf-phone">' + PHONE_LABEL + '</label><input class="field" id="pf-phone" name="phone" ' + PHONE + ' autocomplete="tel" value="' + esc(c.phone) + '"></div>' +
           '<div class="field-wrap field-wrap--full"><label>Email</label><input class="field" value="' + esc(c.email) + '" disabled><small class="form-note">You sign in with this email. To change it, write to ' + esc(store('support_email')) + '.</small></div>' +
           '<label class="check field-wrap--full"><input type="checkbox" name="emailUpdates"' + (c.emailUpdates ? ' checked' : '') + '> Email me order confirmations and updates</label>' +
           '<div class="field-wrap--full"><button class="btn btn--blue" type="submit">Save changes</button></div></form>';
@@ -394,7 +412,7 @@
       settings: function (body) {
         body.innerHTML = '<h2>Settings</h2>' +
           '<div class="setting"><div><b>Sign out</b><p>Sign out of your account on this device.</p></div><button class="btn btn--line btn--sm" type="button" data-signout>Sign out</button></div>' +
-          '<div class="setting"><div><b>Your data</b><p>We keep your name, email, mobile number, addresses, wishlist and orders to deliver to you. See our <a class="link" href="/privacy.html">Privacy Policy</a>.</p></div></div>' +
+          '<div class="setting"><div><b>Your data</b><p>We keep your name, email, phone number, addresses, wishlist and orders to deliver to you. See our <a class="link" href="/privacy.html">Privacy Policy</a>.</p></div></div>' +
           '<div class="setting"><div><b>Delete my account</b><p>Deletes your account, saved addresses and wishlist. Orders you have placed stay on our records for tax and accounts, but are no longer linked to you. This cannot be undone.</p></div>' +
           '<button class="btn btn--line btn--sm" type="button" data-delete-account>Delete account</button></div>';
       }

@@ -3,6 +3,8 @@ require __DIR__ . '/../app/bootstrap.php';
 $u = require_role('admin');
 $o = q1('SELECT * FROM orders WHERE ref = ?', [strtoupper(get('ref'))]);
 if (!$o) { flash('Order not found.', 'err'); redirect('/admin/orders.php'); }
+$cur = $o['currency'];
+$oc = COUNTRIES[$o['country']] ?? COUNTRIES['in'];
 
 // stock moves when an order is confirmed, and comes back if a confirmed order is cancelled
 function move_stock(int $orderId, int $sign): void
@@ -17,7 +19,7 @@ if (is_post()) {
     $old = $o['status'];
     $status = array_key_exists(post('status'), ORDER_STATUSES) ? post('status') : $old;
     $note = mb_substr(post('note'), 0, 500);
-    $total = post('quote_total') === '' ? null : max(0, (int) post('quote_total'));
+    $total = post('quote_total') === '' ? null : max(0, (int) round((float) str_replace(',', '', post('quote_total')) * 100));
     $url = post('tracking_url');
     if ($url !== '' && !preg_match('#^https?://#i', $url)) $url = '';
     db()->beginTransaction();
@@ -58,20 +60,21 @@ foreach ($items as $i) $sellerTotal += (int) $i['seller_price'] * (int) $i['qty'
 portal_head('admin', 'Order ' . $o['ref'], 'orders', $u);
 ?>
 <div class="p-head"><h1>Order <?= h($o['ref']) ?></h1><?= badge($o['status'], ORDER_STATUSES) ?></div>
-<p class="p-hint"><?= $o['sale'] ? '<span class="badge badge--quoted">' . h($o['sale']) . ': quote sale prices</span> ' : '' ?>Placed <?= h(nice_date($o['created_at'])) ?> &middot; <a class="p-link" href="/admin/orders.php">Back to orders</a></p>
+<p class="p-hint"><b><?= h($oc['name']) ?> store</b> &middot; <?= $o['sale'] ? '<span class="badge badge--quoted">' . h($o['sale']) . '</span> ' : '' ?>Placed <?= h(nice_date($o['created_at'])) ?> &middot; <a class="p-link" href="/admin/orders.php">Back to orders</a></p>
 <?php foreach ($requests as $r) if ($r['status'] === 'open') echo '<div class="flash flash--warn"><b>Customer asked to ' . h($r['type']) . ':</b> ' . h($r['reason']) . ($r['details'] ? ' &middot; ' . h($r['details']) : '') . ' &middot; <a class="p-link" href="/admin/requests.php">Handle it</a></div>'; ?>
 <div class="p-cols">
   <div>
     <div class="p-card"><h2>Items</h2>
-      <table class="p-table p-table--plain"><thead><tr><th></th><th>Product</th><th>Seller</th><th>Seller price</th><th>Qty</th></tr></thead><tbody>
+      <table class="p-table p-table--plain"><thead><tr><th></th><th>Product</th><th>Seller</th><th>Seller price</th><th>Qty</th><th>Price</th></tr></thead><tbody>
       <?php foreach ($items as $i): ?>
         <tr><td><?php if ($i['img']) echo '<img class="p-thumb" src="/' . h($i['img']) . '" alt="" style="object-position:' . h($i['img_pos']) . '">'; ?></td>
           <td><?= $i['slug'] ? '<a class="p-link" href="/product.html?id=' . h($i['slug']) . '" target="_blank" rel="noopener">' . h($i['name']) . '</a>' : h($i['name']) ?>
             <?= $i['option_text'] ? '<br><small>' . h($i['option_text']) . '</small>' : '' ?><?= $i['stock_qty'] !== null ? '<br><small>' . (int) $i['stock_qty'] . ' in stock</small>' : '' ?></td>
-          <td><?= h($i['business_name'] ?? 'Xomexo') ?></td><td><?= rupees($i['seller_price'] === null ? null : (int) $i['seller_price']) ?></td><td><b><?= (int) $i['qty'] ?></b></td></tr>
+          <td><?= h($i['business_name'] ?? 'Xomexo') ?></td><td><?= rupees($i['seller_price'] === null ? null : (int) $i['seller_price']) ?></td><td><b><?= (int) $i['qty'] ?></b></td><td><?= $i['unit_price'] !== null ? h(money((int) $i['unit_price'] * (int) $i['qty'], $cur)) . ((int) $i['qty'] > 1 ? '<br><small>' . h(money((int) $i['unit_price'], $cur)) . ' each</small>' : '') : '' ?></td></tr>
       <?php endforeach; ?>
       </tbody></table>
-      <p class="p-hint">Cost from sellers for this order: <?= rupees($sellerTotal) ?: '&#8377;0' ?></p>
+      <?php if ($o['subtotal'] !== null): ?><p><b>Items: <?= h(money((int) $o['subtotal'], $cur)) ?></b> <small>at the prices shown when ordered (<?= h($oc['tax_note']) ?>), before delivery and any reward</small></p><?php endif; ?>
+      <?php if ($sellerTotal): ?><p class="p-hint">Cost from sellers for this order: <?= rupees($sellerTotal) ?></p><?php endif; ?>
       <?php if ($rewards): ?><p><b>Reward on this order:</b> <?= h(implode(', ', array_map(fn($r) => $r['label'] . ' (' . $r['code'] . ')', $rewards))) ?></p><?php endif; ?>
     </div>
     <div class="p-card"><h2>Update</h2>
@@ -79,11 +82,11 @@ portal_head('admin', 'Order ' . $o['ref'], 'orders', $u);
         <?= csrf_field() ?>
         <div class="p-grid">
           <label>Status<select name="status"><?php foreach (ORDER_STATUSES as $k => $v) echo '<option value="' . $k . '"' . ($k === $o['status'] ? ' selected' : '') . '>' . $v . '</option>'; ?></select><small>Confirming takes the units out of stock; cancelling a confirmed order puts them back.</small></label>
-          <label>Quoted total (&#8377;)<input name="quote_total" type="number" min="0" value="<?= h($o['quote_total']) ?>"><small>For your records. Tell the customer the price yourself.</small></label>
+          <label>Total to pay (<?= h($cur) ?>)<input name="quote_total" inputmode="decimal" value="<?= $o['quote_total'] !== null ? h(number_format((int) $o['quote_total'] / 100, 2, '.', '')) : '' ?>" placeholder="<?= $o['subtotal'] !== null ? h(number_format((int) $o['subtotal'] / 100, 2, '.', '')) : '' ?>"><small>Items plus delivery, less any reward. The customer sees it in My Orders once the order is past Received.</small></label>
           <label>Courier<input name="courier" value="<?= h($o['courier']) ?>" placeholder="e.g. Delhivery" maxlength="60"></label>
           <label>Tracking number<input name="awb" value="<?= h($o['awb']) ?>" maxlength="60"></label>
           <label class="full">Tracking link<input name="tracking_url" type="url" value="<?= h($o['tracking_url']) ?>" placeholder="https://..."></label>
-          <label class="full">Message for the customer<textarea name="note" rows="2" maxlength="500" placeholder="e.g. Price sent on WhatsApp. Reply YES to confirm."></textarea><small>Shown in the customer's order history with the new status.</small></label>
+          <label class="full">Message for the customer<textarea name="note" rows="2" maxlength="500" placeholder="<?= $o['country'] === 'in' ? 'e.g. Price sent on WhatsApp. Reply YES to confirm.' : 'e.g. Payment link sent to your email.' ?>"></textarea><small>Shown in the customer's order history with the new status.</small></label>
           <label class="p-check full"><input type="checkbox" name="email_customer" value="1"<?= $cust && $cust['email_updates'] ? ' checked' : ' disabled' ?>> Email the customer about this update<?= $cust ? '' : ' (guest order: no email on file)' ?></label>
           <label class="full">Private notes<textarea name="admin_note" rows="3"><?= h($o['admin_note']) ?></textarea></label>
         </div>
@@ -93,8 +96,9 @@ portal_head('admin', 'Order ' . $o['ref'], 'orders', $u);
   </div>
   <div>
     <div class="p-card"><h2>Customer</h2>
-      <p><b><?= h($o['name']) ?></b><br><?= h($o['line']) ?><?= $o['landmark'] ? ', near ' . h($o['landmark']) : '' ?><br><?= h($o['city'] . ', ' . $o['state'] . ' - ' . $o['pincode']) ?></p>
-      <p>Mobile: <a class="p-link" href="tel:+91<?= h($o['phone']) ?>"><?= h($o['phone']) ?></a> &middot; <a class="p-link" href="https://wa.me/91<?= h($o['phone']) ?>" target="_blank" rel="noopener">WhatsApp</a></p>
+      <p><b><?= h($o['name']) ?></b><br><?= h($o['line']) ?><?= $o['landmark'] ? ', near ' . h($o['landmark']) : '' ?><br><?= h($o['city'] . ', ' . $o['state'] . ' ' . $o['pincode']) ?><br><?= h($oc['name']) ?></p>
+      <?php $intl = ltrim($oc['phone']['dial'], '+') . ltrim($o['phone'], '0'); ?>
+      <p>Phone: <a class="p-link" href="tel:+<?= h($intl) ?>"><?= h(phone_display($o['phone'], $o['country'])) ?></a> &middot; <a class="p-link" href="https://wa.me/<?= h($intl) ?>" target="_blank" rel="noopener">WhatsApp</a></p>
       <?php if ($cust): ?><p>Account: <a class="p-link" href="mailto:<?= h($cust['email']) ?>"><?= h($cust['email']) ?></a></p><?php else: ?><p class="p-hint">Guest order</p><?php endif; ?>
       <p>Payment: <b><?= h(PAYMENTS[$o['payment']] ?? $o['payment']) ?></b></p>
       <p class="p-hint"><?= $past ? $past . ' earlier order' . ($past === 1 ? '' : 's') . ' from this number. <a class="p-link" href="/admin/orders.php?q=' . h($o['phone']) . '">See them</a>' : 'First order from this number.' ?></p>

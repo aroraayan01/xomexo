@@ -1,9 +1,11 @@
 /* Xomexo — storefront behaviour. No framework, no build step.
 
-   There are deliberately no prices. Customers build a list and place an order
-   (POST /api/order.php); we call or WhatsApp them with the price and delivery
-   date. If the server cannot be reached, the order opens in their email app
-   instead. The catalogue arrives from api/catalog.php as window.XOMEXO_*. */
+   One script for every country store. The catalogue, prices (in this store's
+   currency, minor units), payment methods and address rules arrive from
+   api/catalog.php as window.XOMEXO_*. Customers fill a bag and place an order
+   (POST /api/order.php) at the prices shown; we confirm it, with delivery, and
+   nothing is charged until they say yes. If the server cannot be reached, the
+   order opens in their email app instead. */
 (function () {
   'use strict';
 
@@ -13,6 +15,18 @@
   var LIST_KEY = 'xomexo.list.v2';
   var INBOX = STORE.support_email || 'hello@xomexo.com';
   var A = function () { return window.XOMEXO_ACCOUNT; };
+  var COUNTRY = window.XOMEXO_COUNTRY || { code: 'au', currency: 'AUD', postal: { label: 'Postcode', pattern: '\\d{4}', maxlength: 4, hint: 'A 4-digit postcode' }, taxNote: '', stores: [] };
+  var INDIA = COUNTRY.code === 'in';
+  function money(minor) { return A() ? A().money(minor) : String(minor / 100); }
+  // the price of a product with these options chosen: [price, compareAt]
+  function priceOf(p, opt) {
+    if (p.prices) { var v = opt && opt.Size; return v && p.prices[v] ? p.prices[v] : null; }
+    return [p.price, p.compareAt];
+  }
+  function priceHTML(price, compare) {
+    return '<span class="price"><b>' + esc(money(price)) + '</b>' + (compare && compare > price ? ' <s>' + esc(money(compare)) + '</s>' : '') + '</span>';
+  }
+  var POSTAL_PATTERN = COUNTRY.postal.pattern.replace(/\\d/g, '[0-9]');
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -33,12 +47,9 @@
   // "Xomexo Checked": what is inspected before dispatch, per category. Each
   // line is a promise to the customer; the business has to actually do it.
   var QC = {
-    kitchen: ['Food-safe material', 'No chips, cracks or leaks', 'Lids and seals tested', 'Packed to survive the journey'],
-    home:    ['Stitching and finish inspected', 'Colour matches the photo', 'Size measured', 'Packed to survive the journey'],
-    beauty:  ['Material and bristles checked', 'Sealed and hygienic', 'Size checked', 'Packed safely'],
-    desk:    ['Paper and binding checked', 'Writes smoothly', 'Size measured', 'Packed flat'],
-    fashion: ['Stitching and zips checked', 'Material checked', 'Size measured', 'Packed safely'],
-    kids:    ['Child-safe materials', 'No loose or sharp parts', 'Stitching checked', 'Packed safely']
+    leather:        ['Grain and colour checked against the photo', 'Stitching and edges inspected', 'Zips, buckles and hardware tested', 'Packed to arrive in shape'],
+    'duvet-covers': ['Fabric checked for flaws', 'Seams, buttons and corner ties inspected', 'Size measured against the label', 'Folded and packed clean'],
+    towels:         ['Weight and pile checked', 'Hems and hanging loops inspected', 'Colour matches the photo', 'Folded and packed clean']
   };
   var QC_DEFAULT = ['Material and finish inspected', 'Size checked', 'Packed safely'];
 
@@ -100,31 +111,41 @@
       return;
     }
     if (form) form.hidden = false;
+    var subtotal = 0;
     body.innerHTML = rewardsHTML + lines.map(function (l) {
-      var p = byId(l.id), key = esc(lineKey(l));
+      var p = byId(l.id), key = esc(lineKey(l)), pr = priceOf(p, l.opt);
+      if (pr) subtotal += pr[0] * l.qty;
       return '<div class="line">' +
-        '<img src="/' + esc(p.img) + '" alt="" style="object-position:' + esc(p.imgPos) + '">' +
+        '<img src="/' + esc(lineImage(p, l.opt)) + '" alt="" style="object-position:' + esc(p.imgPos) + '">' +
         '<div><h4>' + esc(p.name) + '</h4>' + (optText(l.opt) ? '<small class="line-opt">' + esc(optText(l.opt)) + '</small>' : '') +
+          (pr ? '<small class="line-price">' + esc(money(pr[0] * l.qty)) + (l.qty > 1 ? ' (' + esc(money(pr[0])) + ' each)' : '') + '</small>' : '') +
           (p.inStock ? '' : '<small class="line-oos">Out of stock now</small>') +
           '<span class="line-qty"><button type="button" data-qty-dec="' + key + '" aria-label="One fewer">−</button>' +
           '<span>' + l.qty + '</span>' +
           '<button type="button" data-qty-inc="' + key + '" aria-label="One more">+</button></span></div>' +
         '<button type="button" class="line-remove" data-remove="' + key + '">Remove</button>' +
         '</div>';
-    }).join('');
+    }).join('') +
+      '<div class="bag-total"><span>Items</span><b>' + esc(money(subtotal)) + '</b></div>' +
+      '<p class="bag-note">' + esc(COUNTRY.taxNote || '') + ' ' + (INDIA ? 'Any delivery charge is confirmed with your order.' : 'Delivery is confirmed with your order, before you pay.') + '</p>';
+  }
+  // the photo of the colour chosen, if there is one
+  function lineImage(p, opt) {
+    var c = opt && opt.Colour, i = c && p.imageColours ? p.imageColours.indexOf(c) : -1;
+    return i > -1 ? p.images[i] : p.img;
   }
 
   // "Copy list for WhatsApp": a plain list to ask us about; not an order
   function listAsText(lines, order) {
     var text = 'Hello ' + (STORE.store_name || 'Xomexo') + ',\n\n' + (order && order.ref ? 'Order request ' + order.ref + '\n\n' : '') +
-      'Please send me the price and delivery time for:\n\n' +
+      (order ? 'I would like to order:\n\n' : 'I have a question about:\n\n') +
       lines.map(function (l, i) {
-        var p = byId(l.id);
-        return (i + 1) + '. ' + p.name + (optText(l.opt) ? ' (' + optText(l.opt) + ')' : '') + '  x ' + l.qty + '\n   ' + location.origin + '/product.html?id=' + p.id;
+        var p = byId(l.id), pr = priceOf(p, l.opt);
+        return (i + 1) + '. ' + p.name + (optText(l.opt) ? ' (' + optText(l.opt) + ')' : '') + '  x ' + l.qty + (pr ? '  ' + money(pr[0] * l.qty) : '') + '\n   ' + location.origin + '/product.html?id=' + p.id;
       }).join('\n') + '\n';
     if (order && order.address) {
       var a = order.address;
-      text += '\nDeliver to:\n' + a.name + '\n' + a.line + (a.landmark ? ', near ' + a.landmark : '') + '\n' + a.city + ', ' + a.state + ' - ' + a.pincode + '\nMobile: ' + a.phone + '\n';
+      text += '\nDeliver to:\n' + a.name + '\n' + a.line + (a.landmark ? (INDIA ? ', near ' : ', ') + a.landmark : '') + '\n' + a.city + ', ' + a.state + ' ' + a.pincode + '\nPhone: ' + a.phone + '\n';
     }
     if (order && A()) text += '\nPayment: ' + A().paymentLabel(order.payment) + '\n';
     return text + '\nThank you';
@@ -140,10 +161,10 @@
     var def = saved.filter(function (x) { return x.is_default; })[0] || saved[0];
     var addrs = saved.map(function (x) {
       return '<label class="co-addr"><input type="radio" name="addr" value="' + x.id + '"' + (def && def.id === x.id ? ' checked' : '') + '>' +
-        '<span><b>' + esc(x.name) + '</b> ' + esc(acc.addrLine(x)) + '<small>Mobile: ' + esc(x.phone) + '</small></span></label>';
+        '<span><b>' + esc(x.name) + '</b> ' + esc(acc.addrLine(x)) + '<small>' + esc(x.phone) + '</small></span></label>';
     }).join('');
     var prefill = c ? { name: c.name, phone: c.phone } : (acc.lastAddress() || {});
-    var pay = c ? c.payment : ((acc.lastAddress() || {}).payment || 'cod');
+    var pay = c ? c.payment : ((acc.lastAddress() || {}).payment || (acc.PAYMENTS[0] || {}).id);
     host.innerHTML = '<p class="co-title">Delivery address</p>' +
       (addrs ? addrs + '<label class="co-addr"><input type="radio" name="addr" value="new"><span><b>Deliver to a new address</b></span></label>' : '') +
       '<div class="co-new" data-co-new' + (addrs ? ' hidden' : '') + '>' + acc.addressFields(prefill, 'co') +
@@ -151,7 +172,7 @@
            : '<p class="form-note"><a class="link" href="/account.html#signin">Sign in</a> to save addresses and see your orders on any device.</p>') + '</div>' +
       '<p class="co-title">Payment method</p><select class="field" name="payment" aria-label="Payment method">' +
         acc.PAYMENTS.map(function (p) { return '<option value="' + p.id + '"' + (pay === p.id ? ' selected' : '') + '>' + p.label + '</option>'; }).join('') +
-      '</select><p class="form-note co-pay-note">You pay only after you accept our price.</p>';
+      '</select><p class="form-note co-pay-note">You pay only after we confirm your order.</p>';
     syncNewAddress();
   }
   function syncNewAddress() {
@@ -222,7 +243,7 @@
   function cardHTML(p, withBtn) {
     var href = '/product.html?id=' + p.id;
     var btn = !withBtn ? '' : !p.inStock ? '<button class="add-btn" type="button" disabled>Out of stock</button>'
-      : p.options.length ? '<a class="add-btn add-btn--link" href="' + href + '">Choose options</a>'
+      : p.options.length ? '<a class="add-btn add-btn--link" href="' + href + '">Choose ' + esc(p.options.map(function (o) { return o.name.toLowerCase(); }).join(' and ')) + '</a>'
       : '<button class="add-btn" type="button" data-add="' + p.id + '">Add to bag</button>';
     return '<article class="card' + (p.inStock ? '' : ' card--oos') + '">' +
       '<a class="card-media" href="' + href + '">' +
@@ -232,6 +253,7 @@
       '<div class="card-body">' +
         '<h3 class="card-name"><a href="' + href + '">' + esc(p.name) + '</a></h3>' +
         '<span class="card-spec">' + esc(p.details[0] ? p.details[0][1] : '') + '</span>' +
+        '<span class="card-price">' + (p.prices ? '<span class="from">From</span> ' : '') + priceHTML(p.price, p.compareAt) + '</span>' +
         ratingLine(p) +
         '<span class="qc" title="Inspected before dispatch"><svg class="tick-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Quality checked</span>' +
         btn +
@@ -265,12 +287,13 @@
     });
   }
 
-  var ARCH_PHOTO = { desk: 'hardbound-notebook', fashion: 'everyday-backpack' }; // clearer than the first product
+  // a clearer photo for each category than its first product's
+  var CAT_PHOTO = { leather: 'assets/img/cat/leather-tote-1.jpg', 'duvet-covers': 'assets/img/cat/washed-cotton-duvet-cover-set-3.jpg', towels: 'assets/img/cat/everyday-bath-towel-2.jpg' };
   function initCatStrip() {
     $$('[data-cat-strip]').forEach(function (el) {
       el.innerHTML = CATS.map(function (c) {
-        var lead = byId(ARCH_PHOTO[c.id]) || PRODUCTS.filter(function (p) { return p.cat === c.id; })[0];
-        return '<a href="/products.html?c=' + c.id + '"><span class="arch" style="background:' + c.tint + '"><img src="/' + esc(lead.img) + '" alt="" loading="lazy" style="object-position:' + esc(lead.imgPos) + '"></span>' + esc(c.name) + '</a>';
+        var lead = PRODUCTS.filter(function (p) { return p.cat === c.id; })[0];
+        return '<a href="/products.html?c=' + c.id + '"><span class="arch" style="background:' + c.tint + '"><img src="/' + esc(CAT_PHOTO[c.id] || lead.img) + '" alt="" loading="lazy" style="object-position:' + esc(CAT_PHOTO[c.id] ? '50% 50%' : lead.imgPos) + '"></span>' + esc(c.name) + '</a>';
       }).join('');
     });
   }
@@ -291,7 +314,7 @@
     tools.innerHTML = '<label class="check"><input type="checkbox" data-f-stock' + (state.stock ? ' checked' : '') + '> In stock only</label>' +
       '<label class="check"><input type="checkbox" data-f-rated' + (state.rated ? ' checked' : '') + '> 4 stars and up</label>' +
       '<label class="sort">Sort by <select data-sort>' +
-        [['relevance', 'Relevance'], ['new', 'Newest first'], ['rating', 'Top rated'], ['name', 'Name A to Z']].map(function (o) {
+        [['relevance', 'Relevance'], ['new', 'Newest first'], ['price', 'Price, low to high'], ['price-desc', 'Price, high to low'], ['rating', 'Top rated'], ['name', 'Name A to Z']].map(function (o) {
           return '<option value="' + o[0] + '"' + (state.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
         }).join('') + '</select></label>';
     pills.parentNode.parentNode.insertBefore(tools, grid);
@@ -317,6 +340,8 @@
         if (state.sort === 'new') return a.p.added < b.p.added ? 1 : a.p.added > b.p.added ? -1 : 0;
         if (state.sort === 'rating') return (b.p.rating || 0) - (a.p.rating || 0) || b.p.reviews - a.p.reviews;
         if (state.sort === 'name') return a.p.name.localeCompare(b.p.name);
+        if (state.sort === 'price') return a.p.price - b.p.price;
+        if (state.sort === 'price-desc') return b.p.price - a.p.price;
         return b.s - a.s || (b.p.inStock - a.p.inStock);
       });
       list = list.map(function (x) { return x.p; });
@@ -375,7 +400,7 @@
     $('[data-crumb-cat]').textContent = c.name;
     $('[data-crumb-cat]').href = '/products.html?c=' + c.id;
     $('[data-crumb-name]').textContent = p.name;
-    var ask = mailto('Question about ' + p.name, 'Hello,\n\nI have a question about the ' + p.name + ':\n' + location.href + '\n\n\n\nMy pincode: ');
+    var ask = mailto('Question about ' + p.name, 'Hello,\n\nI have a question about the ' + p.name + ':\n' + location.href + '\n\n\n\nMy ' + COUNTRY.postal.label.toLowerCase() + ': ');
 
     var stock = !p.inStock ? '<p class="stock stock--out">Out of stock</p>'
       : p.fewLeft ? '<p class="stock stock--low">Only ' + p.fewLeft + ' left</p>' : '<p class="stock">In stock</p>';
@@ -391,26 +416,52 @@
         '<a class="kicker" href="/products.html?c=' + c.id + '">' + esc(c.name) + '</a>' +
         '<h1>' + esc(p.name) + '</h1>' +
         (p.reviews ? '<a class="pdp-rating" href="#reviews">' + ratingLine(p) + '</a>' : '') +
+        '<p class="pdp-price" data-pdp-price></p>' +
         '<p class="lede">' + esc(p.blurb) + '</p>' +
         '<details class="qc-line"><summary><svg class="tick-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg><span><b>Xomexo Checked</b> &middot; inspected before dispatch</span><span class="qc-more">What we check</span></summary>' +
           '<ul class="qc-list">' + (QC[p.cat] || QC_DEFAULT).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></details>' +
         p.options.map(function (o, i) {
           return '<div class="opt" data-opt="' + esc(o.name) + '"><p class="opt-name">' + esc(o.name) + ': <b data-opt-val>Choose</b></p><div class="opt-values">' +
-            o.values.map(function (v) { return '<button type="button" class="opt-pill" data-opt-pick="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '</div></div>';
+            o.values.map(function (v) {
+              var sw = o.swatches && o.swatches[v];
+              return '<button type="button" class="opt-pill' + (sw ? ' opt-pill--swatch' : '') + '" data-opt-pick="' + esc(v) + '">' +
+                (sw ? '<span class="swatch" style="background:' + esc(sw) + '"></span>' : '') + esc(v) + '</button>';
+            }).join('') + '</div></div>';
         }).join('') +
         stock +
         '<div class="buy">' +
           '<div class="qty"><button type="button" data-pdp-qty="-1" aria-label="One fewer">−</button><span data-pdp-qty-val>1</span><button type="button" data-pdp-qty="1" aria-label="One more">+</button></div>' +
           '<button class="btn btn--sun" type="button" data-pdp-add' + (p.inStock ? '' : ' disabled') + '>' + (p.inStock ? 'Add to bag' : 'Out of stock') + '</button>' +
         '</div>' +
-        '<form class="pin-check" data-pin-check><label for="pin-in">Check delivery</label><div><input class="field" id="pin-in" name="pin" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="Enter pincode" required><button class="btn btn--line btn--sm" type="submit">Check</button></div><p class="pin-out" data-pin-out aria-live="polite"></p></form>' +
+        '<form class="pin-check" data-pin-check><label for="pin-in">Check delivery</label><div><input class="field" id="pin-in" name="pin" inputmode="numeric" pattern="' + esc(POSTAL_PATTERN) + '" maxlength="' + COUNTRY.postal.maxlength + '" placeholder="Enter ' + esc(COUNTRY.postal.label.toLowerCase()) + '" required><button class="btn btn--line btn--sm" type="submit">Check</button></div><p class="pin-out" data-pin-out aria-live="polite"></p></form>' +
+        (p.description || p.highlights.length ? '<div class="pdp-about">' + (p.description ? '<p>' + esc(p.description) + '</p>' : '') +
+          (p.highlights.length ? '<ul class="pdp-highlights">' + p.highlights.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' : '') + '</div>' : '') +
         '<ul class="specs">' + p.details.map(function (d) { return '<li><span>' + esc(d[0]) + '</span><span>' + esc(d[1]) + '</span></li>'; }).join('') +
-          '<li><span>Country of origin</span><span>' + esc(p.origin || 'India') + '</span></li></ul>' +
+          (p.origin ? '<li><span>Country of origin</span><span>' + esc(p.origin) + '</span></li>' : '') + '</ul>' +
         '<p class="sold-by">Sold by <b>' + esc(p.soldBy ? p.soldBy.name : (STORE.store_name || 'Xomexo')) + '</b>' + (p.soldBy && p.soldBy.place ? ', ' + esc(p.soldBy.place) : '') +
           ' &middot; Checked and shipped by ' + esc(STORE.store_name || 'Xomexo') + '</p>' +
         '<p class="pdp-links"><a class="link" href="' + ask + '">Ask about this product</a> &middot; <a class="link" href="/returns.html">' + esc(STORE.return_days || '7') + '-day returns</a></p>' +
-        '<div class="pdp-note"><strong>How ordering works:</strong> add what you need to your bag and place your order. We call or WhatsApp you within one working day with the price and delivery date for your pincode. Cash on delivery is available.</div>' +
+        '<div class="pdp-note"><strong>How ordering works:</strong> ' + (INDIA
+          ? 'add what you need to your bag and place your order. We call or WhatsApp you within one working day to confirm it and give you a delivery date. Cash on delivery is available.'
+          : 'add what you need to your bag and place your order. We email you within one working day to confirm it, with delivery and a secure payment link. Nothing is charged until you say yes.') + '</div>' +
       '</div>';
+
+    // the price for the size chosen ("From" until a size is picked), and the photos for the colour chosen
+    function paintPrice() {
+      var pr = priceOf(p, chosen), el = $('[data-pdp-price]', root);
+      el.innerHTML = pr ? priceHTML(pr[0], pr[1]) : '<span class="from">From</span> ' + priceHTML(p.price, p.compareAt);
+    }
+    function paintPhotos() {
+      var c = chosen.Colour, list = p.images.map(function (src, i) { return { src: src, colour: (p.imageColours || [])[i] || '' }; });
+      if (c && list.some(function (x) { return x.colour === c; })) list = list.filter(function (x) { return x.colour === c || x.colour === ''; });
+      $('[data-main-img]', root).src = '/' + list[0].src;
+      var thumbs = $('.pdp-thumbs', root);
+      if (thumbs) thumbs.innerHTML = list.length > 1 ? list.map(function (x, i) {
+        return '<button type="button" data-thumb="' + esc(x.src) + '"' + (i === 0 ? ' aria-current="true"' : '') + '><img src="/' + esc(x.src) + '" alt="Photo ' + (i + 1) + '"></button>';
+      }).join('') : '';
+    }
+    paintPrice();
+    if (p.imageColours && p.imageColours.some(Boolean)) paintPhotos();   // start with the first colour's photos, not every colour's
 
     function sync() { var w = $('[data-wish]', root); if (w) w.classList.toggle('is-on', !!(A() && A().state.wishlist.indexOf(p.id) > -1)); }
     document.addEventListener('xo:account', sync); sync();
@@ -429,6 +480,8 @@
         $$('[data-opt-pick]', box).forEach(function (b) { b.setAttribute('aria-pressed', b === t); });
         $('[data-opt-val]', box).textContent = chosen[name];
         box.classList.remove('opt--missing');
+        if (name === 'Size') paintPrice();
+        if (name === 'Colour') paintPhotos();
         return;
       }
       if (e.target.closest('[data-wish]')) { if (A()) A().toggleWish(p.id); return; }
@@ -446,7 +499,7 @@
       if (!f.reportValidity()) return;
       fetch('/api/pincode.php?pin=' + encodeURIComponent(f.elements.pin.value)).then(function (r) { return r.json(); })
         .then(function (d) { out.textContent = d.message; out.className = 'pin-out ' + (d.ok ? 'is-ok' : 'is-bad'); })
-        .catch(function () { out.textContent = 'Could not check right now. We deliver to most of India.'; });
+        .catch(function () { out.textContent = 'Could not check right now. Please try again in a moment.'; });
     });
 
     initReviews(p);
@@ -454,9 +507,11 @@
     if (rel) render(rel, PRODUCTS.filter(function (x) { return x.cat === p.cat && x.id !== p.id; })
       .concat(PRODUCTS.filter(function (x) { return x.cat !== p.cat; })).slice(0, 6));
 
-    // structured data without an offer: there is no price to state
     var ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(function (i) { return location.origin + '/' + i; }),
-      description: p.blurb, brand: { '@type': 'Brand', name: STORE.store_name || 'Xomexo' }, category: c.name, countryOfOrigin: p.origin };
+      description: p.description || p.blurb, brand: { '@type': 'Brand', name: STORE.store_name || 'Xomexo' }, category: c.name,
+      offers: { '@type': 'Offer', price: (p.price / 100).toFixed(2), priceCurrency: COUNTRY.currency, url: location.href,
+        availability: p.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' } };
+    if (p.origin) ld.countryOfOrigin = p.origin;
     if (p.reviews) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews };
     var s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld); document.head.appendChild(s);
     return p;
@@ -596,6 +651,7 @@
 
   // "Chat on WhatsApp", shown only when a support phone is set in Store settings
   function initWhatsApp() {
+    if (!INDIA) return;   // an Indian habit; other stores show the phone on the contact page
     var phone = String(STORE.support_phone || '').replace(/\D/g, '').slice(-10);
     if (!/^[6-9]\d{9}$/.test(phone) || $('.wa-float')) return;
     var a = document.createElement('a');
@@ -603,6 +659,15 @@
     a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Chat with us on WhatsApp');
     a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M8.8 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.5.9 1.3 1.7 2.3 2.2.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.4.2.4.4 0 .5-.2 1.2-.8 1.5-.6.4-1.6.5-3.3-.3a8.3 8.3 0 0 1-3.6-3.6c-.6-1.3-.5-2.2-.2-2.8z"/></svg>';
     document.body.appendChild(a);
+  }
+
+  // "Also in India · United States" in the footer, once more than one store is open
+  function initStores() {
+    var others = (COUNTRY.stores || []).filter(function (x) { return x.code !== COUNTRY.code; });
+    $$('[data-stores]').forEach(function (el) {
+      if (!others.length) return;
+      el.innerHTML = ' &middot; Also in ' + others.map(function (x) { return '<a href="' + esc(x.url) + '">' + esc(x.name) + '</a>'; }).join(', ');
+    });
   }
 
   window.XOMEXO = { repaint: function () { paintList(); }, toast: toast, openList: openList, closeList: closeList, clearList: function () { writeList([]); }, add: addToList };
@@ -622,6 +687,7 @@
     initStoreFields();
     initPinChip();
     initWhatsApp();
+    initStores();
     paintList();
     $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 

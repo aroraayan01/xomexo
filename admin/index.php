@@ -14,7 +14,11 @@ $stats = [
 ];
 $recent = q('SELECT o.*, (SELECT SUM(qty) FROM order_items WHERE order_id = o.id) units FROM orders o ORDER BY o.id DESC LIMIT 8')->fetchAll();
 $low = q("SELECT id, name, stock_qty FROM products WHERE stock_qty IS NOT NULL AND stock_qty <= 5 AND status = 'approved' AND active = 1 ORDER BY stock_qty LIMIT 8")->fetchAll();
-$setup = array_filter(['business_name' => 'registered business name', 'grievance_name' => 'grievance officer', 'warehouse_address' => 'warehouse address'], fn($k) => setting($k) === '', ARRAY_FILTER_USE_KEY);
+// what the open stores still need (a country's own value or the shared one)
+$setup = [];
+foreach (active_countries() as $occ) foreach (['business_name' => 'registered business name', 'warehouse_address' => 'warehouse address'] + ($occ === 'in' ? ['grievance_name' => 'grievance officer'] : []) as $k => $label) {
+    if (csetting($k, $occ) === '') $setup[$label] = $label;
+}
 $week = $n("SELECT COUNT(*) FROM orders WHERE created_at > datetime('now', '-7 days')");
 
 portal_head('admin', 'Dashboard', 'index', $u);

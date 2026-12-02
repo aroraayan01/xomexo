@@ -547,6 +547,19 @@ html[data-season="karwa"]        { --fest: #9b1c3a; --fest-tint: #fbe9ee; }   /*
 html[data-season="baisakhi"]     { --fest: #9a7410; --fest-tint: #faf4e2; }   /* wheat */
 html[data-season="independence"] { --fest: #c05a12; --fest-tint: #fdf1e6; }   /* saffron */
 html[data-season="wedding"]      { --fest: #a3261c; --fest-tint: #fdecea; }   /* sindoor */
+/* Australia and the US */
+html[data-season="boxingday"]    { --fest: #7a1f2b; --fest-tint: #f8ecee; }   /* claret */
+html[data-season="eofy"]         { --fest: #2b3a33; --fest-tint: #edf0ee; }   /* deep green-grey */
+html[data-season="valentines"]   { --fest: #a3213f; --fest-tint: #fbebef; }   /* rose */
+html[data-season="easter"]       { --fest: #6b7d3a; --fest-tint: #f2f5e9; }   /* olive */
+html[data-season="mothers"]      { --fest: #9c4f62; --fest-tint: #f9eef1; }   /* dusty rose */
+html[data-season="fathers"]      { --fest: #2f4a63; --fest-tint: #ebf0f5; }   /* navy */
+html[data-season="summer"]       { --fest: #1f6f8b; --fest-tint: #e8f3f7; }   /* sea */
+html[data-season="winter"]       { --fest: #4a4f5c; --fest-tint: #eff0f3; }   /* slate */
+html[data-season="memorial"],
+html[data-season="july4"],
+html[data-season="laborday"]     { --fest: #1f3a68; --fest-tint: #ebeff7; }   /* flag navy */
+html[data-season="thanksgiving"] { --fest: #9a5a1e; --fest-tint: #faf1e7; }   /* harvest */
 
 html[data-season] .banner { background: var(--fest-tint, #e9edff); }
 html[data-season] .banner-copy h1 { color: var(--fest, var(--navy)); }

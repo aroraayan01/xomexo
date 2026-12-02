@@ -7,7 +7,7 @@
    - Every prize is a real perk the business must honour, one per order.
    - The scratch card is a thank-you for a placed order: api/order.php issues
      it and returns it; scratching only reveals it. Its prize is for the next
-     order. No prices or money amounts anywhere. */
+     order. Rewards are perks (free delivery, gift wrap), never money amounts. */
 (function () {
   'use strict';
 
@@ -210,9 +210,11 @@
     if (orderDlg) orderDlg.el.remove();
     orderDlg = dialog('order-title',
       '<h2 id="order-title">Thank you, we have your order</h2>' +
-      '<p class="spin-sub">' + (r.ref ? 'Order no. <b>' + esc(r.ref) + '</b>. ' : '') + 'We will call or WhatsApp you within one working day with the price and delivery date.' +
-        (r.applied ? ' Your reward is on this order: ' + esc(r.applied) + '.' : '') +
-        (r.sale ? ' You placed it during the ' + esc(r.sale) + ', so you get sale prices.' : '') + '</p>' +
+      '<p class="spin-sub">' + (r.ref ? 'Order no. <b>' + esc(r.ref) + '</b>. ' : '') + (window.XOMEXO_COUNTRY && window.XOMEXO_COUNTRY.code === 'in'
+          ? 'We will call or WhatsApp you within one working day to confirm it and give you a delivery date.'
+          : 'We will email you within one working day to confirm it, with delivery and a secure payment link. Nothing is charged until you say yes.') +
+        (r.subtotal != null && window.XOMEXO_ACCOUNT ? ' Items: ' + esc(window.XOMEXO_ACCOUNT.money(r.subtotal, r.currency)) + '.' : '') +
+        (r.applied ? ' Your reward is on this order: ' + esc(r.applied) + '.' : '') + '</p>' +
       (r.scratch
         ? '<p class="scratch-head">Here is a scratch card for your next order</p>' +
           '<div class="scratch" data-scratch><div class="scratch-prize" data-scratch-prize></div>' +

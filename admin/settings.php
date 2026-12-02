@@ -1,6 +1,8 @@
 <?php
 /* Store details shown to customers (contact page, policies, grievance
-   officer) and how the store runs (delivery time, returns, blocked pincodes). */
+   officer) and how the store runs (delivery time, returns, blocked postcodes).
+   These are shared by every country; Admin > Countries can set a different
+   value for one country. */
 require __DIR__ . '/../app/bootstrap.php';
 $u = require_role('admin');
 
@@ -12,19 +14,19 @@ $fields = [
         'support_hours' => ['Support hours', 'text', ''],
     ],
     'Business (shown on the contact page and in the Terms)' => [
-        'business_name' => ['Registered business name', 'text', 'Required by Indian e-commerce rules.'],
+        'business_name' => ['Registered business name', 'text', 'Required by Indian e-commerce rules. A country can have its own under Countries.'],
         'business_address' => ['Registered address', 'textarea', ''],
         'gstin' => ['GSTIN', 'text', 'Optional.'],
     ],
-    'Grievance officer (required for online stores in India)' => [
+    'Grievance officer or complaints contact (required in India)' => [
         'grievance_name' => ['Name', 'text', ''],
         'grievance_email' => ['Email', 'email', ''],
         'grievance_phone' => ['Phone', 'text', ''],
     ],
     'Orders and delivery' => [
-        'delivery_days' => ['Usual delivery time', 'text', 'Shown in the pincode check and the shipping policy, e.g. "4 to 7 working days".'],
+        'delivery_days' => ['Usual delivery time', 'text', 'Shown in the delivery check and the shipping policy, e.g. "4 to 7 working days".'],
         'return_days' => ['Return window (days after delivery)', 'number', 'Customers can request a return in My Orders within this many days.'],
-        'blocked_pincodes' => ['Pincodes we do not deliver to', 'textarea', 'Separate with commas. A short prefix blocks a whole area: "744" blocks every pincode starting 744.'],
+        'blocked_pincodes' => ['Postcodes we do not deliver to (every country)', 'textarea', 'Separate with commas. A short prefix blocks a whole area: "744" blocks every code starting 744.'],
         'warehouse_address' => ['Warehouse address for sellers', 'textarea', 'Where sellers send stock for checking. Shown in the Seller Hub.'],
     ],
 ];

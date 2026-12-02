@@ -21,7 +21,7 @@ header('Cache-Control: no-store');
 <p class="noprint"><button onclick="print()">Print</button></p>
 <div class="top"><div><h1><?= h(setting('store_name')) ?></h1><div class="muted"><?= h(setting('business_name')) ?><?= setting('gstin') ? ' &middot; GSTIN ' . h(setting('gstin')) : '' ?></div></div>
   <div style="text-align:right"><b>Order <?= h($o['ref']) ?></b><br><?= h(nice_date($o['created_at'])) ?><br>Payment: <?= h(PAYMENTS[$o['payment']] ?? $o['payment']) ?></div></div>
-<div class="label"><b>Deliver to</b><br><?= h($o['name']) ?><br><?= h($o['line']) ?><?= $o['landmark'] ? ', near ' . h($o['landmark']) : '' ?><br><?= h($o['city'] . ', ' . $o['state'] . ' - ' . $o['pincode']) ?><br>Mobile: <?= h($o['phone']) ?></div>
+<div class="label"><b>Deliver to</b><br><?= h($o['name']) ?><br><?= h($o['line']) ?><?= $o['landmark'] ? ', near ' . h($o['landmark']) : '' ?><br><?= h($o['city'] . ', ' . $o['state'] . ' ' . $o['pincode']) ?><br><?= h(COUNTRIES[$o['country']]['name'] ?? '') ?><br>Mobile: <?= h($o['phone']) ?></div>
 <h2>Items</h2>
 <table><thead><tr><th>Packed</th><th>Product</th><th>Option</th><th>Qty</th><th>From</th></tr></thead><tbody>
 <?php foreach ($items as $i) echo '<tr><td><span class="box"></span></td><td>' . h($i['name']) . '</td><td>' . h($i['option_text']) . '</td><td><b>' . (int) $i['qty'] . '</b></td><td>' . h($i['seller']) . '</td></tr>'; ?>

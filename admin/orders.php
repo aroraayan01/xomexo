@@ -19,11 +19,11 @@ portal_head('admin', 'Orders', 'orders', $u);
 </div>
 <?php if (!$rows): ?><div class="p-empty"><p>No orders match.</p></div><?php else: ?>
 <table class="p-table">
-  <thead><tr><th>Order no.</th><th>Customer</th><th>Mobile</th><th>City</th><th>Units</th><th>Payment</th><th>Status</th><th>Placed</th></tr></thead>
+  <thead><tr><th>Order no.</th><th>Store</th><th>Customer</th><th>Phone</th><th>City</th><th>Units</th><th>Items</th><th>Payment</th><th>Status</th><th>Placed</th></tr></thead>
   <tbody>
   <?php foreach ($rows as $o): ?>
-    <tr><td><a class="p-link" href="/admin/order.php?ref=<?= h($o['ref']) ?>"><?= h($o['ref']) ?></a></td><td><?= h($o['name']) ?></td><td><?= h($o['phone']) ?></td><td><?= h($o['city'] . ' ' . $o['pincode']) ?></td>
-      <td><?= (int) $o['units'] ?></td><td><?= h(PAYMENTS[$o['payment']] ?? $o['payment']) ?></td><td><?= badge($o['status'], ORDER_STATUSES) ?><?= $o['sale'] ? '<br><small>' . h($o['sale']) . '</small>' : '' ?></td><td><?= h(nice_date($o['created_at'])) ?></td></tr>
+    <tr><td><a class="p-link" href="/admin/order.php?ref=<?= h($o['ref']) ?>"><?= h($o['ref']) ?></a></td><td><?= h(strtoupper($o['country'])) ?></td><td><?= h($o['name']) ?></td><td><?= h($o['phone']) ?></td><td><?= h($o['city'] . ' ' . $o['pincode']) ?></td>
+      <td><?= (int) $o['units'] ?></td><td><?= $o['subtotal'] !== null ? h(money((int) $o['subtotal'], $o['currency'])) : '' ?></td><td><?= h(PAYMENTS[$o['payment']] ?? $o['payment']) ?></td><td><?= badge($o['status'], ORDER_STATUSES) ?><?= $o['sale'] ? '<br><small>' . h($o['sale']) . '</small>' : '' ?></td><td><?= h(nice_date($o['created_at'])) ?></td></tr>
   <?php endforeach; ?>
   </tbody>
 </table>

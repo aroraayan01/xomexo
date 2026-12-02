@@ -21,14 +21,15 @@ switch ((string) ($in['action'] ?? '')) {
         $name = mb_substr(trim((string) ($in['name'] ?? '')), 0, 80);
         $phone = trim((string) ($in['phone'] ?? ''));
         if ($name === '') json_out(['error' => 'Please add your name.'], 422);
-        if ($phone !== '' && !preg_match('/^[6-9]\d{9}$/', $phone)) json_out(['error' => 'Please enter a 10-digit mobile number.'], 422);
-        $payment = array_key_exists((string) ($in['payment'] ?? ''), PAYMENTS) ? $in['payment'] : $c['payment'];
+        $P = country()['phone'];
+        if ($phone !== '' && !preg_match('/^' . $P['pattern'] . '$/', preg_replace('/\D/', '', $phone))) json_out(['error' => 'Please enter ' . lcfirst($P['hint']) . '.'], 422);
+        $payment = array_key_exists((string) ($in['payment'] ?? ''), country()['payments']) ? $in['payment'] : $c['payment'];
         $updates = array_key_exists('emailUpdates', $in) ? (int) (bool) $in['emailUpdates'] : (int) $c['email_updates'];
         q('UPDATE customers SET name = ?, phone = ?, payment = ?, email_updates = ? WHERE id = ?', [$name, $phone, $payment, $updates, $cid]);
         break;
 
     case 'payment':
-        if (!array_key_exists((string) ($in['payment'] ?? ''), PAYMENTS)) json_out(['error' => 'Choose a payment method.'], 422);
+        if (!array_key_exists((string) ($in['payment'] ?? ''), country()['payments'])) json_out(['error' => 'Choose a payment method.'], 422);
         q('UPDATE customers SET payment = ? WHERE id = ?', [$in['payment'], $cid]);
         break;
 
@@ -36,16 +37,16 @@ switch ((string) ($in['action'] ?? '')) {
         [$addr, $err] = clean_address(is_array($in['address'] ?? null) ? $in['address'] : []);
         if ($err) json_out(['error' => $err], 422);
         $id = (int) ($in['address']['id'] ?? 0);
-        $count = (int) qv('SELECT COUNT(*) FROM addresses WHERE customer_id = ?', [$cid]);
+        $count = (int) qv('SELECT COUNT(*) FROM addresses WHERE customer_id = ? AND country = ?', [$cid, current_country()]);
         if ($id && qv('SELECT 1 FROM addresses WHERE id = ? AND customer_id = ?', [$id, $cid])) {
-            q('UPDATE addresses SET name=?, phone=?, line=?, landmark=?, city=?, state=?, pincode=?, kind=? WHERE id = ?', array_merge(array_values($addr), [$id]));
+            q('UPDATE addresses SET name=?, phone=?, line=?, landmark=?, city=?, state=?, pincode=?, kind=?, country=? WHERE id = ?', array_merge(array_values($addr), [$id]));
         } else {
             if ($count >= 20) json_out(['error' => 'You can save up to 20 addresses.'], 422);
-            q('INSERT INTO addresses (name, phone, line, landmark, city, state, pincode, kind, customer_id) VALUES (?,?,?,?,?,?,?,?,?)', array_merge(array_values($addr), [$cid]));
+            q('INSERT INTO addresses (name, phone, line, landmark, city, state, pincode, kind, country, customer_id) VALUES (?,?,?,?,?,?,?,?,?,?)', array_merge(array_values($addr), [$cid]));
             $id = (int) db()->lastInsertId();
         }
         if (!empty($in['makeDefault']) || $count === 0) {
-            q('UPDATE addresses SET is_default = (id = ?) WHERE customer_id = ?', [$id, $cid]);
+            q('UPDATE addresses SET is_default = (id = ?) WHERE customer_id = ? AND country = ?', [$id, $cid, current_country()]);
         }
         if ($c['name'] === '') q('UPDATE customers SET name = ? WHERE id = ?', [$addr['name'], $cid]);
         if ($c['phone'] === '') q('UPDATE customers SET phone = ? WHERE id = ?', [$addr['phone'], $cid]);
@@ -55,12 +56,12 @@ switch ((string) ($in['action'] ?? '')) {
         $id = (int) ($in['id'] ?? 0);
         $wasDefault = (int) qv('SELECT is_default FROM addresses WHERE id = ? AND customer_id = ?', [$id, $cid]);
         q('DELETE FROM addresses WHERE id = ? AND customer_id = ?', [$id, $cid]);
-        if ($wasDefault) q('UPDATE addresses SET is_default = 1 WHERE id = (SELECT id FROM addresses WHERE customer_id = ? ORDER BY id LIMIT 1)', [$cid]);
+        if ($wasDefault) q('UPDATE addresses SET is_default = 1 WHERE id = (SELECT id FROM addresses WHERE customer_id = ? AND country = ? ORDER BY id LIMIT 1)', [$cid, current_country()]);
         break;
 
     case 'address-default':
         $id = (int) ($in['id'] ?? 0);
-        if (qv('SELECT 1 FROM addresses WHERE id = ? AND customer_id = ?', [$id, $cid])) q('UPDATE addresses SET is_default = (id = ?) WHERE customer_id = ?', [$id, $cid]);
+        if (qv('SELECT 1 FROM addresses WHERE id = ? AND customer_id = ?', [$id, $cid])) q('UPDATE addresses SET is_default = (id = ?) WHERE customer_id = ? AND country = ?', [$id, $cid, current_country()]);
         break;
 
     case 'delete-account':

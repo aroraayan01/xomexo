@@ -25,7 +25,7 @@ $reason = mb_substr(trim((string) ($in['reason'] ?? '')), 0, 120);
 $details = mb_substr(trim((string) ($in['details'] ?? '')), 0, 1000);
 $state = order_out($o, false);
 if ($type === 'cancel' && !$state['canCancel']) json_out(['error' => 'This order can no longer be cancelled online. Please write to ' . setting('support_email') . '.'], 422);
-if ($type === 'return' && !$state['canReturn']) json_out(['error' => 'Returns are open for ' . setting('return_days') . ' days after delivery. Please write to ' . setting('support_email') . '.'], 422);
+if ($type === 'return' && !$state['canReturn']) json_out(['error' => 'Returns are open for ' . csetting('return_days', $o['country']) . ' days after delivery. Please write to ' . setting('support_email') . '.'], 422);
 if ($reason === '') json_out(['error' => 'Please choose a reason.'], 422);
 
 q('INSERT INTO order_requests (order_id, type, reason, details) VALUES (?, ?, ?, ?)', [$o['id'], $type, $reason, $details]);

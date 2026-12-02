@@ -2,7 +2,8 @@
 -- PRAGMA user_version is behind SCHEMA_VERSION. Every statement must be safe to
 -- run again (IF NOT EXISTS). Column changes to existing tables go in the
 -- migrations list in bootstrap.php, not here.
--- Money is whole rupees and is never shown on the storefront.
+-- Money is in minor units (cents, paise) of the row's currency. Seller prices
+-- and payouts are the exception: whole rupees, as sellers are in India.
 
 CREATE TABLE IF NOT EXISTS users (                 -- admins and sellers
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,7 +56,10 @@ CREATE TABLE IF NOT EXISTS products (
   blurb        TEXT NOT NULL DEFAULT '',
   details      TEXT NOT NULL DEFAULT '[]',                         -- JSON [[label, value], ...]
   options      TEXT NOT NULL DEFAULT '[]',                         -- JSON [{name: "Size", values: ["S", "M"]}]
+  description  TEXT NOT NULL DEFAULT '',                           -- a paragraph for the product page
+  highlights   TEXT NOT NULL DEFAULT '[]',                         -- JSON ["600gsm cotton", ...]
   img          TEXT NOT NULL DEFAULT '',                           -- main photo
+  img_colour   TEXT NOT NULL DEFAULT '',                           -- the Colour value the main photo shows
   img_pos      TEXT NOT NULL DEFAULT '50% 50%',
   origin       TEXT NOT NULL DEFAULT 'India',                      -- country of origin
   tag          TEXT,                                               -- New | Trending | Gift pick
@@ -74,6 +78,7 @@ CREATE TABLE IF NOT EXISTS product_images (        -- extra photos; products.img
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   product_id  INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
   img         TEXT NOT NULL,
+  colour      TEXT NOT NULL DEFAULT '',            -- the Colour option value it shows; '' = any
   sort        INTEGER NOT NULL DEFAULT 0
 );
 
@@ -109,6 +114,7 @@ CREATE TABLE IF NOT EXISTS addresses (
   state       TEXT NOT NULL,
   pincode     TEXT NOT NULL,
   kind        TEXT NOT NULL DEFAULT 'Home',
+  country     TEXT NOT NULL DEFAULT 'au',
   is_default  INTEGER NOT NULL DEFAULT 0
 );
 
@@ -122,6 +128,9 @@ CREATE TABLE IF NOT EXISTS wishlist (
 CREATE TABLE IF NOT EXISTS orders (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   ref          TEXT NOT NULL UNIQUE,
+  country      TEXT NOT NULL DEFAULT 'au',
+  currency     TEXT NOT NULL DEFAULT 'AUD',
+  subtotal     INTEGER,                                            -- minor units, at the prices shown when ordered
   customer_id  INTEGER REFERENCES customers(id) ON DELETE SET NULL,
   email        TEXT NOT NULL DEFAULT '',
   name         TEXT NOT NULL,
@@ -155,6 +164,7 @@ CREATE TABLE IF NOT EXISTS order_items (
   seller_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
   name         TEXT NOT NULL,
   option_text  TEXT NOT NULL DEFAULT '',                           -- e.g. "Size: M, Colour: Blue"
+  unit_price   INTEGER,                                            -- minor units in the order's currency
   qty          INTEGER NOT NULL,
   seller_price INTEGER                                             -- snapshot, for seller statements
 );
@@ -236,6 +246,7 @@ CREATE TABLE IF NOT EXISTS festivals (             -- festive campaigns the stor
   slug        TEXT NOT NULL UNIQUE,
   type        TEXT NOT NULL DEFAULT '',
   name        TEXT NOT NULL,
+  country     TEXT NOT NULL DEFAULT 'in',                 -- which country's store shows it
   kind        TEXT NOT NULL DEFAULT 'festival' CHECK (kind IN ('festival', 'season')),  -- a season (shaadi) shows only when no festival does
   priority    INTEGER NOT NULL DEFAULT 50,
   show_from   TEXT NOT NULL,                       -- YYYY-MM-DD, India time
@@ -258,3 +269,12 @@ CREATE TABLE IF NOT EXISTS festivals (             -- festive campaigns the stor
   active      INTEGER NOT NULL DEFAULT 1
 );
 CREATE INDEX IF NOT EXISTS festivals_dates ON festivals(show_from, show_until);
+
+CREATE TABLE IF NOT EXISTS product_prices (        -- a price per currency, and per size when the size changes the price
+  product_id  INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  currency    TEXT NOT NULL,                       -- AUD, INR, USD
+  variant     TEXT NOT NULL DEFAULT '',            -- the Size option value, or '' for one price
+  price       INTEGER NOT NULL,                    -- minor units (cents, paise)
+  compare_at  INTEGER,                             -- the old price, shown struck through
+  PRIMARY KEY (product_id, currency, variant)
+);

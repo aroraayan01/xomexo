@@ -1,4 +1,4 @@
-# Xomexo — storefront (static) + seller and admin portals (PHP 8.2, SQLite)
+# Xomexo — storefront (static, one version per country) + seller and admin portals (PHP 8.2, SQLite)
 
 Options -Indexes
 DirectoryIndex index.html index.php
@@ -32,6 +32,19 @@ ErrorDocument 404 /404.html
 
   # the back end lives in app/ and bin/; neither is reachable from the web
   RewriteRule ^(app|bin)(/|$) - [F,L]
+
+  # One store per country, each on its own subdomain: au.xomexo.com (pages at
+  # the root), in.xomexo.com and us.xomexo.com (pages in c/in/ and c/us/,
+  # built by bin/build-pages.js). The API, admin and assets are shared.
+  # The bare domain goes to the default store. 302, not 301: browsers keep a
+  # 301 forever, and the default store may change.
+  RewriteCond %{HTTP_HOST} ^(www\.)?xomexo\.com$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^(.*)$ https://au.xomexo.com/$1 [R=302,L]
+  RewriteCond %{HTTP_HOST} ^(in|us)\.
+  RewriteRule ^(index\.html)?$ c/%1/index.html [L]
+  RewriteCond %{HTTP_HOST} ^(in|us)\.
+  RewriteRule ^([a-z0-9-]+\.html|sitemap\.xml|robots\.txt)$ c/%1/$1 [L]
 
   # URLs from the two sites that lived on this domain before (the handicrafts
   # shop, then Xavier Manteau). Browsers cache 301s permanently, and Xavier
