@@ -70,6 +70,7 @@ function render_page(string $html, array $o): string
     $ld = '';
     foreach ($o['jsonld'] ?? [] as $j) $ld .= '<script type="application/ld+json">' . json_encode($j, $flags) . "</script>\n";
     if ($ld !== '') $html = str_replace('</head>', $ld . '</head>', $html);
+    $html = dress_for_season($html, current_country());
     foreach ($o['replace'] ?? [] as [$re, $to]) {   // $to: literal text, or a function of the match
         if ($to instanceof Closure) $html = preg_replace_callback($re, $to, $html, 1); else $sub($re, $to);
     }
@@ -90,6 +91,29 @@ function card_html(array $p, string $currency): string
         '<div class="card-body"><h3 class="card-name"><a href="' . h($href) . '">' . h($p['name']) . '</a></h3>' .
         '<span class="card-spec">' . h($p['details'][0][1] ?? '') . '</span>' .
         '<span class="card-price">' . ($p['prices'] ? '<span class="from">From</span> ' : '') . '<span class="price"><b>' . h(shop_money($p['price'], $currency)) . '</b></span></span></div></article>';
+}
+
+/* Today's festival or season, applied on the server so the page arrives
+   already dressed: the colours, the notice at the top and, on the homepage,
+   the banner photo, headline and links. Without this the plain page showed
+   for a moment before main.js switched it. main.js still applies previews
+   (?season=, ?season-date=). */
+function dress_for_season(string $html, string $cc): string
+{
+    $s = season_out(season_for(null, $cc));
+    if (!$s) return $html;
+    $html = preg_replace_callback('#<html ([^>]*)>#', fn($m) => '<html ' . $m[1] . ' data-season="' . h($s['type'] ?: $s['slug']) . '" data-season-mode="' . h($s['mode']) . '">', $html, 1);
+    if ($s['announce'] !== '') $html = preg_replace_callback('#<span data-season-announce>[^<]*</span>#', fn() => '<span data-season-announce>' . h($s['announce']) . '</span>', $html, 1);
+    if (str_contains($html, 'data-season-hero')) {
+        [, $products] = catalog($cc);
+        $live = array_intersect($s['products'], array_column($products, 'id'));
+        $href = fn($u) => $u === '#festive' && !$live ? '/products.html' : ($u[0] === '#' || $u[0] === '/' || str_starts_with($u, 'http') ? $u : '/' . $u);
+        $links = implode('', array_map(fn($l) => '<a href="' . h($href($l[1])) . '">' . h($l[0]) . '</a>', $s['links']));
+        $html = preg_replace_callback('#<img src="[^"]*" alt="[^"]*" data-season-img#', fn() => '<img src="/' . h($s['image']) . '" alt="' . h($s['name']) . '" style="object-position:50% 50%" data-season-img', $html, 1);
+        $html = preg_replace_callback('#<h1 data-season-headline>[^<]*</h1>#', fn() => '<h1 data-season-headline>' . h($s['headline'] ?: $s['name']) . '</h1>', $html, 1);
+        if ($links !== '') $html = preg_replace_callback('#<p class="hero-links" data-season-links>.*?</p>#s', fn() => '<p class="hero-links" data-season-links>' . $links . '</p>', $html, 1);
+    }
+    return $html;
 }
 
 // A short, plain introduction for each category page

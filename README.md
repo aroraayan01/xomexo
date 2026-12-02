@@ -141,6 +141,7 @@ through the gifting form on the contact page.
   `/category/<id>`, everything at `/products.html`. Old `product.html?id=`
   and `products.html?c=` links move there permanently (301). Every page is
   https only (301 from http), and xomexo.com sends visitors to au.xomexo.com.
+- **Every page arrives dressed for the day:** `c/page.php` serves every storefront page (each store's built version) with today's festival or season already applied (colours, notice, homepage banner), so nothing switches after loading (`dress_for_season()` in `app/seo.php`).
 - **Built on the server:** `product.php` and `shop.php` take the built page
   and fill in the title, description, canonical address, social card and the
   content (name, price, description, details; the category's products), so

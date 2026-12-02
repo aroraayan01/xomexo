@@ -59,11 +59,10 @@ ErrorDocument 404 /404.html
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
   RewriteRule ^robots\.txt$ robots.php [L]
 
-  # India and the US: c/page.php serves the page if the store is open
-  # (Admin > Countries), or its "Coming soon" page if not.
-  RewriteCond %{HTTP_HOST} ^(in|us)\.
+  # Every other storefront page: c/page.php serves this store's built page,
+  # dressed for today's festival or season, or "Coming soon" for a store
+  # that is not open (Admin > Countries).
   RewriteRule ^(index\.html)?$ c/page.php?xo_page=index.html [L,QSA]
-  RewriteCond %{HTTP_HOST} ^(in|us)\.
   RewriteRule ^([a-z0-9-]+\.html)$ c/page.php?xo_page=$1 [L,QSA]
 
   # URLs from the two sites that lived on this domain before (the handicrafts
