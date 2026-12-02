@@ -667,7 +667,7 @@
        - xomexo.com sends everyone on to their store (or the one they chose
          before; Australia when the guess is another country);
        - on a first visit to a store, a visitor from another store's country
-         is taken there, with a note saying so and a way to change;
+         is taken there and asked whether to stay (with the other stores listed);
        - a visitor from a country we do not deliver to is asked to choose.
      The choice is remembered for a year across every xomexo.com store, and the
      header and footer switches reopen the chooser.
@@ -704,12 +704,13 @@
     document.body.style.overflow = '';
     rememberStore(COUNTRY.code);   // closing it means staying here
   }
-  function openChooser(guess) {
+  function openChooser(guess, moved) {
     if (chooser) return;
     var all = COUNTRY.all || [], here = COUNTRY.code;
     var g = all.filter(function (x) { return x.code === guess; })[0];
     var lede = '';
-    if (g && g.code !== here && g.open) lede = 'It looks like you are in ' + esc(place(g.name)) + '. Xomexo ' + esc(g.name) + ' shows prices in ' + esc(g.currency) + ' and delivers there.';
+    if (moved) lede = 'It looks like you are in ' + esc(place(COUNTRY.name)) + ', so we have brought you to Xomexo ' + esc(COUNTRY.name) + ': prices in ' + esc(COUNTRY.currency) + ', delivery in ' + esc(place(COUNTRY.name)) + '. Shopping for somewhere else? Choose its store below.';
+    else if (g && g.code !== here && g.open) lede = 'It looks like you are in ' + esc(place(g.name)) + '. Xomexo ' + esc(g.name) + ' shows prices in ' + esc(g.currency) + ' and delivers there.';
     else if (g && g.code !== here) lede = 'It looks like you are in ' + esc(place(g.name)) + '. Xomexo ' + esc(g.name) + ' opens soon. Until then, this store delivers within ' + esc(place(COUNTRY.name)) + ' only.';
     else if (guess === 'other') lede = 'We deliver to the countries below. Choose the store for where your order is going.';
     else lede = 'Each country has its own store, prices and delivery. Choose where your order is going.';
@@ -724,12 +725,13 @@
     chooser.className = 'ctry-scrim';
     chooser.innerHTML = '<div class="ctry-pop" role="dialog" aria-modal="true" aria-labelledby="ctry-title">' +
       '<button class="drawer-close" type="button" data-ctry-close aria-label="Close">&times;</button>' +
-      '<h2 id="ctry-title">Choose your store</h2><p class="ctry-lede">' + lede + '</p>' +
-      '<ul class="ctry-list">' + rows + '</ul>' + go +
-      '<button class="btn btn--line btn--block" type="button" data-ctry-close>Stay on Xomexo ' + esc(COUNTRY.name) + '</button></div>';
+      '<h2 id="ctry-title">' + (moved ? 'Stay in Xomexo ' + esc(COUNTRY.name) + '?' : 'Choose your store') + '</h2><p class="ctry-lede">' + lede + '</p>' +
+      (moved ? '<button class="btn btn--blue btn--block" type="button" data-ctry-close>Yes, stay in Xomexo ' + esc(COUNTRY.name) + '</button>' : '') +
+      '<ul class="ctry-list' + (moved ? ' ctry-list--after' : '') + '">' + rows + '</ul>' + go +
+      (moved ? '' : '<button class="btn btn--line btn--block" type="button" data-ctry-close>Stay on Xomexo ' + esc(COUNTRY.name) + '</button>') + '</div>';
     document.body.appendChild(chooser);
     document.body.style.overflow = 'hidden';
-    var first = $('[data-pick]', chooser) || $('[data-ctry-close]', chooser); if (first) first.focus();
+    var first = moved ? $('.btn--blue[data-ctry-close]', chooser) : ($('[data-pick]', chooser) || $('[data-ctry-close]', chooser)); if (first) first.focus();
     chooser.addEventListener('click', function (e) {
       var pick = e.target.closest('[data-pick]');
       if (pick) { rememberStore(pick.getAttribute('data-pick')); return; }   // the link carries on to that store
@@ -747,26 +749,18 @@
     q.set('country', x.code);   // dev: the store comes from ?country=
     return location.pathname + '?' + q + location.hash;
   }
-  // "You're in Xomexo India" after we moved someone, with a way back
-  function movedNote() {
-    var bar = document.createElement('div');
-    bar.className = 'ctry-note';
-    bar.setAttribute('role', 'status');
-    bar.innerHTML = '<p>You are in <b>Xomexo ' + esc(COUNTRY.name) + '</b>: prices in ' + esc(COUNTRY.currency) + ', delivery in ' + esc(place(COUNTRY.name)) + '.</p>' +
-      '<button type="button" class="ctry-link" data-store-chooser>Change country</button><button type="button" class="drawer-close" data-note-close aria-label="Close">&times;</button>';
-    document.body.appendChild(bar);
-    bar.addEventListener('click', function (e) { if (e.target.closest('[data-note-close]') || e.target.closest('[data-store-chooser]')) bar.remove(); });
-    setTimeout(function () { if (bar.parentNode) bar.classList.add('is-fading'); }, 9000);
-    setTimeout(function () { if (bar.parentNode) bar.remove(); }, 9800);
-    var q = new URLSearchParams(location.search); q.delete('xo-moved');
-    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
-  }
   function initStoreChooser() {
     document.addEventListener('click', function (e) { if (e.target.closest('[data-store-chooser]')) { e.preventDefault(); openChooser(guessCountry()); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeChooser(); });
     if (!COUNTRY.all) return;
     var params = new URLSearchParams(location.search), forced = params.has('xo-detect');
-    if (params.has('xo-moved')) { rememberStore(COUNTRY.code); movedNote(); return; }
+    if (params.has('xo-moved')) {
+      rememberStore(COUNTRY.code);   // the default, until they pick another
+      params.delete('xo-moved');
+      history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
+      setTimeout(function () { openChooser(COUNTRY.code, true); }, 400);
+      return;
+    }
     var bare = /^(www\.)?xomexo\.com$/i.test(location.hostname);
     var chosen = forced ? null : openStore(chosenStore());
     var guess = guessCountry(), guessed = openStore(guess);

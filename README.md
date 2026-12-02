@@ -46,7 +46,7 @@ Each country is its own store on its own subdomain, in its own currency:
   Thanksgiving, Black Friday, Christmas. India keeps its calendar.
 - **Finding the right store:** the browser guesses the country from the device time zone (no location service, nothing sent anywhere).
   - xomexo.com sends everyone to their store (Australia when we do not deliver to their country).
-  - On a first visit to a store, a visitor from another store's country is taken to theirs, on the same page, with a note ("You are in Xomexo India ... Change country").
+  - On a first visit to a store, a visitor from another store's country is taken to theirs, on the same page, and asked "Stay in Xomexo India?" (Yes, stay, or Go to another store). Their store is the default until they pick another.
   - A visitor from a country we do not deliver to sees "Choose your store".
   - The choice is kept a year in the `xo_store` cookie on `.xomexo.com`, and is then respected everywhere. The header (`AU AUD`) and footer reopen the chooser.
   - Test with `?xo-detect=in` (or `us`, `au`, `gb`).
